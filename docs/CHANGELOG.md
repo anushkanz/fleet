@@ -18,3 +18,4 @@
 - Lists and settings: editable catalogues, reminder days, daily email time and second review step (#10).
 - Private file storage: local disk or R2, content-checked uploads, short-lived links (#11).
 - Queues through Horizon, a scheduler heartbeat on the health check, and a failed job list for administrators (#12).
+- Help centre: JSON articles, search, a ? button on each screen, and a CI check that every screen has an article (#13).

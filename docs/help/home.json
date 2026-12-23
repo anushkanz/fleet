@@ -1,0 +1,7 @@
+{
+  "id": "home",
+  "title": "Home",
+  "summary": "The starting page after sign-in.",
+  "screens": ["/"],
+  "body": "Home shows that you are signed in and the name of your account.\n\nUse the menu to open the screens your role may use. The menu shows only those screens."
+}

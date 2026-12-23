@@ -4,6 +4,7 @@ import { canOpen } from '@/lib/menu';
 import type { Settings } from '@/lib/lists';
 import { readUser } from '@/lib/session';
 import { SettingsForm } from './form';
+import { ScreenHeading } from '../../screen-heading';
 
 export default async function SettingsPage() {
   const user = await readUser();
@@ -15,7 +16,7 @@ export default async function SettingsPage() {
 
   return (
     <main className="grid gap-6">
-      <h1 className="text-2xl font-semibold">Settings</h1>
+      <ScreenHeading title="Settings" screen="/settings" />
       <SettingsForm settings={settings} />
     </main>
   );

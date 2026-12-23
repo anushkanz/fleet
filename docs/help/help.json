@@ -1,0 +1,7 @@
+{
+  "id": "help",
+  "title": "Help",
+  "summary": "Search the help articles for each screen.",
+  "screens": ["/help", "/help/{id}"],
+  "body": "Open Help to search the articles. Each screen also has a ? button that opens the article for that screen.\n\nYou only see articles for screens your role may open, plus the sign-in and password screens."
+}

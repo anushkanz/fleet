@@ -6,6 +6,7 @@ import { isListSlug, listLabel, listNames, type ListItem, type ListSlug } from '
 import { readUser } from '@/lib/session';
 import { AddListItemForm } from './add-form';
 import { ListItemRow } from './item-row';
+import { ScreenHeading } from '../../screen-heading';
 
 export default async function ListsPage({
   searchParams,
@@ -23,7 +24,7 @@ export default async function ListsPage({
 
   return (
     <main className="grid gap-6">
-      <h1 className="text-2xl font-semibold">Lists</h1>
+      <ScreenHeading title="Lists" screen="/lists" />
       <nav aria-label="Lists" className="flex flex-wrap gap-2">
         {listNames.map((item) => (
           <Link

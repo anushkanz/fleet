@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { TOKEN_COOKIE } from './lib/session';
 
-const publicPaths = ['/sign-in', '/two-step', '/forgot-password', '/set-password'];
+const publicPaths = ['/sign-in', '/two-step', '/forgot-password', '/set-password', '/help'];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

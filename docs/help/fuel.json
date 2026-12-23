@@ -1,0 +1,7 @@
+{
+  "id": "fuel",
+  "title": "Fuel",
+  "summary": "Fuel records.",
+  "screens": ["/fuel"],
+  "body": "This screen is being built. A transport manager and a clerk will use it for fuel records."
+}

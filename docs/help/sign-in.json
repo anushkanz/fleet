@@ -1,0 +1,7 @@
+{
+  "id": "sign-in",
+  "title": "Sign in",
+  "summary": "Sign in with your staff email and password.",
+  "screens": ["/sign-in"],
+  "body": "Enter the email and password for your staff account, then choose Sign in.\n\nThere is no sign-up page. An administrator creates accounts inside the system.\n\nIf you cannot remember the password, use Forgot password."
+}

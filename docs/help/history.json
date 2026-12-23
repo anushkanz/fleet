@@ -1,0 +1,7 @@
+{
+  "id": "history",
+  "title": "History",
+  "summary": "The change history for a senior manager.",
+  "screens": ["/history"],
+  "body": "This screen is being built. A senior manager will use it to see who changed a record, when, and the old and new values."
+}

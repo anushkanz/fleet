@@ -1,0 +1,7 @@
+{
+  "id": "months",
+  "title": "Months",
+  "summary": "Month close for the transport manager.",
+  "screens": ["/months"],
+  "body": "This screen is being built. The transport manager will use it to close a month."
+}

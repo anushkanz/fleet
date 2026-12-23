@@ -12,11 +12,12 @@
 | [05-modules/history](05-modules/history.md) | Change history |
 | [05-modules/lists](05-modules/lists.md) | Lists and settings |
 | [05-modules/staff-app](05-modules/staff-app.md) | Staff app |
+| [05-modules/help](05-modules/help.md) | Help articles and the help screens |
 | [06-testing](06-testing/strategy.md) | What is tested, where |
 | [07-operations](07-operations/deploy.md) | Server setup and deployment |
 | [07-operations/github-setup](07-operations/github-setup.md) | GitHub settings the build loop needs |
 | [07-operations/local-setup](07-operations/local-setup.md) | Run it on your own Mac |
 | [08-agents](08-agents/how-we-work.md) | The build loop and progress log |
-| help | Help articles shown to staff |
+| [help](help/schema.json) | Help articles shown to staff, as JSON |
 
 The full requirements and design: https://claude.ai/artifact/Azypn49SX44eJ8zrLDq1oH
