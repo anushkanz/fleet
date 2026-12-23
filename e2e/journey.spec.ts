@@ -84,6 +84,7 @@ test('a super admin creates a clerk who sets a password and signs in', async ({ 
   await page.getByLabel('Email').fill(superEmail);
   await page.getByLabel('Password').fill(superPassword);
   await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/two-step$/);
   await expect(page.getByRole('heading', { name: 'Two-step login' })).toBeVisible();
   await finishTwoStep(page);
   await expect(page.getByText('Signed in as E2E Super Admin, Super admin.')).toBeVisible();
