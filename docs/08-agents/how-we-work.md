@@ -1,5 +1,7 @@
 # How we work: the build loop
 
+> **Paused since 2026-12-23.** Only the setup is done. The loop starts when the owner says so.
+
 ```text
  1. Fix first   develop red, or an open pull request red?  -> fix it before anything else
  2. Pick        lowest open issue in the current milestone, `agent-ready`,
