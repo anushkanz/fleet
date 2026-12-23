@@ -8,6 +8,7 @@
 | [03-decisions](03-decisions/README.md) | Decisions and why |
 | [04-api](04-api/README.md) | OpenAPI document, generated from the code |
 | [05-modules/access](05-modules/access.md) | Roles, permissions, the super admin command and sign-in |
+| [05-modules/files](05-modules/files.md) | Private file storage |
 | [05-modules/history](05-modules/history.md) | Change history |
 | [05-modules/lists](05-modules/lists.md) | Lists and settings |
 | [05-modules/staff-app](05-modules/staff-app.md) | Staff app |

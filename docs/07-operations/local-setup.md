@@ -4,7 +4,7 @@ This runs the project on your own computer, without Docker. It takes about 15 mi
 
 GitHub settings for the build loop are in [github-setup.md](github-setup.md).
 
-**What you get today:** the API starts, connects to the database and passes its tests. Roles and permissions can be seeded, a super admin is created from the command line, and the staff app has sign-in, users, lists and settings.
+**What you get today:** the API starts, connects to the database and passes its tests. Roles and permissions can be seeded, a super admin is created from the command line, files stay on the local disk, and the staff app has sign-in, users, lists and settings.
 
 This Mac already has the tools, the `~/TWG/fleet` folder, Node.js 22 and the `fleet` databases. Start at [If this folder already exists](#if-this-folder-already-exists).
 
@@ -83,7 +83,7 @@ php artisan migrate --seed
 php artisan fleet:create-super-admin you@example.com --name="Your name" --generate
 ```
 
-The values in `.env` already match step 3. `.env` is private and is never put on GitHub. `--seed` creates the staff roles and permissions. It does not create a user. The command prints a password once; store it yourself. Run the command again to create another super admin. Sign-in comes later.
+The values in `.env` already match step 3. `.env` is private and is never put on GitHub. `--seed` creates the staff roles and permissions. It does not create a user. The command prints a password once; store it yourself. Run the command again to create another super admin. Files stay on the local disk until production uses R2.
 
 After the API or its routes change, regenerate the OpenAPI document and the typed client from the repo root:
 

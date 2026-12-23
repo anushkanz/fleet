@@ -13,5 +13,6 @@ it('keeps a generated OpenAPI document for the staff API', function () {
             '/sign-in',
             '/users',
             '/history',
+            '/files',
         ]);
 });
