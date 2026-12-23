@@ -10,6 +10,7 @@
 | 05-modules | One page per module |
 | [06-testing](06-testing/strategy.md) | What is tested, where |
 | [07-operations](07-operations/deploy.md) | Server setup and deployment |
+| [07-operations/local-setup](07-operations/local-setup.md) | Run it on your own Mac |
 | [08-agents](08-agents/how-we-work.md) | The build loop and progress log |
 | help | Help articles shown to staff |
 
