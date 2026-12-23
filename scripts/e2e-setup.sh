@@ -66,6 +66,36 @@ if [[ ! -f "$run/app_key" ]]; then
 fi
 app_key="$(tr -d '\n' <"$run/app_key")"
 
+if [[ ! -f "$root/api/.env" ]]; then
+  cat >"$root/api/.env" <<EOF
+APP_NAME=Fleet
+APP_ENV=local
+APP_KEY=${app_key}
+APP_DEBUG=true
+APP_URL=${api_url}
+STAFF_APP_URL=${app_url}
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=${db_name}
+DB_USERNAME=${DB_USERNAME:-fleet}
+DB_PASSWORD=${DB_PASSWORD:-fleet}
+SESSION_DRIVER=redis
+QUEUE_CONNECTION=redis
+CACHE_STORE=redis
+REDIS_CLIENT=phpredis
+REDIS_HOST=127.0.0.1
+REDIS_PASSWORD=null
+REDIS_PORT=6379
+REDIS_DB=7
+REDIS_CACHE_DB=8
+REDIS_PREFIX=fleet_e2e_
+MAIL_MAILER=log
+FILESYSTEM_DISK=local
+FILESYSTEM_FILES_DISK=local
+EOF
+fi
+
 export APP_NAME=Fleet
 export APP_ENV=local
 export APP_KEY="$app_key"
@@ -127,21 +157,10 @@ trap cleanup EXIT INT TERM
 ) >"$run/scheduler.log" 2>&1 &
 echo $! >"$run/scheduler.pid"
 
-(cd "$root/admin" && pnpm --filter @fleet/admin build)
-
-standalone="$root/admin/apps/admin/.next/standalone/apps/admin"
-mkdir -p "$standalone/.next"
-rm -rf "$standalone/.next/static" "$standalone/help-articles"
-cp -R "$root/admin/apps/admin/.next/static" "$standalone/.next/static"
-cp -R "$root/admin/apps/admin/help-articles" "$standalone/help-articles"
-if [[ -d "$root/admin/apps/admin/public" ]]; then
-  rm -rf "$standalone/public"
-  cp -R "$root/admin/apps/admin/public" "$standalone/public"
-fi
-
 (
-  cd "$standalone"
-  HOSTNAME=127.0.0.1 PORT="$app_port" API_BASE_URL="$api_url" node server.js
+  cd "$root/admin/apps/admin"
+  node ./scripts/copy-help.mjs
+  API_BASE_URL="$api_url" pnpm exec next dev --hostname 127.0.0.1 --port "$app_port"
 ) >"$run/app.log" 2>&1 &
 echo $! >"$run/app.pid"
 
