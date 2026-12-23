@@ -33,5 +33,7 @@ export function menuFor(role: StaffRole): MenuItem[] {
 }
 
 export function canOpen(role: StaffRole, href: string): boolean {
-  return menuFor(role).some((item) => item.href === href);
+  return menuFor(role).some(
+    (item) => item.href === href || (item.href !== '/' && href.startsWith(`${item.href}/`)),
+  );
 }

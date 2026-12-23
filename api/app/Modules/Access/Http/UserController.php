@@ -17,6 +17,24 @@ use Illuminate\Validation\Rule;
 
 class UserController
 {
+    public function index(): JsonResponse
+    {
+        Gate::authorize('viewAny', User::class);
+
+        $users = User::query()->with('roles')->orderBy('name')->orderBy('email')->get();
+
+        return response()->json([
+            'users' => $users->map(fn (User $user): array => $this->payload($user))->values(),
+        ]);
+    }
+
+    public function show(User $user): JsonResponse
+    {
+        Gate::authorize('view', $user);
+
+        return response()->json(['user' => $this->payload($user)]);
+    }
+
     public function store(Request $request, CreateUser $action): JsonResponse
     {
         $validated = $request->validate([
