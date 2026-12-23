@@ -19,3 +19,4 @@ One line per merged issue.
 | 2026-12-24 | #10 | Lists and settings: editable catalogues, reminder days, daily email time, second review |
 | 2026-12-24 | #11 | Private file storage: local disk or R2, content-checked uploads, short-lived links |
 | 2026-12-24 | #12 | Queues through Horizon, scheduler heartbeat, failed job list for administrators |
+| 2026-12-24 | #13 | Help centre with JSON articles, search, and a ? button on each screen |

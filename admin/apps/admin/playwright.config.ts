@@ -16,7 +16,8 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: 'pnpm exec next dev --hostname 127.0.0.1 --port 3010',
+      command:
+        'node ./scripts/copy-help.mjs && pnpm exec next dev --hostname 127.0.0.1 --port 3010',
       url: 'http://127.0.0.1:3010/sign-in',
       reuseExistingServer: false,
       env: { API_BASE_URL: 'http://127.0.0.1:8010' },

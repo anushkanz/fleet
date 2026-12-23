@@ -1,0 +1,7 @@
+{
+  "id": "trips",
+  "title": "Trips",
+  "summary": "Trip and mileage records.",
+  "screens": ["/trips"],
+  "body": "This screen is being built. A transport manager and a clerk will use it for trips and mileage."
+}

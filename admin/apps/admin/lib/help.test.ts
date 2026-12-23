@@ -1,0 +1,51 @@
+import { expect, it } from 'vitest';
+import {
+  articleForScreen,
+  canReadArticle,
+  loadHelpArticles,
+  searchArticles,
+  visibleArticles,
+} from './help';
+
+it('loads every help article from docs/help', () => {
+  const articles = loadHelpArticles();
+
+  expect(articles.map((article) => article.id)).toEqual(
+    expect.arrayContaining(['users', 'lists', 'settings', 'sign-in', 'help']),
+  );
+  expect(articleForScreen('/users/new')?.id).toBe('users');
+  expect(articleForScreen('/settings')?.id).toBe('settings');
+});
+
+it('searches titles, summaries and bodies', () => {
+  const articles = loadHelpArticles();
+
+  expect(searchArticles(articles, 'authenticator').map((article) => article.id)).toEqual([
+    'two-step',
+  ]);
+  expect(searchArticles(articles, 'no-such-help-text')).toEqual([]);
+});
+
+it('hides articles for screens a role cannot open', () => {
+  const users = loadHelpArticles().find((article) => article.id === 'users');
+  const signIn = loadHelpArticles().find((article) => article.id === 'sign-in');
+
+  expect(users).toBeDefined();
+  expect(signIn).toBeDefined();
+  expect(canReadArticle(users!, 'clerk')).toBe(false);
+  expect(canReadArticle(users!, 'administrator')).toBe(true);
+  expect(canReadArticle(signIn!, null)).toBe(true);
+  expect(visibleArticles('clerk').some((article) => article.id === 'users')).toBe(false);
+  expect(
+    visibleArticles(null).every((article) =>
+      article.screens.every(
+        (screen) =>
+          screen.startsWith('/sign-in') ||
+          screen.startsWith('/two-step') ||
+          screen.startsWith('/forgot-password') ||
+          screen.startsWith('/set-password') ||
+          screen.startsWith('/help'),
+      ),
+    ),
+  ).toBe(true);
+});

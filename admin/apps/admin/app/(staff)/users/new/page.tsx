@@ -4,6 +4,7 @@ import { canOpen } from '@/lib/menu';
 import { readUser } from '@/lib/session';
 import { assignableRoles } from '@/lib/users';
 import { CreateUserForm } from '../create-form';
+import { ScreenHeading } from '../../../screen-heading';
 
 export default async function NewUserPage() {
   const actor = await readUser();
@@ -13,7 +14,7 @@ export default async function NewUserPage() {
   return (
     <main className="grid gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">Create user</h1>
+        <ScreenHeading title="Create user" screen="/users/new" />
         <p className="text-muted">The user is emailed a link to set a password.</p>
       </div>
       <CreateUserForm roles={assignableRoles(actor.role)} />

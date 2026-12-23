@@ -23,6 +23,11 @@ const items: { href: string; label: string; roles: StaffRole[] }[] = [
   { href: '/months', label: 'Months', roles: ['transport_manager'] },
   { href: '/reports', label: 'Reports', roles: ['senior_manager'] },
   { href: '/history', label: 'History', roles: ['senior_manager'] },
+  {
+    href: '/help',
+    label: 'Help',
+    roles: ['super_admin', 'administrator', 'transport_manager', 'clerk', 'senior_manager'],
+  },
 ];
 
 /** Screens this role may open. The API still checks permission on every request. */

@@ -10,6 +10,7 @@ import { readUser } from '@/lib/session';
 import { assignableRoles, canManageTarget, type ManagedUser } from '@/lib/users';
 import { DeactivateUserForm } from '../deactivate-form';
 import { EditUserForm } from '../edit-form';
+import { ScreenHeading } from '../../../screen-heading';
 
 export default async function EditUserPage({
   params,
@@ -37,7 +38,7 @@ export default async function EditUserPage({
   if (!canManageTarget(actor.role, user.role)) {
     return (
       <main className="grid gap-4">
-        <h1 className="text-2xl font-semibold">{user.name}</h1>
+        <ScreenHeading title={user.name} screen="/users/{id}" />
         <p>
           {user.email} · {roleLabel(user.role)}
         </p>
@@ -54,7 +55,7 @@ export default async function EditUserPage({
   return (
     <main className="grid gap-8">
       <div>
-        <h1 className="text-2xl font-semibold">Edit user</h1>
+        <ScreenHeading title="Edit user" screen="/users/{id}" />
         <p className="text-muted">
           {user.deactivated ? 'This account is deactivated.' : 'This account is active.'}
           {user.invitation_pending ? ' Invitation pending.' : ''}

@@ -6,6 +6,7 @@ import { canOpen } from '@/lib/menu';
 import { roleLabel } from '@/lib/roles';
 import { readUser } from '@/lib/session';
 import { canManageTarget, type ManagedUser } from '@/lib/users';
+import { ScreenHeading } from '../../screen-heading';
 
 const doneMessages: Record<string, string> = {
   created: 'User created. A set-password link was emailed.',
@@ -29,15 +30,18 @@ export default async function UsersPage({
 
   return (
     <main className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Users</h1>
-        <Link
-          href="/users/new"
-          className="inline-flex min-h-11 items-center rounded-control bg-accent px-4 font-medium text-accent-ink"
-        >
-          Create user
-        </Link>
-      </div>
+      <ScreenHeading
+        title="Users"
+        screen="/users"
+        action={
+          <Link
+            href="/users/new"
+            className="inline-flex min-h-11 items-center rounded-control bg-accent px-4 font-medium text-accent-ink"
+          >
+            Create user
+          </Link>
+        }
+      />
       {done && doneMessages[done] && <Notice look="success">{doneMessages[done]}</Notice>}
       <ul className="grid gap-3">
         {users.map((user) => (

@@ -5,8 +5,8 @@ import { staffRoles, type StaffRole } from './roles';
 it('shows every role only the screens the business rules allow', () => {
   const labels = (role: StaffRole) => menuFor(role).map((item) => item.label);
 
-  expect(labels('super_admin')).toEqual(['Home', 'Users', 'Lists', 'Settings']);
-  expect(labels('administrator')).toEqual(['Home', 'Users', 'Lists', 'Settings']);
+  expect(labels('super_admin')).toEqual(['Home', 'Users', 'Lists', 'Settings', 'Help']);
+  expect(labels('administrator')).toEqual(['Home', 'Users', 'Lists', 'Settings', 'Help']);
   expect(labels('transport_manager')).toEqual([
     'Home',
     'Vehicles',
@@ -18,9 +18,10 @@ it('shows every role only the screens the business rules allow', () => {
     'Documents',
     'Expenses',
     'Months',
+    'Help',
   ]);
-  expect(labels('clerk')).toEqual(['Home', 'Trips', 'Fuel', 'Expenses', 'Invoices']);
-  expect(labels('senior_manager')).toEqual(['Home', 'Invoices', 'Reports', 'History']);
+  expect(labels('clerk')).toEqual(['Home', 'Trips', 'Fuel', 'Expenses', 'Invoices', 'Help']);
+  expect(labels('senior_manager')).toEqual(['Home', 'Invoices', 'Reports', 'History', 'Help']);
 });
 
 it('does not let a clerk open users, or a senior manager change records', () => {
