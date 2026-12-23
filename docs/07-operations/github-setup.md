@@ -60,4 +60,4 @@ These are not needed to start the loop:
 
 ## After this page
 
-Development stays paused until the owner unpauses. The first loop step is to finish issue #2, not start #3. Pull request [#53](https://github.com/anushkanz/fleet/pull/53) is still a draft and labelled `hold`.
+Development stays paused until the owner unpauses. Issues #1 and #2 have merged, so the first loop step is issue #3.

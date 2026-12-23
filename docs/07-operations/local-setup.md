@@ -4,7 +4,7 @@ This runs the project on your own computer, without Docker. It takes about 15 mi
 
 GitHub settings for the build loop are in [github-setup.md](github-setup.md).
 
-**What you get today:** the empty base of the system. The API starts, connects to the database and passes its tests. There are no fleet features, screens or users yet, because development has not started.
+**What you get today:** the empty base of the system. The API starts, connects to the database and passes its tests, and the staff app shows an empty starting page. There are no fleet features or users yet, because development has not started.
 
 This Mac already has the tools, the `~/TWG/fleet` folder, Node.js 22 and the `fleet` databases. Start at [If this folder already exists](#if-this-folder-already-exists).
 
@@ -117,18 +117,16 @@ Fleet uses Redis databases 7 and 8 with the prefix `fleet_`, so it does not mix 
 
 ## 6. Staff app
 
-The web screens are not part of `develop` yet. An empty starting page is waiting on [pull request 53](https://github.com/anushkanz/fleet/pull/53). It is still a draft and labelled `hold`, so CI will not merge it. Finish that work when the loop starts again with issue #2. To look at it, you need Node.js 22 and pnpm:
+An empty starting page, so far. Keep the API running in one Terminal window and use a second one. You need Node.js 22 or newer and pnpm:
 
 ```bash
-cd ~/TWG/fleet
-git switch feature/2-staff-app-workspace
-cd admin
+cd ~/TWG/fleet/admin
 pnpm install
 cp apps/admin/.env.example apps/admin/.env.local
 pnpm dev
 ```
 
-Open http://127.0.0.1:3000. To go back: `git switch develop`.
+Open http://127.0.0.1:3000. If you started the API on another port, change `API_BASE_URL` in `apps/admin/.env.local`. If the Jewellery ERP is using port 3000, start with `PORT=3010 pnpm --filter @fleet/admin dev` and open http://127.0.0.1:3010.
 
 ## Get later changes
 
@@ -139,6 +137,8 @@ git pull
 cd api
 composer install
 php artisan migrate
+cd ../admin
+pnpm install
 ```
 
 ## Remove it again
