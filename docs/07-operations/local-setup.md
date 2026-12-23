@@ -4,7 +4,7 @@ This runs the project on your own computer, without Docker. It takes about 15 mi
 
 GitHub settings for the build loop are in [github-setup.md](github-setup.md).
 
-**What you get today:** the empty base of the system. The API starts, connects to the database and passes its tests, and the staff app shows an empty starting page. Roles and permissions can be seeded, a super admin is created from the command line, and the API can sign that user in. There is no sign-in screen yet.
+**What you get today:** the API starts, connects to the database and passes its tests. Roles and permissions can be seeded, a super admin is created from the command line, and the staff app has sign-in, two-step login and password screens.
 
 This Mac already has the tools, the `~/TWG/fleet` folder, Node.js 22 and the `fleet` databases. Start at [If this folder already exists](#if-this-folder-already-exists).
 
@@ -125,7 +125,7 @@ Fleet uses Redis databases 7 and 8 with the prefix `fleet_`, so it does not mix 
 
 ## 6. Staff app
 
-An empty starting page, so far. Keep the API running in one Terminal window and use a second one. You need Node.js 22 or newer and pnpm:
+Keep the API running in one Terminal window and use a second one. You need Node.js 22 or newer and pnpm:
 
 ```bash
 cd ~/TWG/fleet/admin
@@ -134,7 +134,7 @@ cp apps/admin/.env.example apps/admin/.env.local
 pnpm dev
 ```
 
-Open http://127.0.0.1:3000. If you started the API on another port, change `API_BASE_URL` in `apps/admin/.env.local`. If the Jewellery ERP is using port 3000, start with `PORT=3010 pnpm --filter @fleet/admin dev` and open http://127.0.0.1:3010.
+Open http://127.0.0.1:3000. Sign in with the super admin email and the password the command printed. First sign-in asks you to set up two-step login. If you started the API on another port, change `API_BASE_URL` in `apps/admin/.env.local`. If the Jewellery ERP is using port 3000, start with `PORT=3010 pnpm --filter @fleet/admin dev` and open http://127.0.0.1:3010.
 
 ## Get later changes
 

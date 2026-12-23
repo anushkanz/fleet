@@ -139,6 +139,8 @@ jobs:
           pnpm typecheck
           pnpm test
           pnpm build
+          pnpm --filter @fleet/admin exec playwright install --with-deps chromium
+          pnpm --filter @fleet/admin test:e2e
 
   passed:
     name: All checks passed

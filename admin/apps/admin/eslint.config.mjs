@@ -1,3 +1,5 @@
 import config from '@fleet/config/eslint';
 
-export default config;
+const adminConfig = [...config, { ignores: ['playwright-report/**', 'test-results/**'] }];
+
+export default adminConfig;

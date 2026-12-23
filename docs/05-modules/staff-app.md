@@ -13,3 +13,18 @@
 - Every address sends `X-Robots-Tag: noindex` and pages carry the robots meta tag.
 - `localStorage` and `sessionStorage` are blocked by ESLint.
 - `next build` makes a `standalone` folder, which is what the server runs.
+
+## Sign-in and layout
+
+| Screen | Path | Purpose |
+| --- | --- | --- |
+| Sign in | `/sign-in` | Email and password |
+| Two-step | `/two-step` | First-time setup or the authenticator code |
+| Forgot password | `/forgot-password` | Ask for a set-password link |
+| Set password | `/set-password` | Set a password from that link |
+| Home | `/` | Signed-in starting page |
+
+- The session token is kept in an httpOnly cookie. It never reaches browser storage.
+- The menu shows only the screens the role may open. Screens that are not built yet say so.
+- The layout works on a phone and a desktop.
+- Help articles arrive with the help centre (issue #13).

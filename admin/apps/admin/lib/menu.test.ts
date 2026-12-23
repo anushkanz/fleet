@@ -1,0 +1,37 @@
+import { expect, it } from 'vitest';
+import { canOpen, menuFor } from './menu';
+import { staffRoles, type StaffRole } from './roles';
+
+it('shows every role only the screens the business rules allow', () => {
+  const labels = (role: StaffRole) => menuFor(role).map((item) => item.label);
+
+  expect(labels('super_admin')).toEqual(['Home', 'Users', 'Lists', 'Settings']);
+  expect(labels('administrator')).toEqual(['Home', 'Users', 'Lists', 'Settings']);
+  expect(labels('transport_manager')).toEqual([
+    'Home',
+    'Vehicles',
+    'Drivers',
+    'Jobs',
+    'Trips',
+    'Fuel',
+    'Repairs',
+    'Documents',
+    'Expenses',
+    'Months',
+  ]);
+  expect(labels('clerk')).toEqual(['Home', 'Trips', 'Fuel', 'Expenses', 'Invoices']);
+  expect(labels('senior_manager')).toEqual(['Home', 'Invoices', 'Reports', 'History']);
+});
+
+it('does not let a clerk open users, or a senior manager change records', () => {
+  expect(canOpen('clerk', '/users')).toBe(false);
+  expect(canOpen('senior_manager', '/expenses')).toBe(false);
+  expect(canOpen('administrator', '/trips')).toBe(false);
+  expect(canOpen('super_admin', '/history')).toBe(false);
+});
+
+it('gives every role a home item', () => {
+  for (const role of staffRoles) {
+    expect(menuFor(role)[0]).toEqual({ href: '/', label: 'Home' });
+  }
+});

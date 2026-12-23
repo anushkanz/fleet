@@ -1,3 +1,5 @@
+'use client';
+
 import { useId, type ComponentProps } from 'react';
 
 /** A labelled input. The hint and the error are read out with the input. */
