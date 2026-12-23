@@ -60,6 +60,28 @@ return [
             'report' => false,
         ],
 
+        // Business files: local disk in development and tests; private R2 in production.
+        'files' => env('FILESYSTEM_FILES_DISK', 'local') === 'r2' ? [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => env('R2_DEFAULT_REGION', 'auto'),
+            'bucket' => env('R2_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ] : [
+            'driver' => 'local',
+            'root' => storage_path('app/private/files'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/file-storage',
+            'serve' => true,
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*

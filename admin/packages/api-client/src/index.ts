@@ -22,20 +22,24 @@ export type ApiOptions = {
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
+function isFormData(body: unknown): body is FormData {
+  return typeof FormData !== 'undefined' && body instanceof FormData;
+}
+
 /** Calls the API from the server side of the staff app. Never use it in browser code. */
 export function createApi({ baseUrl, token, clientIp, fetch: send = fetch }: ApiOptions) {
   return async function api<T>(method: Method, path: string, body?: unknown): Promise<T> {
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (token) headers.Authorization = `Bearer ${token}`;
     if (clientIp) headers['X-Forwarded-For'] = clientIp;
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (body !== undefined && !isFormData(body)) headers['Content-Type'] = 'application/json';
 
     let response: Response;
     try {
       response = await send(`${baseUrl}/api/v1${path}`, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : isFormData(body) ? body : JSON.stringify(body),
         cache: 'no-store',
         redirect: 'error',
         signal: AbortSignal.timeout(20_000),

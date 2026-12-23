@@ -5,7 +5,7 @@
 | Folder | Holds |
 | --- | --- |
 | `apps/admin` | The Next.js app |
-| `packages/ui` | Buttons, fields and notices. Colours and fonts are only in `src/tokens.css` |
+| `packages/ui` | Buttons, fields, file upload and notices. Colours and fonts are only in `src/tokens.css` |
 | `packages/api-client` | Calls the API from the server side, turns its errors into one `ApiError`, and exports types generated from the OpenAPI document |
 | `packages/config` | Shared TypeScript and ESLint settings |
 
@@ -33,4 +33,5 @@
 - The menu shows only the screens the role may open. Screens that are not built yet say so.
 - Users, Lists and Settings are offered to a super admin and an administrator. An administrator cannot change an administrator or a super admin.
 - The layout works on a phone and a desktop.
+- File upload uses the shared field in `@fleet/ui`. Later screens attach files through the staff server.
 - Help articles arrive with the help centre (issue #13). Articles so far: [users](../help/users.md), [lists](../help/lists.md), [settings](../help/settings.md).

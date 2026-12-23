@@ -17,3 +17,4 @@ One line per merged issue.
 | 2026-12-24 | #8 | Staff app sign-in, two-step, password screens and a role menu |
 | 2026-12-24 | #9 | Users screen: list, create, edit, deactivate, reactivate, resend invitation |
 | 2026-12-24 | #10 | Lists and settings: editable catalogues, reminder days, daily email time, second review |
+| 2026-12-24 | #11 | Private file storage: local disk or R2, content-checked uploads, short-lived links |

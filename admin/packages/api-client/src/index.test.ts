@@ -23,6 +23,23 @@ it('sends the token, the body and the browser address', async () => {
   );
 });
 
+it('sends a file as form data without forcing JSON', async () => {
+  const fetch = answer('{"file":{"id":"1"}}', { status: 201 });
+  const api = createApi({ baseUrl: 'http://api', token: 't', fetch });
+  const form = new FormData();
+  form.set('file', new Blob(['%PDF'], { type: 'application/pdf' }), 'invoice.pdf');
+
+  expect(await api('POST', '/files', form)).toEqual({ file: { id: '1' } });
+  expect(fetch).toHaveBeenCalledWith(
+    'http://api/api/v1/files',
+    expect.objectContaining({
+      method: 'POST',
+      body: form,
+      headers: expect.not.objectContaining({ 'Content-Type': 'application/json' }),
+    }),
+  );
+});
+
 it('keeps the field errors and the request id', async () => {
   const fetch = answer(
     '{"message":"Check the form","code":"validation_failed","errors":{"email":["Required"]}}',

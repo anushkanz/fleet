@@ -7,6 +7,7 @@ use App\Modules\Access\Http\SignOutController;
 use App\Modules\Access\Http\TwoFactorChallengeController;
 use App\Modules\Access\Http\TwoFactorSetupController;
 use App\Modules\Access\Http\UserController;
+use App\Modules\Files\Http\FileController;
 use App\Modules\History\Http\HistoryController;
 use App\Modules\Lists\Enums\ListName;
 use App\Modules\Lists\Http\ListItemController;
@@ -33,6 +34,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('users/{user}/resend-invitation', [UserController::class, 'resendInvitation']);
     Route::post('users/{user}/reset-two-step', [UserController::class, 'resetTwoFactor']);
     Route::get('history', [HistoryController::class, 'index']);
+    Route::post('files', [FileController::class, 'store']);
+    Route::get('files/{file}', [FileController::class, 'show']);
+    Route::post('files/{file}/link', [FileController::class, 'link']);
     Route::get('settings', [SettingsController::class, 'show']);
     Route::put('settings', [SettingsController::class, 'update']);
     Route::get('lists/{list}', [ListItemController::class, 'index'])->whereIn('list', array_column(ListName::cases(), 'value'));
