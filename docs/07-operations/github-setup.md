@@ -60,4 +60,4 @@ These are not needed to start the loop:
 
 ## After this page
 
-Development stays paused until the owner unpauses. Issues #1 and #2 have merged, so the first loop step is issue #3.
+The owner asked to carry on. The loop is running. Issues #1 and #2 have merged, so the next issue is #3.
