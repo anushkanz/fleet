@@ -20,3 +20,4 @@ One line per merged issue.
 | 2026-12-24 | #11 | Private file storage: local disk or R2, content-checked uploads, short-lived links |
 | 2026-12-24 | #12 | Queues through Horizon, scheduler heartbeat, failed job list for administrators |
 | 2026-12-24 | #13 | Help centre with JSON articles, search, and a ? button on each screen |
+| 2026-12-24 | #14 | Full-system tests against the real API and staff app |
