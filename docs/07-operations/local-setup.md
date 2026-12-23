@@ -14,3 +14,14 @@ php artisan migrate
 composer test
 php artisan serve
 ```
+
+## Staff app
+
+Needs Node.js 22 and pnpm.
+
+```bash
+cd admin
+pnpm install
+cp apps/admin/.env.example apps/admin/.env.local
+pnpm dev                                    # http://127.0.0.1:3000
+```

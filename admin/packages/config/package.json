@@ -1,0 +1,12 @@
+{
+  "name": "@fleet/config",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tsconfig.json": "./tsconfig.json",
+    "./eslint": "./eslint.mjs"
+  },
+  "dependencies": {
+    "eslint-config-next": "16.5.3"
+  }
+}
