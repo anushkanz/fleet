@@ -12,3 +12,4 @@
 - Email sign-in with two-step login (#4).
 - User management API (#5).
 - Change history (#6).
+- OpenAPI document and typed staff API client (#7).

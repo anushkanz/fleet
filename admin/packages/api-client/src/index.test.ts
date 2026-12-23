@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { ApiError, createApi } from './index';
+import type { paths } from './schema';
 
 const answer = (body: string, init?: ResponseInit) => vi.fn(async () => new Response(body, init));
 
@@ -53,4 +55,20 @@ it('gives a plain message when the API is down or answers with something else', 
 it('accepts an empty answer', async () => {
   const fetch = vi.fn(async () => new Response(null, { status: 204 }));
   expect(await createApi({ baseUrl: '', fetch })('DELETE', '/x')).toBeUndefined();
+});
+
+it('exports types generated from the OpenAPI document', () => {
+  const document = JSON.parse(
+    readFileSync(new URL('../../../../docs/04-api/openapi.json', import.meta.url), 'utf8'),
+  ) as {
+    paths: Record<string, unknown>;
+  };
+
+  expect(Object.keys(document.paths)).toEqual(
+    expect.arrayContaining(['/health', '/sign-in', '/users', '/history']),
+  );
+
+  type Health = paths['/health']['get']['responses'][200]['content']['application/json'];
+  const health: Health = { status: 'ok', checks: { database: 'ok', redis: 'ok' } };
+  expect(health.status).toBe('ok');
 });

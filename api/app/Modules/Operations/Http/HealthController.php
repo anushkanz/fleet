@@ -16,12 +16,19 @@ class HealthController
             'database' => $this->works(fn () => DB::select('select 1')),
             'redis' => $this->works(fn () => Redis::connection()->command('ping')),
         ];
-        $healthy = ! in_array(false, $checks, true);
+        $payload = [
+            'status' => in_array(false, $checks, true) ? 'failed' : 'ok',
+            'checks' => [
+                'database' => $checks['database'] ? 'ok' : 'failed',
+                'redis' => $checks['redis'] ? 'ok' : 'failed',
+            ],
+        ];
 
-        return new JsonResponse([
-            'status' => $healthy ? 'ok' : 'failed',
-            'checks' => array_map(fn (bool $ok) => $ok ? 'ok' : 'failed', $checks),
-        ], $healthy ? 200 : 503);
+        if ($payload['status'] === 'ok') {
+            return response()->json($payload);
+        }
+
+        return response()->json($payload, 503);
     }
 
     private function works(callable $check): bool

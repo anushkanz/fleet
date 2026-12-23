@@ -66,3 +66,5 @@ export function createApi({ baseUrl, token, clientIp, fetch: send = fetch }: Api
 }
 
 export type Api = ReturnType<typeof createApi>;
+
+export type { components, paths } from './schema';

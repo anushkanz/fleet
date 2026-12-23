@@ -32,6 +32,7 @@ Agents must use a `gh` login that can see `anushkanz/fleet`.
 | `api/` | `composer lint`, `composer analyse`, `composer test` (needs PostgreSQL) |
 | `admin/` | `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format:check` |
 | `docs/` | `python3 scripts/check-docs.py` |
+| OpenAPI | `bash scripts/check-openapi-drift.sh` |
 
 ## Done
 

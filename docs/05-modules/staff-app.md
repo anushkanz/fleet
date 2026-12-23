@@ -6,7 +6,7 @@
 | --- | --- |
 | `apps/admin` | The Next.js app |
 | `packages/ui` | Buttons, fields and notices. Colours and fonts are only in `src/tokens.css` |
-| `packages/api-client` | Calls the API from the server side and turns its errors into one `ApiError` |
+| `packages/api-client` | Calls the API from the server side, turns its errors into one `ApiError`, and exports types generated from the OpenAPI document |
 | `packages/config` | Shared TypeScript and ESLint settings |
 
 - The browser never calls the API. Pages and actions on the Next.js server do.

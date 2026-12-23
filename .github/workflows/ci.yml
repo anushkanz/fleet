@@ -42,6 +42,33 @@ jobs:
           ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
       - run: python3 scripts/check-docs.py
 
+  openapi:
+    name: OpenAPI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_sqlite, sqlite3, intl, mbstring
+          coverage: none
+      - working-directory: api
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: admin/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: admin/pnpm-lock.yaml
+      - working-directory: admin
+        run: pnpm install --frozen-lockfile
+      - run: bash scripts/check-openapi-drift.sh
+
   api:
     name: API
     runs-on: ubuntu-24.04
@@ -116,7 +143,7 @@ jobs:
   passed:
     name: All checks passed
     if: always()
-    needs: [branch, docs, api, admin]
+    needs: [branch, docs, openapi, api, admin]
     runs-on: ubuntu-24.04
     steps:
       - env:
