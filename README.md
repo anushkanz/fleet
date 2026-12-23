@@ -7,4 +7,6 @@ Fleet management for an NGO in Sri Lanka with about 100 vehicles: vehicles, driv
 - `docs/`: everything written down, starting at [docs/README.md](docs/README.md)
 - Address: https://fleet.cyberlab.co.nz (staff only, not listed by search engines)
 
+**Start here:** [set up on your Mac](docs/07-operations/local-setup.md).
+
 Work happens through GitHub issues, one branch per issue. See [how we work](docs/08-agents/how-we-work.md).
