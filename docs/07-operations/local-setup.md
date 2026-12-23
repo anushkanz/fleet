@@ -85,6 +85,13 @@ php artisan fleet:create-super-admin you@example.com --name="Your name" --genera
 
 The values in `.env` already match step 3. `.env` is private and is never put on GitHub. `--seed` creates the staff roles and permissions. It does not create a user. The command prints a password once; store it yourself. Run the command again to create another super admin. Sign-in comes later.
 
+After the API or its routes change, regenerate the OpenAPI document and the typed client from the repo root:
+
+```bash
+php scripts/generate-openapi.php
+(cd admin/packages/api-client && pnpm run generate)
+```
+
 ## 5. Check that it works
 
 ```bash

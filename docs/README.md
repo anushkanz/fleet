@@ -6,7 +6,7 @@
 | [01-plan](01-plan/roadmap.md) | Roadmap, milestones and every issue |
 | [02-architecture](02-architecture/overview.md) | How the system is built |
 | [03-decisions](03-decisions/README.md) | Decisions and why |
-| 04-api | OpenAPI document, generated from the code |
+| [04-api](04-api/README.md) | OpenAPI document, generated from the code |
 | [05-modules/access](05-modules/access.md) | Roles, permissions, the super admin command and sign-in |
 | [05-modules/history](05-modules/history.md) | Change history |
 | 05-modules | One page per module |

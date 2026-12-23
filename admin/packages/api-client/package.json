@@ -6,6 +6,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "generate": "openapi-typescript ../../../docs/04-api/openapi.json -o src/schema.ts",
     "lint": "eslint .",
     "typecheck": "tsc -p .",
     "test": "vitest run"
@@ -14,6 +15,7 @@
     "@fleet/config": "workspace:*",
     "@types/node": "^22.0.0",
     "eslint": "^9.39.0",
+    "openapi-typescript": "^7.13.0",
     "typescript": "~5.9.3",
     "vitest": "^4.0.0"
   }
