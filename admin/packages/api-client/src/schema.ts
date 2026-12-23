@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/failed-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["failedJob.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/failed-jobs/{failedJob}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["failedJob.retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/files": {
         parameters: {
             query?: never;
@@ -432,6 +464,88 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "failedJob.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        failed_jobs: {
+                            id: string;
+                            connection: string;
+                            queue: string;
+                            failed_at: string;
+                            exception: string;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "failedJob.retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                failedJob: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        retried: boolean;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "file.store": {
         parameters: {
             query?: never;
@@ -639,6 +753,8 @@ export interface operations {
                             database: "ok" | "failed";
                             /** @enum {string} */
                             redis: "ok" | "failed";
+                            /** @enum {string} */
+                            scheduler: "ok" | "failed";
                         };
                     };
                 };
@@ -656,6 +772,8 @@ export interface operations {
                             database: "ok" | "failed";
                             /** @enum {string} */
                             redis: "ok" | "failed";
+                            /** @enum {string} */
+                            scheduler: "ok" | "failed";
                         };
                     };
                 };

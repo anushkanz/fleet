@@ -82,10 +82,10 @@ it('exports types generated from the OpenAPI document', () => {
   };
 
   expect(Object.keys(document.paths)).toEqual(
-    expect.arrayContaining(['/health', '/sign-in', '/users', '/history']),
+    expect.arrayContaining(['/health', '/sign-in', '/users', '/history', '/failed-jobs']),
   );
 
   type Health = paths['/health']['get']['responses'][200]['content']['application/json'];
-  const health: Health = { status: 'ok', checks: { database: 'ok', redis: 'ok' } };
+  const health: Health = { status: 'ok', checks: { database: 'ok', redis: 'ok', scheduler: 'ok' } };
   expect(health.status).toBe('ok');
 });

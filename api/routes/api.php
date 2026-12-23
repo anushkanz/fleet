@@ -12,6 +12,7 @@ use App\Modules\History\Http\HistoryController;
 use App\Modules\Lists\Enums\ListName;
 use App\Modules\Lists\Http\ListItemController;
 use App\Modules\Lists\Http\SettingsController;
+use App\Modules\Operations\Http\FailedJobController;
 use App\Modules\Operations\Http\HealthController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('users/{user}/resend-invitation', [UserController::class, 'resendInvitation']);
     Route::post('users/{user}/reset-two-step', [UserController::class, 'resetTwoFactor']);
     Route::get('history', [HistoryController::class, 'index']);
+    Route::get('failed-jobs', [FailedJobController::class, 'index']);
+    Route::post('failed-jobs/{failedJob}/retry', [FailedJobController::class, 'retry']);
     Route::post('files', [FileController::class, 'store']);
     Route::get('files/{file}', [FileController::class, 'show']);
     Route::post('files/{file}/link', [FileController::class, 'link']);
