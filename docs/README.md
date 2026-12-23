@@ -7,7 +7,7 @@
 | [02-architecture](02-architecture/overview.md) | How the system is built |
 | [03-decisions](03-decisions/README.md) | Decisions and why |
 | 04-api | OpenAPI document, generated from the code |
-| [05-modules/access](05-modules/access.md) | Roles, permissions and the super admin command |
+| [05-modules/access](05-modules/access.md) | Roles, permissions, the super admin command and sign-in |
 | 05-modules | One page per module |
 | [06-testing](06-testing/strategy.md) | What is tested, where |
 | [07-operations](07-operations/deploy.md) | Server setup and deployment |

@@ -10,3 +10,4 @@ One line per merged issue.
 | 2026-12-24 | #56 | GitHub setup documented. Development stays paused; the loop starts by finishing #2 |
 | 2026-12-24 | #58 | Setup docs updated now that the staff app page is in develop. Development still paused |
 | 2026-12-24 | #3 | Roles, permissions and `fleet:create-super-admin`. Loop unpaused by the owner |
+| 2026-12-24 | #4 | Email sign-in, two-step login, password links, rate limit and sign-in records |

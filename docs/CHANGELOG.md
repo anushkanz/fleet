@@ -9,3 +9,4 @@
 - GitHub setup notes, local Mac notes, and CI reporting when `develop` is red (#56).
 - Staff setup docs now that the staff app is in develop (#58).
 - Roles, permissions and the super admin command (#3).
+- Email sign-in with two-step login (#4).

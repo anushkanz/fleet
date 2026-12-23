@@ -10,6 +10,14 @@ enum StaffRole: string
     case Clerk = 'clerk';
     case SeniorManager = 'senior_manager';
 
+    public function requiresTwoFactor(): bool
+    {
+        return match ($this) {
+            self::SuperAdmin, self::Administrator, self::SeniorManager => true,
+            self::TransportManager, self::Clerk => false,
+        };
+    }
+
     /** @return list<StaffPermission> */
     public function permissions(): array
     {

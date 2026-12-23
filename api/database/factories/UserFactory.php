@@ -50,4 +50,19 @@ class UserFactory extends Factory
             $user->assignRole($role->value);
         });
     }
+
+    public function deactivated(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'deactivated_at' => now(),
+        ]);
+    }
+
+    public function withTwoFactor(?string $secret = null): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'two_factor_secret' => $secret ?? 'JBSWY3DPEHPK3PXP',
+            'two_factor_confirmed_at' => now(),
+        ]);
+    }
 }
