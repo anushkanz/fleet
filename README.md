@@ -7,6 +7,6 @@ Fleet management for an NGO in Sri Lanka with about 100 vehicles: vehicles, driv
 - `docs/`: everything written down, starting at [docs/README.md](docs/README.md)
 - Address: https://fleet.cyberlab.co.nz (staff only, not listed by search engines)
 
-**Start here:** [set up on your Mac](docs/07-operations/local-setup.md).
+**Start here:** [set up on your Mac](docs/07-operations/local-setup.md). GitHub settings for the build loop: [github-setup.md](docs/07-operations/github-setup.md).
 
-Work happens through GitHub issues, one branch per issue. See [how we work](docs/08-agents/how-we-work.md).
+Work happens through GitHub issues, one branch per issue. See [how we work](docs/08-agents/how-we-work.md). Agents must use a `gh` login that can see `anushkanz/fleet`.
