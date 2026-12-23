@@ -12,3 +12,4 @@ One line per merged issue.
 | 2026-12-24 | #3 | Roles, permissions and `fleet:create-super-admin`. Loop unpaused by the owner |
 | 2026-12-24 | #4 | Email sign-in, two-step login, password links, rate limit and sign-in records |
 | 2026-12-24 | #5 | User management API: invite, edit, deactivate, reset two-step login |
+| 2026-12-24 | #6 | Change history with a read-only, filterable endpoint |

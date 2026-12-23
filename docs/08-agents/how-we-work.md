@@ -1,6 +1,6 @@
 # How we work: the build loop
 
-The owner asked to carry on. The loop is running. Issues #1 to #4 have merged, so the next issue is #5.
+The owner asked to carry on. The loop is running. Issues #1 to #5 have merged, so the next issue is #6.
 
 ```text
  1. Fix first   develop red, or an open pull request red?  -> fix it before anything else

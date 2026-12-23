@@ -49,11 +49,15 @@ class UserController
         return response()->json(['user' => $this->payload($action->handle($user, $validated['name'], $validated['email'], $role))]);
     }
 
-    public function deactivate(User $user, DeactivateUser $action): JsonResponse
+    public function deactivate(Request $request, User $user, DeactivateUser $action): JsonResponse
     {
         Gate::authorize('deactivate', $user);
 
-        return response()->json(['user' => $this->payload($action->handle($user))]);
+        $validated = $request->validate([
+            'reason' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        return response()->json(['user' => $this->payload($action->handle($user, $validated['reason'] ?? null))]);
     }
 
     public function reactivate(User $user, ReactivateUser $action): JsonResponse
