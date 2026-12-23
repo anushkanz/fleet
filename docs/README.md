@@ -9,7 +9,8 @@
 | [04-api](04-api/README.md) | OpenAPI document, generated from the code |
 | [05-modules/access](05-modules/access.md) | Roles, permissions, the super admin command and sign-in |
 | [05-modules/history](05-modules/history.md) | Change history |
-| 05-modules | One page per module |
+| [05-modules/lists](05-modules/lists.md) | Lists and settings |
+| [05-modules/staff-app](05-modules/staff-app.md) | Staff app |
 | [06-testing](06-testing/strategy.md) | What is tested, where |
 | [07-operations](07-operations/deploy.md) | Server setup and deployment |
 | [07-operations/github-setup](07-operations/github-setup.md) | GitHub settings the build loop needs |

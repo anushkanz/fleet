@@ -30,6 +30,12 @@ it('does not let a clerk open users, or a senior manager change records', () => 
   expect(canOpen('super_admin', '/history')).toBe(false);
   expect(canOpen('administrator', '/users/new')).toBe(true);
   expect(canOpen('clerk', '/users/new')).toBe(false);
+  expect(canOpen('administrator', '/lists')).toBe(true);
+  expect(canOpen('administrator', '/settings')).toBe(true);
+  expect(canOpen('clerk', '/lists')).toBe(false);
+  expect(canOpen('clerk', '/settings')).toBe(false);
+  expect(canOpen('transport_manager', '/lists')).toBe(false);
+  expect(canOpen('senior_manager', '/settings')).toBe(false);
 });
 
 it('gives every role a home item', () => {

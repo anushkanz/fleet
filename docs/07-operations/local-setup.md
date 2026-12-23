@@ -4,7 +4,7 @@ This runs the project on your own computer, without Docker. It takes about 15 mi
 
 GitHub settings for the build loop are in [github-setup.md](github-setup.md).
 
-**What you get today:** the API starts, connects to the database and passes its tests. Roles and permissions can be seeded, a super admin is created from the command line, and the staff app has sign-in, two-step login, password screens and a users screen.
+**What you get today:** the API starts, connects to the database and passes its tests. Roles and permissions can be seeded, a super admin is created from the command line, and the staff app has sign-in, users, lists and settings.
 
 This Mac already has the tools, the `~/TWG/fleet` folder, Node.js 22 and the `fleet` databases. Start at [If this folder already exists](#if-this-folder-already-exists).
 
