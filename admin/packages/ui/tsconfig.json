@@ -1,0 +1,1 @@
+{ "extends": "@fleet/config/tsconfig.json", "include": ["src"] }
