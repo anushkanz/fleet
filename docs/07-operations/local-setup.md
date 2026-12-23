@@ -4,7 +4,7 @@ This runs the project on your own computer, without Docker. It takes about 15 mi
 
 GitHub settings for the build loop are in [github-setup.md](github-setup.md).
 
-**What you get today:** the empty base of the system. The API starts, connects to the database and passes its tests, and the staff app shows an empty starting page. There are no fleet features or users yet, because development has not started.
+**What you get today:** the empty base of the system. The API starts, connects to the database and passes its tests, and the staff app shows an empty starting page. Roles and permissions can be seeded, and a super admin is created from the command line. There is no sign-in screen yet.
 
 This Mac already has the tools, the `~/TWG/fleet` folder, Node.js 22 and the `fleet` databases. Start at [If this folder already exists](#if-this-folder-already-exists).
 
@@ -79,10 +79,11 @@ cd api
 composer install
 cp .env.example .env
 php artisan key:generate
-php artisan migrate
+php artisan migrate --seed
+php artisan fleet:create-super-admin you@example.com --name="Your name" --generate
 ```
 
-The values in `.env` already match step 3. `.env` is private and is never put on GitHub.
+The values in `.env` already match step 3. `.env` is private and is never put on GitHub. `--seed` creates the staff roles and permissions. It does not create a user. The command prints a password once; store it yourself. Run the command again to create another super admin. Sign-in comes later.
 
 ## 5. Check that it works
 
@@ -136,7 +137,7 @@ git switch develop
 git pull
 cd api
 composer install
-php artisan migrate
+php artisan migrate --seed
 cd ../admin
 pnpm install
 ```

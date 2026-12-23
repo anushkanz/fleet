@@ -1,6 +1,6 @@
 # How we work: the build loop
 
-> **Paused since 2026-12-23.** GitHub access and the owner settings in [github-setup.md](../07-operations/github-setup.md) are done. Development stays paused until the owner unpauses. Issues #1 and #2 have merged, so the loop then starts with #3.
+The owner asked to carry on. The loop is running. Issues #1 and #2 have merged, so the next issue is #3.
 
 ```text
  1. Fix first   develop red, or an open pull request red?  -> fix it before anything else

@@ -7,3 +7,5 @@
 - Staff app workspace: Next.js 16, shared components, API client, hidden from search engines (#2).
 - Local setup guide for a Mac.
 - GitHub setup notes, local Mac notes, and CI reporting when `develop` is red (#56).
+- Staff setup docs now that the staff app is in develop (#58).
+- Roles, permissions and the super admin command (#3).
