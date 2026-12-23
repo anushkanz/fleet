@@ -1,7 +1,15 @@
 # Operations
 
+Health, queues and the scheduler.
+
 | Route | Who | Purpose |
 | --- | --- | --- |
-| `GET /api/v1/health` | Anyone who can reach the API (only the server itself) | 200 when PostgreSQL and Redis answer, otherwise 503. Names the failed part, never the reason |
+| `GET /api/v1/health` | Anyone who can reach the API (only the server itself) | 200 when PostgreSQL, Redis and the scheduler heartbeat answer, otherwise 503. Names the failed part, never the reason |
+| `GET /api/v1/failed-jobs` | `users.manage` | List failed queue jobs |
+| `POST /api/v1/failed-jobs/{id}/retry` | `users.manage` | Put a failed job back on the queue |
 
-Used by the deploy and the uptime check. The reason for a failure is in the log.
+- Horizon runs the Redis queues. The Horizon dashboard stays closed; administrators use the failed job routes.
+- `php artisan horizon` is the worker. `php artisan schedule:work` runs the scheduler.
+- `php artisan fleet:scheduler-heartbeat` records that the scheduler is running. The schedule calls it every minute. A heartbeat older than three minutes fails the health check.
+- A super admin and an administrator can list and retry failed jobs. Other roles cannot.
+- Used by the deploy and the uptime check. The reason for a failure is in the log.

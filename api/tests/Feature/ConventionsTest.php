@@ -6,15 +6,17 @@ use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
-it('reports healthy when the database and Redis answer', function () {
+it('reports healthy when the database, Redis and the scheduler answer', function () {
     Redis::shouldReceive('connection->command')->once()->andReturn('PONG');
+    $this->artisan('fleet:scheduler-heartbeat')->assertSuccessful();
 
     $this->getJson('/api/v1/health')->assertOk()
-        ->assertExactJson(['status' => 'ok', 'checks' => ['database' => 'ok', 'redis' => 'ok']]);
+        ->assertExactJson(['status' => 'ok', 'checks' => ['database' => 'ok', 'redis' => 'ok', 'scheduler' => 'ok']]);
 });
 
 it('reports which part is down without saying why', function () {
     Redis::shouldReceive('connection->command')->andThrow(new RuntimeException('secret-host refused'));
+    $this->artisan('fleet:scheduler-heartbeat')->assertSuccessful();
 
     $response = $this->getJson('/api/v1/health')->assertStatus(503)->assertJsonPath('checks.redis', 'failed');
 

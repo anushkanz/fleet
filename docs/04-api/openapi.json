@@ -12,6 +12,149 @@
         }
     ],
     "paths": {
+        "/failed-jobs": {
+            "get": {
+                "operationId": "failedJob.index",
+                "tags": [
+                    "FailedJob"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "failed_jobs": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "connection": {
+                                                        "type": "string"
+                                                    },
+                                                    "queue": {
+                                                        "type": "string"
+                                                    },
+                                                    "failed_at": {
+                                                        "type": "string"
+                                                    },
+                                                    "exception": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "connection",
+                                                    "queue",
+                                                    "failed_at",
+                                                    "exception"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "failed_jobs"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/failed-jobs/{failedJob}/retry": {
+            "post": {
+                "operationId": "failedJob.retry",
+                "tags": [
+                    "FailedJob"
+                ],
+                "parameters": [
+                    {
+                        "name": "failedJob",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "retried": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "retried"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/files": {
             "post": {
                 "operationId": "file.store",
@@ -391,11 +534,19 @@
                                                         "ok",
                                                         "failed"
                                                     ]
+                                                },
+                                                "scheduler": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ok",
+                                                        "failed"
+                                                    ]
                                                 }
                                             },
                                             "required": [
                                                 "database",
-                                                "redis"
+                                                "redis",
+                                                "scheduler"
                                             ]
                                         }
                                     },
@@ -437,11 +588,19 @@
                                                         "ok",
                                                         "failed"
                                                     ]
+                                                },
+                                                "scheduler": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ok",
+                                                        "failed"
+                                                    ]
                                                 }
                                             },
                                             "required": [
                                                 "database",
-                                                "redis"
+                                                "redis",
+                                                "scheduler"
                                             ]
                                         }
                                     },

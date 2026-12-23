@@ -17,3 +17,4 @@
 - Users screen: list, create, edit, deactivate, reactivate and resend invitation (#9).
 - Lists and settings: editable catalogues, reminder days, daily email time and second review step (#10).
 - Private file storage: local disk or R2, content-checked uploads, short-lived links (#11).
+- Queues through Horizon, a scheduler heartbeat on the health check, and a failed job list for administrators (#12).

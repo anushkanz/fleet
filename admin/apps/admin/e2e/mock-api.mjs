@@ -106,7 +106,10 @@ const server = http.createServer(async (req, res) => {
   const token = tokenOf(req);
 
   if (req.method === 'GET' && path === '/health') {
-    return json(res, 200, { status: 'ok', checks: { database: 'ok', redis: 'ok' } });
+    return json(res, 200, {
+      status: 'ok',
+      checks: { database: 'ok', redis: 'ok', scheduler: 'ok' },
+    });
   }
 
   if (req.method === 'POST' && path === '/sign-in') {
