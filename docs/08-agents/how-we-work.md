@@ -1,6 +1,6 @@
 # How we work: the build loop
 
-> **Paused since 2026-12-23.** Only the setup is done. The loop starts when the owner says so.
+> **Paused since 2026-12-23.** GitHub access and the owner settings in [github-setup.md](../07-operations/github-setup.md) are done. Development stays paused until the owner unpauses. The loop then starts by finishing issue #2, not by starting #3.
 
 ```text
  1. Fix first   develop red, or an open pull request red?  -> fix it before anything else
@@ -27,6 +27,10 @@ One issue at a time: the next branch starts only after the last one has merged.
 
 - Push to `develop` or `main`, force-push, skip or weaken a test to get green.
 - Invent a business rule, use real data, commit a secret, or touch the server.
+
+## GitHub access
+
+`gh` must be signed in as an account that can see `anushkanz/fleet`. On this project that account is `anutwgnz`, invited as a collaborator. See [github-setup.md](../07-operations/github-setup.md).
 
 ## Automation
 

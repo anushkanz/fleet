@@ -6,6 +6,9 @@ Read before any task:
 2. [docs/02-architecture/overview.md](docs/02-architecture/overview.md): how the system is built.
 3. [docs/00-goals/rules.md](docs/00-goals/rules.md): the business rules. Never invent one.
 4. [docs/08-agents/how-we-work.md](docs/08-agents/how-we-work.md): the build loop.
+5. [docs/07-operations/github-setup.md](docs/07-operations/github-setup.md): GitHub settings the loop needs.
+
+Agents must use a `gh` login that can see `anushkanz/fleet`.
 
 ## Git
 

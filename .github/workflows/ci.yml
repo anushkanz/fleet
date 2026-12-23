@@ -162,7 +162,8 @@ jobs:
   develop-broken:
     name: Report a red develop
     needs: passed
-    if: failure() && github.event_name != 'pull_request' && github.ref_name != 'main'
+    # Scheduled runs always test develop, even while the default branch is main.
+    if: failure() && github.event_name != 'pull_request' && (github.event_name == 'schedule' || github.ref_name != 'main')
     runs-on: ubuntu-24.04
     permissions:
       issues: write
