@@ -3,16 +3,20 @@
 namespace App\Modules\Access\Actions;
 
 use App\Models\User;
+use App\Modules\History\Actions\RecordHistory;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 class DeactivateUser
 {
-    public function __construct(private readonly LastSuperAdmin $lastSuperAdmin) {}
+    public function __construct(
+        private readonly LastSuperAdmin $lastSuperAdmin,
+        private readonly RecordHistory $history,
+    ) {}
 
-    public function handle(User $user): User
+    public function handle(User $user, ?string $reason = null): User
     {
-        return DB::transaction(function () use ($user): User {
+        return DB::transaction(function () use ($user, $reason): User {
             $user = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
 
             if ($user->isDeactivated()) {
@@ -25,6 +29,7 @@ class DeactivateUser
 
             $user->forceFill(['deactivated_at' => now()])->save();
             $user->tokens()->delete();
+            $this->history->handle('user', $user->ulid, 'deactivated', ['deactivated' => false], ['deactivated' => true], $reason);
 
             return $user->fresh() ?? $user;
         });

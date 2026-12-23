@@ -43,7 +43,7 @@ Public user ids are ULIDs. Users are deactivated, never deleted.
 | --- | --- | --- | --- |
 | `POST` | `/api/v1/users` | `users.manage` | Create a user with name, email and role, and email a set-password link |
 | `PATCH` | `/api/v1/users/{id}` | `users.manage` | Edit name, email and role |
-| `POST` | `/api/v1/users/{id}/deactivate` | `users.manage` | Deactivate and end every session |
+| `POST` | `/api/v1/users/{id}/deactivate` | `users.manage` | Deactivate and end every session. An optional reason is kept in the history |
 | `POST` | `/api/v1/users/{id}/reactivate` | `users.manage` | Let the user sign in again |
 | `POST` | `/api/v1/users/{id}/resend-invitation` | `users.manage` | Send a new set-password link if they have not set a password |
 | `POST` | `/api/v1/users/{id}/reset-two-step` | `users.manage` | Clear two-step login and end sessions |

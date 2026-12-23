@@ -11,3 +11,4 @@
 - Roles, permissions and the super admin command (#3).
 - Email sign-in with two-step login (#4).
 - User management API (#5).
+- Change history (#6).

@@ -7,6 +7,7 @@ use App\Modules\Access\Http\SignOutController;
 use App\Modules\Access\Http\TwoFactorChallengeController;
 use App\Modules\Access\Http\TwoFactorSetupController;
 use App\Modules\Access\Http\UserController;
+use App\Modules\History\Http\HistoryController;
 use App\Modules\Operations\Http\HealthController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,4 +27,5 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('users/{user}/reactivate', [UserController::class, 'reactivate']);
     Route::post('users/{user}/resend-invitation', [UserController::class, 'resendInvitation']);
     Route::post('users/{user}/reset-two-step', [UserController::class, 'resetTwoFactor']);
+    Route::get('history', [HistoryController::class, 'index']);
 });
