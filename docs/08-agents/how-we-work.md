@@ -1,6 +1,6 @@
 # How we work: the build loop
 
-> **Paused since 2026-12-23.** GitHub access and the owner settings in [github-setup.md](../07-operations/github-setup.md) are done. Development stays paused until the owner unpauses. The loop then starts by finishing issue #2, not by starting #3.
+> **Paused since 2026-12-23.** GitHub access and the owner settings in [github-setup.md](../07-operations/github-setup.md) are done. Development stays paused until the owner unpauses. Issues #1 and #2 have merged, so the loop then starts with #3.
 
 ```text
  1. Fix first   develop red, or an open pull request red?  -> fix it before anything else
