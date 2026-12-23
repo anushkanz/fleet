@@ -1,0 +1,177 @@
+name: ci
+
+# Every pull request runs every test. When all pass, a pull request into develop is merged by the last job.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled, edited]
+  workflow_dispatch:
+  workflow_call:
+  schedule:
+    - cron: "0 20 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  branch:
+    name: Branch name
+    runs-on: ubuntu-24.04
+    steps:
+      - if: github.event_name == 'pull_request'
+        env:
+          HEAD: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [[ "$BASE" == main ]]; then
+            [[ "$HEAD" == develop || "$HEAD" =~ ^error/hotfix-[a-z0-9-]+$ ]] && exit 0
+            echo "::error::Only develop or error/hotfix-* may go into main."; exit 1
+          fi
+          [[ "$HEAD" =~ ^(feature|error)/[0-9]+-[a-z0-9-]+$ ]] && exit 0
+          echo "::error::Use feature/<issue>-<name> or error/<issue>-<name>."; exit 1
+
+  docs:
+    name: Docs
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+      - run: python3 scripts/check-docs.py
+
+  api:
+    name: API
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: fleet_test
+      DB_USERNAME: fleet
+      DB_PASSWORD: fleet
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+      - id: part
+        run: if [[ -f api/composer.json ]]; then echo "exists=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.part.outputs.exists
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, redis, intl, bcmath, gd, zip
+          coverage: none
+      - if: steps.part.outputs.exists
+        name: Start PostgreSQL and Redis
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -c "CREATE ROLE fleet LOGIN PASSWORD 'fleet' CREATEDB" -c "CREATE DATABASE fleet_test OWNER fleet"
+          sudo apt-get update -q && sudo apt-get install -yq redis-server
+      - if: steps.part.outputs.exists
+        working-directory: api
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - if: steps.part.outputs.exists
+        working-directory: api
+        run: composer lint
+      - if: steps.part.outputs.exists
+        working-directory: api
+        run: composer analyse
+      - if: steps.part.outputs.exists
+        working-directory: api
+        run: composer test
+
+  admin:
+    name: Staff app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+      - id: part
+        run: if [[ -f admin/package.json ]]; then echo "exists=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.part.outputs.exists
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: admin/package.json
+      - if: steps.part.outputs.exists
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: admin/pnpm-lock.yaml
+      - if: steps.part.outputs.exists
+        working-directory: admin
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm format:check
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+          pnpm build
+
+  passed:
+    name: All checks passed
+    if: always()
+    needs: [branch, docs, api, admin]
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do [[ "$r" == success ]] || exit 1; done
+
+  merge:
+    name: Merge into develop
+    needs: passed
+    if: >-
+      github.event_name == 'pull_request' && github.base_ref == 'develop' && !github.event.pull_request.draft
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && !contains(github.event.pull_request.labels.*.name, 'hold')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      TESTED: ${{ github.event.pull_request.head.sha }}
+      BRANCH: ${{ github.head_ref }}
+    steps:
+      - name: Merge exactly the commit that was tested
+        run: |
+          # Labels are read again: "hold" may have been added while the tests ran.
+          if gh pr view "$PR" --json labels --jq '.labels[].name' | grep -qx hold; then
+            echo "On hold."; exit 0
+          fi
+          gh pr merge "$PR" --squash --match-head-commit "$TESTED" --delete-branch
+          # A merge made with this token does not trigger other events, so the issue is closed
+          # and develop is tested again from here.
+          issue="$(sed -E 's#^[a-z]+/([0-9]+)-.*#\1#' <<<"$BRANCH")"
+          gh issue close "$issue" --comment "Merged into develop by #$PR after all checks passed." || true
+          gh issue edit "$issue" --remove-label in-progress || true
+          gh workflow run ci.yml --ref develop
+
+  develop-broken:
+    name: Report a red develop
+    needs: passed
+    if: failure() && github.event_name != 'pull_request' && github.ref_name != 'main'
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [[ -z "$(gh issue list --state open --search 'in:title "develop is red"' --json number --jq '.[].number')" ]]; then
+            gh issue create --title "develop is red" --label "type:error" --label agent-ready --body "Tests failed on develop: $RUN"
+          fi

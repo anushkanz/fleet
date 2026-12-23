@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+node_modules/
+vendor/
+.next/
+.turbo/
+*.log
+.DS_Store
+__pycache__/
+/e2e/.run/
+/e2e/test-results/
+test-results/
+playwright-report/
+*.tsbuildinfo

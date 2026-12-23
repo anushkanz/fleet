@@ -1,0 +1,10 @@
+# Fleet
+
+Fleet management for an NGO in Sri Lanka with about 100 vehicles: vehicles, drivers, jobs, paper book trips, fuel, expenses with invoices, renewals and management reports.
+
+- `api/`: Laravel 13, PostgreSQL, Redis, Horizon
+- `admin/`: Next.js 16 staff app
+- `docs/`: everything written down, starting at [docs/README.md](docs/README.md)
+- Address: https://fleet.cyberlab.co.nz (staff only, not listed by search engines)
+
+Work happens through GitHub issues, one branch per issue. See [how we work](docs/08-agents/how-we-work.md).
