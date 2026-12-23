@@ -23,8 +23,12 @@
 | Forgot password | `/forgot-password` | Ask for a set-password link |
 | Set password | `/set-password` | Set a password from that link |
 | Home | `/` | Signed-in starting page |
+| Users | `/users` | List, create, edit, deactivate, reactivate and resend an invitation |
+| Create user | `/users/new` | Invite a user |
+| Edit user | `/users/{id}` | Change a user, or deactivate and reactivate |
 
 - The session token is kept in an httpOnly cookie. It never reaches browser storage.
 - The menu shows only the screens the role may open. Screens that are not built yet say so.
+- Users is offered to a super admin and an administrator. An administrator cannot change an administrator or a super admin.
 - The layout works on a phone and a desktop.
-- Help articles arrive with the help centre (issue #13).
+- Help articles arrive with the help centre (issue #13). The users article is in [docs/help/users.md](../help/users.md).

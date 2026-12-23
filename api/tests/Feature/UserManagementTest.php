@@ -160,9 +160,42 @@ it('lets a super admin be deactivated when another active super admin remains', 
         ->assertJsonPath('user.deactivated', true);
 });
 
+it('lists users for a super admin and an administrator', function (StaffRole $role) {
+    manager($role);
+    $clerk = User::factory()->withRole(StaffRole::Clerk)->create(['name' => 'Casey Clerk']);
+
+    $this->getJson('/api/v1/users')
+        ->assertOk()
+        ->assertJsonFragment([
+            'id' => $clerk->ulid,
+            'email' => $clerk->email,
+            'role' => StaffRole::Clerk->value,
+        ]);
+})->with([StaffRole::SuperAdmin, StaffRole::Administrator]);
+
+it('shows one user for a super admin and an administrator', function (StaffRole $role) {
+    manager($role);
+    $clerk = User::factory()->withRole(StaffRole::Clerk)->create();
+
+    $this->getJson('/api/v1/users/'.$clerk->ulid)
+        ->assertOk()
+        ->assertJsonPath('user.id', $clerk->ulid)
+        ->assertJsonPath('user.email', $clerk->email);
+})->with([StaffRole::SuperAdmin, StaffRole::Administrator]);
+
+it('stops roles without user management from listing or opening users', function (StaffRole $role) {
+    manager($role);
+    $clerk = User::factory()->withRole(StaffRole::Clerk)->create();
+
+    $this->getJson('/api/v1/users')->assertForbidden();
+    $this->getJson('/api/v1/users/'.$clerk->ulid)->assertForbidden();
+})->with([StaffRole::TransportManager, StaffRole::Clerk, StaffRole::SeniorManager]);
+
 it('requires a signed-in user for every user management route', function () {
     $user = User::factory()->withRole(StaffRole::Clerk)->create();
 
+    $this->getJson('/api/v1/users')->assertUnauthorized();
+    $this->getJson('/api/v1/users/'.$user->ulid)->assertUnauthorized();
     $this->postJson('/api/v1/users', [
         'name' => 'X',
         'email' => 'x@example.test',

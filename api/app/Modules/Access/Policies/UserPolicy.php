@@ -18,6 +18,16 @@ class UserPolicy
         return $actor->can(StaffPermission::UsersManage->value);
     }
 
+    public function viewAny(User $actor): bool
+    {
+        return $this->manageUsers($actor);
+    }
+
+    public function view(User $actor, User $target): bool
+    {
+        return $this->manageUsers($actor);
+    }
+
     public function create(User $actor, StaffRole $role): bool
     {
         if (! $this->manageUsers($actor)) {

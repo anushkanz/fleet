@@ -28,6 +28,8 @@ it('does not let a clerk open users, or a senior manager change records', () => 
   expect(canOpen('senior_manager', '/expenses')).toBe(false);
   expect(canOpen('administrator', '/trips')).toBe(false);
   expect(canOpen('super_admin', '/history')).toBe(false);
+  expect(canOpen('administrator', '/users/new')).toBe(true);
+  expect(canOpen('clerk', '/users/new')).toBe(false);
 });
 
 it('gives every role a home item', () => {

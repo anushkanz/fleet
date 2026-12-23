@@ -21,7 +21,9 @@ Route::post('set-password', SetPasswordController::class)->middleware('throttle:
 Route::post('sign-out', SignOutController::class)->middleware('auth:sanctum');
 
 Route::middleware('auth:sanctum')->group(function (): void {
+    Route::get('users', [UserController::class, 'index']);
     Route::post('users', [UserController::class, 'store']);
+    Route::get('users/{user}', [UserController::class, 'show']);
     Route::patch('users/{user}', [UserController::class, 'update']);
     Route::post('users/{user}/deactivate', [UserController::class, 'deactivate']);
     Route::post('users/{user}/reactivate', [UserController::class, 'reactivate']);

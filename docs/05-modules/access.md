@@ -41,6 +41,8 @@ Public user ids are ULIDs. Users are deactivated, never deleted.
 
 | Method | Path | Who | Purpose |
 | --- | --- | --- | --- |
+| `GET` | `/api/v1/users` | `users.manage` | List users |
+| `GET` | `/api/v1/users/{id}` | `users.manage` | Open one user |
 | `POST` | `/api/v1/users` | `users.manage` | Create a user with name, email and role, and email a set-password link |
 | `PATCH` | `/api/v1/users/{id}` | `users.manage` | Edit name, email and role |
 | `POST` | `/api/v1/users/{id}/deactivate` | `users.manage` | Deactivate and end every session. An optional reason is kept in the history |
