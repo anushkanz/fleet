@@ -6,6 +6,7 @@ use App\Modules\Access\Http\SignInController;
 use App\Modules\Access\Http\SignOutController;
 use App\Modules\Access\Http\TwoFactorChallengeController;
 use App\Modules\Access\Http\TwoFactorSetupController;
+use App\Modules\Access\Http\UserController;
 use App\Modules\Operations\Http\HealthController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,3 +18,12 @@ Route::post('two-step/setup', TwoFactorSetupController::class)->middleware('thro
 Route::post('forgot-password', ForgotPasswordController::class)->middleware('throttle:sign-in');
 Route::post('set-password', SetPasswordController::class)->middleware('throttle:sign-in');
 Route::post('sign-out', SignOutController::class)->middleware('auth:sanctum');
+
+Route::middleware('auth:sanctum')->group(function (): void {
+    Route::post('users', [UserController::class, 'store']);
+    Route::patch('users/{user}', [UserController::class, 'update']);
+    Route::post('users/{user}/deactivate', [UserController::class, 'deactivate']);
+    Route::post('users/{user}/reactivate', [UserController::class, 'reactivate']);
+    Route::post('users/{user}/resend-invitation', [UserController::class, 'resendInvitation']);
+    Route::post('users/{user}/reset-two-step', [UserController::class, 'resetTwoFactor']);
+});

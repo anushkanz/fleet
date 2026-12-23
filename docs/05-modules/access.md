@@ -12,7 +12,7 @@ Roles, permissions and staff sign-in. The staff app screens come later.
 
 - Super admin and administrator cannot change trips or expenses.
 - Reviewing expenses is `expenses.review`. Only the transport manager holds it now.
-- Only a super admin can manage administrators. An administrator can manage other users later.
+- Only a super admin can manage administrators. An administrator can manage other users.
 - `php artisan db:seed` creates the roles and permissions. It does not create users.
 - `php artisan fleet:create-super-admin {email} --name= --generate` creates a super admin. Run it again for another one.
 
@@ -34,3 +34,19 @@ There is no sign-up route and no Google sign-in. Accounts are created inside the
 - A deactivated user cannot sign in.
 - Sign-in, failed sign-in and sign-out are recorded.
 - Password links point at the staff app `/set-password` page. That screen is a later issue.
+
+## Users
+
+Public user ids are ULIDs. Users are deactivated, never deleted.
+
+| Method | Path | Who | Purpose |
+| --- | --- | --- | --- |
+| `POST` | `/api/v1/users` | `users.manage` | Create a user with name, email and role, and email a set-password link |
+| `PATCH` | `/api/v1/users/{id}` | `users.manage` | Edit name, email and role |
+| `POST` | `/api/v1/users/{id}/deactivate` | `users.manage` | Deactivate and end every session |
+| `POST` | `/api/v1/users/{id}/reactivate` | `users.manage` | Let the user sign in again |
+| `POST` | `/api/v1/users/{id}/resend-invitation` | `users.manage` | Send a new set-password link if they have not set a password |
+| `POST` | `/api/v1/users/{id}/reset-two-step` | `users.manage` | Clear two-step login and end sessions |
+
+- Creating or changing an administrator or super admin needs `administrators.manage`.
+- The last active super admin cannot be deactivated or demoted.

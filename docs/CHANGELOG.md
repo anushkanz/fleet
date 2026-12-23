@@ -10,3 +10,4 @@
 - Staff setup docs now that the staff app is in develop (#58).
 - Roles, permissions and the super admin command (#3).
 - Email sign-in with two-step login (#4).
+- User management API (#5).

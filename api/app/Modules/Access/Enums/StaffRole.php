@@ -18,6 +18,11 @@ enum StaffRole: string
         };
     }
 
+    public function isAdministratorRole(): bool
+    {
+        return $this === self::SuperAdmin || $this === self::Administrator;
+    }
+
     /** @return list<StaffPermission> */
     public function permissions(): array
     {
