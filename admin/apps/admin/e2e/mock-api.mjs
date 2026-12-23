@@ -81,10 +81,28 @@ function isAdministratorRole(role) {
   return role === 'administrator' || role === 'super_admin';
 }
 
+const lists = {
+  'vehicle-types': [],
+  'vehicle-groups': [],
+  'fuel-types': [],
+  'expense-categories': [],
+  suppliers: [],
+  garages: [],
+};
+
+let settings = {
+  reminder_days: [],
+  daily_email_time: null,
+  second_review: false,
+};
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://127.0.0.1');
   const path = url.pathname.replace(/^\/api\/v1/, '');
-  const body = req.method === 'POST' || req.method === 'PATCH' ? await readBody(req) : {};
+  const body =
+    req.method === 'POST' || req.method === 'PATCH' || req.method === 'PUT'
+      ? await readBody(req)
+      : {};
   const token = tokenOf(req);
 
   if (req.method === 'GET' && path === '/health') {
@@ -233,6 +251,66 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'POST' && userMatch[2] === 'resend-invitation') {
       return json(res, 200, { user });
+    }
+  }
+
+  if (path === '/settings' || path.startsWith('/lists/')) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canManageUsers(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+  }
+
+  if (req.method === 'GET' && path === '/settings') {
+    return json(res, 200, { settings });
+  }
+
+  if (req.method === 'PUT' && path === '/settings') {
+    settings = {
+      reminder_days: Array.isArray(body.reminder_days) ? body.reminder_days : [],
+      daily_email_time: body.daily_email_time ?? null,
+      second_review: Boolean(body.second_review),
+    };
+    return json(res, 200, { settings });
+  }
+
+  const listMatch = path.match(/^\/lists\/([^/]+)(?:\/([^/]+)(?:\/(switch-off|switch-on))?)?$/);
+  if (listMatch && lists[listMatch[1]]) {
+    const items = lists[listMatch[1]];
+    if (req.method === 'GET' && !listMatch[2]) {
+      return json(res, 200, { items });
+    }
+    if (req.method === 'POST' && !listMatch[2]) {
+      const item = {
+        id: `01JLIST${String(items.length).padStart(19, '0')}`,
+        list: listMatch[1],
+        name: String(body.name ?? ''),
+        active: true,
+      };
+      items.push(item);
+      return json(res, 201, { item });
+    }
+    const item = items.find((entry) => entry.id === listMatch[2]);
+    if (!item) {
+      return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+    }
+    if (req.method === 'PATCH' && !listMatch[3]) {
+      item.name = String(body.name ?? item.name);
+      return json(res, 200, { item });
+    }
+    if (req.method === 'POST' && listMatch[3] === 'switch-off') {
+      item.active = false;
+      return json(res, 200, { item });
+    }
+    if (req.method === 'POST' && listMatch[3] === 'switch-on') {
+      item.active = true;
+      return json(res, 200, { item });
     }
   }
 

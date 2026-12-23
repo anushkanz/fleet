@@ -26,9 +26,11 @@
 | Users | `/users` | List, create, edit, deactivate, reactivate and resend an invitation |
 | Create user | `/users/new` | Invite a user |
 | Edit user | `/users/{id}` | Change a user, or deactivate and reactivate |
+| Lists | `/lists` | Edit vehicle types, groups, fuel types, expense categories, suppliers and garages |
+| Settings | `/settings` | Reminder days, daily email time and the second review step |
 
 - The session token is kept in an httpOnly cookie. It never reaches browser storage.
 - The menu shows only the screens the role may open. Screens that are not built yet say so.
-- Users is offered to a super admin and an administrator. An administrator cannot change an administrator or a super admin.
+- Users, Lists and Settings are offered to a super admin and an administrator. An administrator cannot change an administrator or a super admin.
 - The layout works on a phone and a desktop.
-- Help articles arrive with the help centre (issue #13). The users article is in [docs/help/users.md](../help/users.md).
+- Help articles arrive with the help centre (issue #13). Articles so far: [users](../help/users.md), [lists](../help/lists.md), [settings](../help/settings.md).

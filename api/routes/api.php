@@ -8,6 +8,9 @@ use App\Modules\Access\Http\TwoFactorChallengeController;
 use App\Modules\Access\Http\TwoFactorSetupController;
 use App\Modules\Access\Http\UserController;
 use App\Modules\History\Http\HistoryController;
+use App\Modules\Lists\Enums\ListName;
+use App\Modules\Lists\Http\ListItemController;
+use App\Modules\Lists\Http\SettingsController;
 use App\Modules\Operations\Http\HealthController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,4 +33,11 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('users/{user}/resend-invitation', [UserController::class, 'resendInvitation']);
     Route::post('users/{user}/reset-two-step', [UserController::class, 'resetTwoFactor']);
     Route::get('history', [HistoryController::class, 'index']);
+    Route::get('settings', [SettingsController::class, 'show']);
+    Route::put('settings', [SettingsController::class, 'update']);
+    Route::get('lists/{list}', [ListItemController::class, 'index'])->whereIn('list', array_column(ListName::cases(), 'value'));
+    Route::post('lists/{list}', [ListItemController::class, 'store'])->whereIn('list', array_column(ListName::cases(), 'value'));
+    Route::patch('lists/{list}/{item}', [ListItemController::class, 'update'])->whereIn('list', array_column(ListName::cases(), 'value'));
+    Route::post('lists/{list}/{item}/switch-off', [ListItemController::class, 'switchOff'])->whereIn('list', array_column(ListName::cases(), 'value'));
+    Route::post('lists/{list}/{item}/switch-on', [ListItemController::class, 'switchOn'])->whereIn('list', array_column(ListName::cases(), 'value'));
 });

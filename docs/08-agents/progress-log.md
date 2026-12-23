@@ -16,3 +16,4 @@ One line per merged issue.
 | 2026-12-24 | #7 | OpenAPI document generated from the API, typed client, CI drift check |
 | 2026-12-24 | #8 | Staff app sign-in, two-step, password screens and a role menu |
 | 2026-12-24 | #9 | Users screen: list, create, edit, deactivate, reactivate, resend invitation |
+| 2026-12-24 | #10 | Lists and settings: editable catalogues, reminder days, daily email time, second review |

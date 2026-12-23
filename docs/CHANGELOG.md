@@ -15,3 +15,4 @@
 - OpenAPI document and typed staff API client (#7).
 - Staff app sign-in, two-step, password screens and role menu (#8).
 - Users screen: list, create, edit, deactivate, reactivate and resend invitation (#9).
+- Lists and settings: editable catalogues, reminder days, daily email time and second review step (#10).
