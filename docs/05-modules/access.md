@@ -1,6 +1,6 @@
 # Access
 
-Roles, permissions and staff sign-in. The staff app screens come later.
+Roles, permissions and staff sign-in. Staff app sign-in screens are in [staff-app.md](staff-app.md).
 
 | Role | Permissions |
 | --- | --- |
@@ -33,7 +33,7 @@ There is no sign-up route and no Google sign-in. Accounts are created inside the
 - Sign-in, two-step and password routes are rate limited.
 - A deactivated user cannot sign in.
 - Sign-in, failed sign-in and sign-out are recorded.
-- Password links point at the staff app `/set-password` page. That screen is a later issue.
+- Password links point at the staff app `/set-password` page.
 
 ## Users
 

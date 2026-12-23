@@ -14,3 +14,4 @@ One line per merged issue.
 | 2026-12-24 | #5 | User management API: invite, edit, deactivate, reset two-step login |
 | 2026-12-24 | #6 | Change history with a read-only, filterable endpoint |
 | 2026-12-24 | #7 | OpenAPI document generated from the API, typed client, CI drift check |
+| 2026-12-24 | #8 | Staff app sign-in, two-step, password screens and a role menu |

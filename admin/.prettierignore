@@ -2,3 +2,5 @@ pnpm-lock.yaml
 .next
 next-env.d.ts
 packages/api-client/src/schema.ts
+apps/admin/playwright-report
+apps/admin/test-results

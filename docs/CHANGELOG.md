@@ -13,3 +13,4 @@
 - User management API (#5).
 - Change history (#6).
 - OpenAPI document and typed staff API client (#7).
+- Staff app sign-in, two-step, password screens and role menu (#8).
