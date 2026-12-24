@@ -1,7 +1,7 @@
 {
   "id": "invoices",
   "title": "Invoices",
-  "summary": "Invoice records.",
-  "screens": ["/invoices"],
-  "body": "This screen is being built. A clerk enters invoices. A senior manager can open invoices."
+  "summary": "Enter an invoice with split lines and an attachment, or open a saved invoice.",
+  "screens": ["/invoices", "/invoices/new", "/invoices/{id}"],
+  "body": "Open Invoices. A clerk can enter invoices. A senior manager can open invoices and cannot change them.\n\nChoose Enter invoice. Enter the supplier, invoice number and date, attach the invoice file, and add one or more lines. Each line has a vehicle, category, description and amount in LKR. Add line for another vehicle or category. Lines add up to the total. Save invoice. If the same supplier, invoice number and amount were already saved, the invoice is kept and a duplicate warning is shown.\n\nOpen an invoice from the list to see its lines and open the attached file."
 }
