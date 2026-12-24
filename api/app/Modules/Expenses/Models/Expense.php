@@ -2,6 +2,7 @@
 
 namespace App\Modules\Expenses\Models;
 
+use App\Models\User;
 use App\Modules\Lists\Models\ListItem;
 use App\Modules\Vehicles\Models\Vehicle;
 use Illuminate\Database\Eloquent\Model;
@@ -19,13 +20,21 @@ use Illuminate\Support\Str;
  * @property int $amount_cents
  * @property int|null $invoice_id
  * @property int|null $fuel_record_id
+ * @property int|null $entered_by_user_id
+ * @property int|null $reviewed_by_user_id
+ * @property bool $needs_second_review
  * @property Carbon|null $reviewed_at
+ * @property Carbon|null $second_reviewed_at
+ * @property int|null $second_reviewed_by_user_id
  * @property Carbon|null $cancelled_at
  * @property string|null $cancellation_reason
  * @property-read Vehicle $vehicle
  * @property-read ListItem $category
  * @property-read ListItem $supplier
  * @property-read Invoice|null $invoice
+ * @property-read User|null $enteredBy
+ * @property-read User|null $reviewedBy
+ * @property-read User|null $secondReviewedBy
  */
 class Expense extends Model
 {
@@ -39,7 +48,12 @@ class Expense extends Model
         'amount_cents',
         'invoice_id',
         'fuel_record_id',
+        'entered_by_user_id',
+        'reviewed_by_user_id',
+        'needs_second_review',
         'reviewed_at',
+        'second_reviewed_at',
+        'second_reviewed_by_user_id',
         'cancelled_at',
         'cancellation_reason',
     ];
@@ -64,7 +78,9 @@ class Expense extends Model
         return [
             'expense_date' => 'date',
             'amount_cents' => 'integer',
+            'needs_second_review' => 'boolean',
             'reviewed_at' => 'datetime',
+            'second_reviewed_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];
     }
@@ -77,6 +93,29 @@ class Expense extends Model
     public function isReviewed(): bool
     {
         return $this->reviewed_at !== null;
+    }
+
+    public function needsReview(): bool
+    {
+        return ! $this->isCancelled() && ! $this->isReviewed();
+    }
+
+    public function needsSecondReview(): bool
+    {
+        return ! $this->isCancelled()
+            && $this->isReviewed()
+            && $this->needs_second_review
+            && $this->second_reviewed_at === null;
+    }
+
+    public function samePersonEnteredAndReviewed(): bool
+    {
+        if ($this->entered_by_user_id === null) {
+            return false;
+        }
+
+        return $this->entered_by_user_id === $this->reviewed_by_user_id
+            || $this->entered_by_user_id === $this->second_reviewed_by_user_id;
     }
 
     public function invoiceMissing(): bool
@@ -106,5 +145,23 @@ class Expense extends Model
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function enteredBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'entered_by_user_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function reviewedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by_user_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function secondReviewedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'second_reviewed_by_user_id');
     }
 }

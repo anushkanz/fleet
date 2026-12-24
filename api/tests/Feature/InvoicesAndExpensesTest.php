@@ -205,8 +205,13 @@ it('lets a clerk correct an invoice until it is reviewed and then stops them', f
         ->assertOk()
         ->assertJsonPath('invoice.number', 'INV-101');
 
-    Invoice::query()->where('ulid', $id)->update(['reviewed_at' => now()]);
+    $lines = $this->getJson('/api/v1/invoices/'.$id)->json('invoice.lines');
+    moneyActor(StaffRole::TransportManager);
+    foreach ($lines as $line) {
+        $this->postJson('/api/v1/expenses/'.$line['id'].'/review')->assertOk();
+    }
 
+    moneyActor(StaffRole::Clerk);
     $this->patchJson('/api/v1/invoices/'.$id, invoicePayload($ready, ['number' => 'INV-102']))
         ->assertConflict();
 });

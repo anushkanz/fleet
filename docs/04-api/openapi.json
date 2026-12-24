@@ -835,11 +835,30 @@
                                                             },
                                                             "number": {
                                                                 "type": "string"
+                                                            },
+                                                            "file": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "original_name": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "original_name"
+                                                                ]
                                                             }
                                                         },
                                                         "required": [
                                                             "id",
-                                                            "number"
+                                                            "number",
+                                                            "file"
                                                         ]
                                                     },
                                                     "invoice_missing": {
@@ -856,6 +875,72 @@
                                                     },
                                                     "reviewed": {
                                                         "type": "boolean"
+                                                    },
+                                                    "needs_review": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "needs_second_review": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "second_reviewed": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "entered_by": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "reviewed_by": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "second_reviewed_by": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "same_person": {
+                                                        "type": "boolean"
                                                     }
                                                 },
                                                 "required": [
@@ -870,7 +955,14 @@
                                                     "invoice_missing",
                                                     "cancelled",
                                                     "cancellation_reason",
-                                                    "reviewed"
+                                                    "reviewed",
+                                                    "needs_review",
+                                                    "needs_second_review",
+                                                    "second_reviewed",
+                                                    "entered_by",
+                                                    "reviewed_by",
+                                                    "second_reviewed_by",
+                                                    "same_person"
                                                 ]
                                             }
                                         }
@@ -1008,11 +1100,30 @@
                                                         },
                                                         "number": {
                                                             "type": "string"
+                                                        },
+                                                        "file": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "original_name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "original_name"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
                                                         "id",
-                                                        "number"
+                                                        "number",
+                                                        "file"
                                                     ]
                                                 },
                                                 "invoice_missing": {
@@ -1029,6 +1140,72 @@
                                                 },
                                                 "reviewed": {
                                                     "type": "boolean"
+                                                },
+                                                "needs_review": {
+                                                    "type": "boolean"
+                                                },
+                                                "needs_second_review": {
+                                                    "type": "boolean"
+                                                },
+                                                "second_reviewed": {
+                                                    "type": "boolean"
+                                                },
+                                                "entered_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "reviewed_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "second_reviewed_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "same_person": {
+                                                    "type": "boolean"
                                                 }
                                             },
                                             "required": [
@@ -1043,7 +1220,14 @@
                                                 "invoice_missing",
                                                 "cancelled",
                                                 "cancellation_reason",
-                                                "reviewed"
+                                                "reviewed",
+                                                "needs_review",
+                                                "needs_second_review",
+                                                "second_reviewed",
+                                                "entered_by",
+                                                "reviewed_by",
+                                                "second_reviewed_by",
+                                                "same_person"
                                             ]
                                         }
                                     },
@@ -1196,11 +1380,30 @@
                                                         },
                                                         "number": {
                                                             "type": "string"
+                                                        },
+                                                        "file": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "original_name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "original_name"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
                                                         "id",
-                                                        "number"
+                                                        "number",
+                                                        "file"
                                                     ]
                                                 },
                                                 "invoice_missing": {
@@ -1217,6 +1420,72 @@
                                                 },
                                                 "reviewed": {
                                                     "type": "boolean"
+                                                },
+                                                "needs_review": {
+                                                    "type": "boolean"
+                                                },
+                                                "needs_second_review": {
+                                                    "type": "boolean"
+                                                },
+                                                "second_reviewed": {
+                                                    "type": "boolean"
+                                                },
+                                                "entered_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "reviewed_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "second_reviewed_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "same_person": {
+                                                    "type": "boolean"
                                                 }
                                             },
                                             "required": [
@@ -1231,7 +1500,14 @@
                                                 "invoice_missing",
                                                 "cancelled",
                                                 "cancellation_reason",
-                                                "reviewed"
+                                                "reviewed",
+                                                "needs_review",
+                                                "needs_second_review",
+                                                "second_reviewed",
+                                                "entered_by",
+                                                "reviewed_by",
+                                                "second_reviewed_by",
+                                                "same_person"
                                             ]
                                         }
                                     },
@@ -1385,11 +1661,30 @@
                                                         },
                                                         "number": {
                                                             "type": "string"
+                                                        },
+                                                        "file": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "original_name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "original_name"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
                                                         "id",
-                                                        "number"
+                                                        "number",
+                                                        "file"
                                                     ]
                                                 },
                                                 "invoice_missing": {
@@ -1406,6 +1701,72 @@
                                                 },
                                                 "reviewed": {
                                                     "type": "boolean"
+                                                },
+                                                "needs_review": {
+                                                    "type": "boolean"
+                                                },
+                                                "needs_second_review": {
+                                                    "type": "boolean"
+                                                },
+                                                "second_reviewed": {
+                                                    "type": "boolean"
+                                                },
+                                                "entered_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "reviewed_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "second_reviewed_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "same_person": {
+                                                    "type": "boolean"
                                                 }
                                             },
                                             "required": [
@@ -1420,7 +1781,14 @@
                                                 "invoice_missing",
                                                 "cancelled",
                                                 "cancellation_reason",
-                                                "reviewed"
+                                                "reviewed",
+                                                "needs_review",
+                                                "needs_second_review",
+                                                "second_reviewed",
+                                                "entered_by",
+                                                "reviewed_by",
+                                                "second_reviewed_by",
+                                                "same_person"
                                             ]
                                         }
                                     },
@@ -1595,11 +1963,30 @@
                                                         },
                                                         "number": {
                                                             "type": "string"
+                                                        },
+                                                        "file": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "original_name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "original_name"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
                                                         "id",
-                                                        "number"
+                                                        "number",
+                                                        "file"
                                                     ]
                                                 },
                                                 "invoice_missing": {
@@ -1616,6 +2003,72 @@
                                                 },
                                                 "reviewed": {
                                                     "type": "boolean"
+                                                },
+                                                "needs_review": {
+                                                    "type": "boolean"
+                                                },
+                                                "needs_second_review": {
+                                                    "type": "boolean"
+                                                },
+                                                "second_reviewed": {
+                                                    "type": "boolean"
+                                                },
+                                                "entered_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "reviewed_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "second_reviewed_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "same_person": {
+                                                    "type": "boolean"
                                                 }
                                             },
                                             "required": [
@@ -1630,7 +2083,14 @@
                                                 "invoice_missing",
                                                 "cancelled",
                                                 "cancellation_reason",
-                                                "reviewed"
+                                                "reviewed",
+                                                "needs_review",
+                                                "needs_second_review",
+                                                "second_reviewed",
+                                                "entered_by",
+                                                "reviewed_by",
+                                                "second_reviewed_by",
+                                                "same_person"
                                             ]
                                         }
                                     },
@@ -1671,6 +2131,289 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/expenses/{expense}/review": {
+            "post": {
+                "operationId": "expense.review",
+                "tags": [
+                    "Expense"
+                ],
+                "parameters": [
+                    {
+                        "name": "expense",
+                        "in": "path",
+                        "required": true,
+                        "description": "The expense ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "expense": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "date": {
+                                                    "type": "string"
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number"
+                                                    ]
+                                                },
+                                                "category": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "supplier": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "description": {
+                                                    "type": "string"
+                                                },
+                                                "amount": {
+                                                    "type": "integer"
+                                                },
+                                                "invoice": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        },
+                                                        "file": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "original_name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "original_name"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number",
+                                                        "file"
+                                                    ]
+                                                },
+                                                "invoice_missing": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "reviewed": {
+                                                    "type": "boolean"
+                                                },
+                                                "needs_review": {
+                                                    "type": "boolean"
+                                                },
+                                                "needs_second_review": {
+                                                    "type": "boolean"
+                                                },
+                                                "second_reviewed": {
+                                                    "type": "boolean"
+                                                },
+                                                "entered_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "reviewed_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "second_reviewed_by": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "same_person": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "date",
+                                                "vehicle",
+                                                "category",
+                                                "supplier",
+                                                "description",
+                                                "amount",
+                                                "invoice",
+                                                "invoice_missing",
+                                                "cancelled",
+                                                "cancellation_reason",
+                                                "reviewed",
+                                                "needs_review",
+                                                "needs_second_review",
+                                                "second_reviewed",
+                                                "entered_by",
+                                                "reviewed_by",
+                                                "second_reviewed_by",
+                                                "same_person"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "expense"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
@@ -4427,6 +5170,18 @@
                                                                 },
                                                                 "amount": {
                                                                     "type": "integer"
+                                                                },
+                                                                "reviewed": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "needs_review": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "needs_second_review": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "same_person": {
+                                                                    "type": "boolean"
                                                                 }
                                                             },
                                                             "required": [
@@ -4434,7 +5189,11 @@
                                                                 "vehicle",
                                                                 "category",
                                                                 "description",
-                                                                "amount"
+                                                                "amount",
+                                                                "reviewed",
+                                                                "needs_review",
+                                                                "needs_second_review",
+                                                                "same_person"
                                                             ]
                                                         }
                                                     },
@@ -4472,6 +5231,9 @@
                                                     },
                                                     "reviewed": {
                                                         "type": "boolean"
+                                                    },
+                                                    "same_person": {
+                                                        "type": "boolean"
                                                     }
                                                 },
                                                 "required": [
@@ -4485,7 +5247,8 @@
                                                     "warnings",
                                                     "cancelled",
                                                     "cancellation_reason",
-                                                    "reviewed"
+                                                    "reviewed",
+                                                    "same_person"
                                                 ]
                                             }
                                         }
@@ -4643,6 +5406,18 @@
                                                             },
                                                             "amount": {
                                                                 "type": "integer"
+                                                            },
+                                                            "reviewed": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "needs_review": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "needs_second_review": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "same_person": {
+                                                                "type": "boolean"
                                                             }
                                                         },
                                                         "required": [
@@ -4650,7 +5425,11 @@
                                                             "vehicle",
                                                             "category",
                                                             "description",
-                                                            "amount"
+                                                            "amount",
+                                                            "reviewed",
+                                                            "needs_review",
+                                                            "needs_second_review",
+                                                            "same_person"
                                                         ]
                                                     }
                                                 },
@@ -4688,6 +5467,9 @@
                                                 },
                                                 "reviewed": {
                                                     "type": "boolean"
+                                                },
+                                                "same_person": {
+                                                    "type": "boolean"
                                                 }
                                             },
                                             "required": [
@@ -4701,7 +5483,8 @@
                                                 "warnings",
                                                 "cancelled",
                                                 "cancellation_reason",
-                                                "reviewed"
+                                                "reviewed",
+                                                "same_person"
                                             ]
                                         },
                                         "warnings": {
@@ -4898,6 +5681,18 @@
                                                             },
                                                             "amount": {
                                                                 "type": "integer"
+                                                            },
+                                                            "reviewed": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "needs_review": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "needs_second_review": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "same_person": {
+                                                                "type": "boolean"
                                                             }
                                                         },
                                                         "required": [
@@ -4905,7 +5700,11 @@
                                                             "vehicle",
                                                             "category",
                                                             "description",
-                                                            "amount"
+                                                            "amount",
+                                                            "reviewed",
+                                                            "needs_review",
+                                                            "needs_second_review",
+                                                            "same_person"
                                                         ]
                                                     }
                                                 },
@@ -4943,6 +5742,9 @@
                                                 },
                                                 "reviewed": {
                                                     "type": "boolean"
+                                                },
+                                                "same_person": {
+                                                    "type": "boolean"
                                                 }
                                             },
                                             "required": [
@@ -4956,7 +5758,8 @@
                                                 "warnings",
                                                 "cancelled",
                                                 "cancellation_reason",
-                                                "reviewed"
+                                                "reviewed",
+                                                "same_person"
                                             ]
                                         }
                                     },
@@ -5130,6 +5933,18 @@
                                                             },
                                                             "amount": {
                                                                 "type": "integer"
+                                                            },
+                                                            "reviewed": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "needs_review": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "needs_second_review": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "same_person": {
+                                                                "type": "boolean"
                                                             }
                                                         },
                                                         "required": [
@@ -5137,7 +5952,11 @@
                                                             "vehicle",
                                                             "category",
                                                             "description",
-                                                            "amount"
+                                                            "amount",
+                                                            "reviewed",
+                                                            "needs_review",
+                                                            "needs_second_review",
+                                                            "same_person"
                                                         ]
                                                     }
                                                 },
@@ -5175,6 +5994,9 @@
                                                 },
                                                 "reviewed": {
                                                     "type": "boolean"
+                                                },
+                                                "same_person": {
+                                                    "type": "boolean"
                                                 }
                                             },
                                             "required": [
@@ -5188,7 +6010,8 @@
                                                 "warnings",
                                                 "cancelled",
                                                 "cancellation_reason",
-                                                "reviewed"
+                                                "reviewed",
+                                                "same_person"
                                             ]
                                         },
                                         "warnings": {
@@ -5407,6 +6230,18 @@
                                                             },
                                                             "amount": {
                                                                 "type": "integer"
+                                                            },
+                                                            "reviewed": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "needs_review": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "needs_second_review": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "same_person": {
+                                                                "type": "boolean"
                                                             }
                                                         },
                                                         "required": [
@@ -5414,7 +6249,11 @@
                                                             "vehicle",
                                                             "category",
                                                             "description",
-                                                            "amount"
+                                                            "amount",
+                                                            "reviewed",
+                                                            "needs_review",
+                                                            "needs_second_review",
+                                                            "same_person"
                                                         ]
                                                     }
                                                 },
@@ -5452,6 +6291,9 @@
                                                 },
                                                 "reviewed": {
                                                     "type": "boolean"
+                                                },
+                                                "same_person": {
+                                                    "type": "boolean"
                                                 }
                                             },
                                             "required": [
@@ -5465,7 +6307,8 @@
                                                 "warnings",
                                                 "cancelled",
                                                 "cancellation_reason",
-                                                "reviewed"
+                                                "reviewed",
+                                                "same_person"
                                             ]
                                         }
                                     },

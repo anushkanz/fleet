@@ -17,20 +17,30 @@ class InvoiceController
         abort_unless(ExpenseAccess::canViewInvoices($request->user()), 403);
 
         $invoices = Invoice::query()
-            ->with(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier'])
+            ->with(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy'])
             ->orderBy('invoice_date')
-            ->orderBy('id')
-            ->get();
+            ->orderBy('id');
+
+        if ($request->boolean('same_person')) {
+            $invoices->whereHas('expenses', function ($query): void {
+                $query->whereNull('cancelled_at')
+                    ->whereNotNull('entered_by_user_id')
+                    ->where(function ($inner): void {
+                        $inner->whereColumn('entered_by_user_id', 'reviewed_by_user_id')
+                            ->orWhereColumn('entered_by_user_id', 'second_reviewed_by_user_id');
+                    });
+            });
+        }
 
         return response()->json([
-            'invoices' => $invoices->map(fn (Invoice $invoice): array => $this->payload($invoice, $action))->values(),
+            'invoices' => $invoices->get()->map(fn (Invoice $invoice): array => $this->payload($invoice, $action))->values(),
         ]);
     }
 
     public function show(Request $request, Invoice $invoice, SaveInvoice $action): JsonResponse
     {
         abort_unless(ExpenseAccess::canViewInvoices($request->user()), 403);
-        $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier']);
+        $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
 
         return response()->json(['invoice' => $this->payload($invoice, $action)]);
     }
@@ -133,11 +143,18 @@ class InvoiceController
                     ],
                     'description' => $expense->description,
                     'amount' => $expense->amount_cents,
+                    'reviewed' => $expense->isReviewed(),
+                    'needs_review' => $expense->needsReview(),
+                    'needs_second_review' => $expense->needsSecondReview(),
+                    'same_person' => $expense->samePersonEnteredAndReviewed(),
                 ])->values(),
             'warnings' => $action->warnings($invoice),
             'cancelled' => $invoice->isCancelled(),
             'cancellation_reason' => $invoice->cancellation_reason,
             'reviewed' => $invoice->isReviewed(),
+            'same_person' => $invoice->expenses
+                ->reject(fn (Expense $expense): bool => $expense->isCancelled())
+                ->contains(fn (Expense $expense): bool => $expense->samePersonEnteredAndReviewed()),
         ];
     }
 }

@@ -69,7 +69,19 @@ class Invoice extends Model
 
     public function isReviewed(): bool
     {
-        return $this->reviewed_at !== null;
+        $open = $this->expenses->reject(fn (Expense $expense): bool => $expense->isCancelled());
+        if ($open->isEmpty()) {
+            return $this->reviewed_at !== null;
+        }
+
+        return $open->every(fn (Expense $expense): bool => $expense->isReviewed());
+    }
+
+    public function hasReviewedExpense(): bool
+    {
+        return $this->expenses
+            ->reject(fn (Expense $expense): bool => $expense->isCancelled())
+            ->contains(fn (Expense $expense): bool => $expense->isReviewed());
     }
 
     /** @return BelongsTo<ListItem, $this> */

@@ -77,6 +77,16 @@ test('a transport manager can enter an expense and attach a missing invoice', as
   await expect(page.getByRole('listitem').filter({ hasText: description })).not.toContainText(
     'Invoice missing',
   );
+
+  await page.getByRole('link', { name: new RegExp(description) }).click();
+  await expect(page.getByRole('heading', { name: 'Invoice', exact: true })).toBeVisible();
+  await expect(page.getByText(invoiceNumber)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open file' })).toBeVisible();
+  await page.getByRole('button', { name: 'Review' }).click();
+  await expect(page.getByText('Expense reviewed.')).toBeVisible();
+  await page.getByRole('link', { name: 'Back to expenses' }).click();
+  await page.getByRole('link', { name: 'Entered and reviewed by the same person' }).click();
+  await expect(page.getByRole('link', { name: new RegExp(description) })).toBeVisible();
 });
 
 test('a clerk can enter an invoice with split lines and an attachment', async ({
@@ -128,6 +138,34 @@ test('a clerk can open expenses', async ({ page }) => {
     .getByRole('link', { name: 'Expenses' })
     .click();
   await expect(page.getByRole('heading', { name: 'Expenses', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Entered and reviewed by the same person' }),
+  ).toBeVisible();
+});
+
+test('a clerk cannot review an expense', async ({ page }, testInfo) => {
+  const registration = `WP REV ${testInfo.project.name}`;
+  const description = `Clerk fill ${testInfo.project.name}`;
+
+  await signIn(page, 'manager@example.test');
+  await createVehicle(page, registration);
+  await signOut(page);
+
+  await signIn(page, 'clerk@example.test');
+  await page
+    .getByRole('navigation', { name: 'Staff' })
+    .getByRole('link', { name: 'Expenses' })
+    .click();
+  await page.getByLabel('Vehicle', { exact: true }).selectOption({ label: registration });
+  await page.getByLabel('Category').selectOption({ label: 'Fuel' });
+  await page.getByLabel('Description').fill(description);
+  await page.getByLabel('Amount LKR').fill('400.00');
+  await page.getByLabel('Supplier').selectOption({ label: 'City Fuel' });
+  await page.getByRole('button', { name: 'Save expense' }).click();
+  await expect(page.getByText('Expense saved.')).toBeVisible();
+  await page.getByRole('link', { name: new RegExp(description) }).click();
+  await expect(page.getByText('Invoice missing.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Review' })).toHaveCount(0);
 });
 
 test('a senior manager can open invoices and cannot enter one', async ({ page }) => {
@@ -138,6 +176,9 @@ test('a senior manager can open invoices and cannot enter one', async ({ page })
     .click();
   await expect(page.getByRole('heading', { name: 'Invoices', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Enter invoice' })).toHaveCount(0);
+  await expect(
+    page.getByRole('link', { name: 'Entered and reviewed by the same person' }),
+  ).toBeVisible();
   await page.goto('/invoices/new');
   await expect(page.getByRole('heading', { name: 'Enter invoice' })).toHaveCount(0);
 });
