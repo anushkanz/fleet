@@ -17,5 +17,6 @@ it('keeps a generated OpenAPI document for the staff API', function () {
             '/failed-jobs',
             '/vehicles',
             '/drivers',
+            '/vehicles/{vehicle}/documents',
         ]);
 });

@@ -36,7 +36,20 @@ test('a transport manager can list, search, filter, create and open a vehicle', 
     .getByRole('navigation', { name: 'Vehicle' })
     .getByRole('link', { name: 'Documents' })
     .click();
-  await expect(page.getByText('Documents will be added in a later issue.')).toBeVisible();
+  await expect(page.getByText('No documents yet.')).toBeVisible();
+  await page.getByLabel('Document type').selectOption('insurance');
+  await page.getByLabel('Number', { exact: true }).fill('INS-100');
+  await page.getByLabel('Start date', { exact: true }).fill('2026-01-01');
+  await page.getByLabel('Expiry date', { exact: true }).fill('2027-06-30');
+  await page.getByLabel('File', { exact: true }).setInputFiles({
+    name: 'insurance.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4 test'),
+  });
+  await page.getByRole('button', { name: 'Add document' }).click();
+  await expect(page.getByText('Document added.')).toBeVisible();
+  await expect(page.getByText('Insurance')).toBeVisible();
+  await expect(page.getByText('INS-100')).toBeVisible();
 
   await page
     .getByRole('navigation', { name: 'Vehicle' })

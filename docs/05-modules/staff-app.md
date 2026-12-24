@@ -36,7 +36,7 @@
 - The session token is kept in an httpOnly cookie. It never reaches browser storage.
 - The menu shows only the screens the role may open. Screens that are not built yet say so.
 - Users, Lists and Settings are offered to a super admin and an administrator. An administrator cannot change an administrator or a super admin.
-- Vehicles is offered to a transport manager. The list can be searched and filtered. The vehicle page has tabs that later issues fill.
+- Vehicles is offered to a transport manager. The list can be searched and filtered. The vehicle page shows details and documents, including expiry.
 - The layout works on a phone and a desktop.
 - File upload uses the shared field in `@fleet/ui`. Later screens attach files through the staff server.
 - Help articles are JSON in `docs/help`, checked against `docs/help/schema.json`. CI fails when an article is invalid or a screen has no article.

@@ -4502,6 +4502,506 @@
                     }
                 }
             }
+        },
+        "/vehicles/{vehicle}/documents": {
+            "get": {
+                "operationId": "vehicleDocument.index",
+                "tags": [
+                    "VehicleDocument"
+                ],
+                "parameters": [
+                    {
+                        "name": "vehicle",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vehicle ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "documents": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "type": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "registration",
+                                                            "insurance",
+                                                            "revenue_licence",
+                                                            "emission_test"
+                                                        ]
+                                                    },
+                                                    "number": {
+                                                        "type": "string"
+                                                    },
+                                                    "starts_on": {
+                                                        "type": "string"
+                                                    },
+                                                    "expires_on": {
+                                                        "type": "string"
+                                                    },
+                                                    "file": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "original_name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "original_name"
+                                                        ]
+                                                    },
+                                                    "current": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "expiry_status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "ok",
+                                                            "expiring_30",
+                                                            "expiring_14",
+                                                            "expiring_7",
+                                                            "expired"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "type",
+                                                    "number",
+                                                    "starts_on",
+                                                    "expires_on",
+                                                    "file",
+                                                    "current",
+                                                    "expiry_status"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "documents"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "vehicleDocument.store",
+                "tags": [
+                    "VehicleDocument"
+                ],
+                "parameters": [
+                    {
+                        "name": "vehicle",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vehicle ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "type": {
+                                        "$ref": "#/components/schemas/VehicleDocumentType"
+                                    },
+                                    "number": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "starts_on": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "expires_on": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "file": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "number",
+                                    "starts_on",
+                                    "expires_on",
+                                    "file"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "document": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "type": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "registration",
+                                                        "insurance",
+                                                        "revenue_licence",
+                                                        "emission_test"
+                                                    ]
+                                                },
+                                                "number": {
+                                                    "type": "string"
+                                                },
+                                                "starts_on": {
+                                                    "type": "string"
+                                                },
+                                                "expires_on": {
+                                                    "type": "string"
+                                                },
+                                                "file": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "original_name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "original_name"
+                                                    ]
+                                                },
+                                                "current": {
+                                                    "type": "boolean"
+                                                },
+                                                "expiry_status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ok",
+                                                        "expiring_30",
+                                                        "expiring_14",
+                                                        "expiring_7",
+                                                        "expired"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "type",
+                                                "number",
+                                                "starts_on",
+                                                "expires_on",
+                                                "file",
+                                                "current",
+                                                "expiry_status"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "document"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/vehicles/{vehicle}/documents/{document}/renew": {
+            "post": {
+                "operationId": "vehicleDocument.renew",
+                "tags": [
+                    "VehicleDocument"
+                ],
+                "parameters": [
+                    {
+                        "name": "vehicle",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vehicle ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "description": "The document ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "number": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "starts_on": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "expires_on": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "file": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "number",
+                                    "starts_on",
+                                    "expires_on",
+                                    "file"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "document": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "type": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "registration",
+                                                        "insurance",
+                                                        "revenue_licence",
+                                                        "emission_test"
+                                                    ]
+                                                },
+                                                "number": {
+                                                    "type": "string"
+                                                },
+                                                "starts_on": {
+                                                    "type": "string"
+                                                },
+                                                "expires_on": {
+                                                    "type": "string"
+                                                },
+                                                "file": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "original_name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "original_name"
+                                                    ]
+                                                },
+                                                "current": {
+                                                    "type": "boolean"
+                                                },
+                                                "expiry_status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ok",
+                                                        "expiring_30",
+                                                        "expiring_14",
+                                                        "expiring_7",
+                                                        "expired"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "type",
+                                                "number",
+                                                "starts_on",
+                                                "expires_on",
+                                                "file",
+                                                "current",
+                                                "expiry_status"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "document"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -4528,6 +5028,16 @@
                     "senior_manager"
                 ],
                 "title": "StaffRole"
+            },
+            "VehicleDocumentType": {
+                "type": "string",
+                "enum": [
+                    "registration",
+                    "insurance",
+                    "revenue_licence",
+                    "emission_test"
+                ],
+                "title": "VehicleDocumentType"
             },
             "VehicleStatus": {
                 "type": "string",

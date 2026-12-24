@@ -16,6 +16,7 @@ use App\Modules\Lists\Http\SettingsController;
 use App\Modules\Operations\Http\FailedJobController;
 use App\Modules\Operations\Http\HealthController;
 use App\Modules\Vehicles\Http\VehicleController;
+use App\Modules\Vehicles\Http\VehicleDocumentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('health', HealthController::class)->withoutMiddleware('throttle:api');
@@ -54,6 +55,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('vehicles/{vehicle}', [VehicleController::class, 'show']);
     Route::patch('vehicles/{vehicle}', [VehicleController::class, 'update']);
     Route::post('vehicles/{vehicle}/cancel', [VehicleController::class, 'cancel']);
+    Route::get('vehicles/{vehicle}/documents', [VehicleDocumentController::class, 'index']);
+    Route::post('vehicles/{vehicle}/documents', [VehicleDocumentController::class, 'store']);
+    Route::post('vehicles/{vehicle}/documents/{document}/renew', [VehicleDocumentController::class, 'renew']);
     Route::get('drivers', [DriverController::class, 'index']);
     Route::post('drivers', [DriverController::class, 'store']);
     Route::get('drivers/{driver}', [DriverController::class, 'show']);
