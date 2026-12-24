@@ -243,7 +243,8 @@ jobs:
     name: Merge into develop
     needs: passed
     if: >-
-      github.event_name == 'pull_request' && github.base_ref == 'develop' && !github.event.pull_request.draft
+      !cancelled() && needs.passed.result == 'success'
+      && github.event_name == 'pull_request' && github.base_ref == 'develop' && !github.event.pull_request.draft
       && github.event.pull_request.head.repo.full_name == github.repository
       && !contains(github.event.pull_request.labels.*.name, 'hold')
     runs-on: ubuntu-24.04
