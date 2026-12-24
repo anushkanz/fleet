@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Invoices and expenses API: one invoice covers many lines and vehicles, lines add up to the total, money is whole cents, a duplicate warns, and an expense without an invoice is saved as Invoice missing (#30).
 - Printable paper book: a clerk or transport manager can print one vehicle and date range as a PDF, with trip lines and a fuel section (#29).
 - Fuel screens: paper book lines have litres and cost, and can save a fuel fill with the trip. The Fuel screen and the vehicle page list fills per vehicle with km per litre (#28).
 - Fuel records API: date, mileage, litres, cost, full tank or not, and card, coupon or cash. Only the last four digits of a card are kept. Km per litre is calculated between full-tank fills. A fill that exceeds the tank, drops km per litre, or goes over a weekly quota is saved with a warning (#27).

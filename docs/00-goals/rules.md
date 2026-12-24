@@ -69,6 +69,12 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - Every expense needs an invoice. Without one the payment still goes through, but it shows as **Invoice missing** and the transport manager is reminded every day until it is added.
 - One invoice can cover several lines and vehicles. Lines add up to the total.
 - Same supplier, invoice number and amount: warn.
+- An invoice has a supplier, invoice number, invoice date, total and uploaded file. Each line has a vehicle, expense category, description and amount. Lines add up to the total.
+- An expense entered on its own has a date, vehicle, expense category, description, amount and supplier. The invoice may be missing.
+- Invoice and expense dates are calendar dates in Asia/Colombo.
+- A clerk and a transport manager can read expense categories and suppliers.
+- Invoices and expenses are cancelled with a reason, never deleted.
+- A clerk can correct an invoice or expense until it is reviewed.
 - Fuel is paid by card, coupon or cash. A coupon's cost counts when it is used.
 - The transport manager reviews expenses now. Reviewing is a separate permission, so a higher manager can take it over or be a second step later.
 - After a month is closed, a change needs a reason and is shown to senior managers.
