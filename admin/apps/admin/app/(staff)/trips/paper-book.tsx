@@ -4,7 +4,9 @@ import { Button, Notice } from '@fleet/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { uploadFileAction } from '@/app/actions/files';
+import { saveFuelFillAction } from '@/app/actions/fuel';
 import { saveTripLineAction } from '@/app/actions/trips';
+import { costCentsFromRupees, fuelMethods, warningText } from '@/lib/fuel';
 import type { Job } from '@/lib/jobs';
 import {
   browserDraftStorage,
@@ -13,8 +15,11 @@ import {
 } from '@/lib/paper-book-draft';
 import { sendTripLineOnceMore } from '@/lib/save-trip-line';
 import {
+  emptyTripLineFields,
   jobChoices,
   lastEndMileage,
+  lineFuelIsComplete,
+  lineHasFuelFill,
   lineIsComplete,
   mismatchReasons,
   needsMismatchReason,
@@ -40,6 +45,7 @@ function newLine(start: number, date: string): TripLine {
     use: 'official',
     job: '',
     mismatch_reason: '',
+    ...emptyTripLineFields(),
     problem: null,
     idempotencyKey: crypto.randomUUID(),
   };
@@ -70,6 +76,7 @@ export function PaperBook({
   const [lines, setLines] = useState<TripLine[]>(() => [newLine(filledStart, today)]);
   const [draftReady, setDraftReady] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);
+  const [fuelNotice, setFuelNotice] = useState<string | null>(null);
   const isBrowser = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -144,38 +151,106 @@ export function PaperBook({
       );
       return;
     }
-
-    setSaving(line.key);
-    const result = await sendTripLineOnceMore(() =>
-      saveTripLineAction({
-        date: line.date,
-        vehicle: vehicle.id,
-        driver: line.driver,
-        start_mileage: Number(line.start_mileage),
-        end_mileage: Number(line.end_mileage),
-        details: line.details.trim(),
-        use: line.use,
-        job: line.job,
-        mismatch_reason: line.mismatch_reason,
-        photo: photoId ?? undefined,
-        idempotencyKey: line.idempotencyKey,
-      }),
-    );
-    setSaving(null);
-
-    if (!result.ok) {
+    if (lineHasFuelFill(line) && !lineFuelIsComplete(line)) {
       setLines((current) =>
         current.map((entry, lineIndex) =>
-          lineIndex === index ? { ...entry, problem: result.message } : entry,
+          lineIndex === index
+            ? {
+                ...entry,
+                problem:
+                  'Fill fuel mileage, method and full tank. A card payment needs the last four digits.',
+              }
+            : entry,
+        ),
+      );
+      return;
+    }
+    const costCents = lineHasFuelFill(line) ? costCentsFromRupees(line.cost) : null;
+    if (lineHasFuelFill(line) && costCents === null) {
+      setLines((current) =>
+        current.map((entry, lineIndex) =>
+          lineIndex === index
+            ? { ...entry, problem: 'Enter the cost in LKR, with up to two decimal places.' }
+            : entry,
         ),
       );
       return;
     }
 
+    setSaving(line.key);
+    setFuelNotice(null);
+    let endMileage = Number(line.end_mileage);
+
+    if (!line.tripSaved) {
+      const result = await sendTripLineOnceMore(() =>
+        saveTripLineAction({
+          date: line.date,
+          vehicle: vehicle.id,
+          driver: line.driver,
+          start_mileage: Number(line.start_mileage),
+          end_mileage: Number(line.end_mileage),
+          details: line.details.trim(),
+          use: line.use,
+          job: line.job,
+          mismatch_reason: line.mismatch_reason,
+          photo: photoId ?? undefined,
+          idempotencyKey: line.idempotencyKey,
+        }),
+      );
+
+      if (!result.ok) {
+        setSaving(null);
+        setLines((current) =>
+          current.map((entry, lineIndex) =>
+            lineIndex === index ? { ...entry, problem: result.message } : entry,
+          ),
+        );
+        return;
+      }
+      endMileage = result.trip.end_mileage;
+      setLines((current) =>
+        current.map((entry, lineIndex) =>
+          lineIndex === index ? { ...entry, tripSaved: true, problem: null } : entry,
+        ),
+      );
+    }
+
+    if (lineHasFuelFill(line) && costCents !== null) {
+      const fuelInput = {
+        date: line.date,
+        vehicle: vehicle.id,
+        mileage: Number(line.fuel_mileage),
+        litres: line.litres.trim(),
+        cost: costCents,
+        full_tank: line.full_tank === 'yes',
+        method: line.method,
+        card_last_four: line.card_last_four,
+      };
+      const fuel = await saveFuelFillAction(fuelInput);
+      if (!fuel.ok) {
+        setSaving(null);
+        setLines((current) =>
+          current.map((entry, lineIndex) =>
+            lineIndex === index
+              ? {
+                  ...entry,
+                  tripSaved: true,
+                  problem: `The trip is saved. ${fuel.message}`,
+                }
+              : entry,
+          ),
+        );
+        return;
+      }
+      if (fuel.fuel.warnings.length > 0) {
+        setFuelNotice(warningText(fuel.fuel.warnings));
+      }
+    }
+
+    setSaving(null);
     setLines((current) => {
       const next = current.filter((_, lineIndex) => lineIndex !== index);
-      const start = result.trip.end_mileage;
-      return next.length === 0 ? [newLine(start, today)] : next;
+      return next.length === 0 ? [newLine(endMileage, today)] : next;
     });
     router.refresh();
   }
@@ -238,6 +313,7 @@ export function PaperBook({
             {photoName && <p className="text-sm">Attached: {photoName}</p>}
             {photoError && <Notice look="danger">{photoError}</Notice>}
           </div>
+          {fuelNotice && <Notice look="warning">{fuelNotice}</Notice>}
 
           <div className="min-w-0 overflow-x-auto">
             <table className="min-w-full border-collapse text-sm">
@@ -251,6 +327,12 @@ export function PaperBook({
                     'Details',
                     'Use',
                     'Job',
+                    'Litres',
+                    'Cost LKR',
+                    'Fuel km',
+                    'Method',
+                    'Full tank',
+                    'Card last four',
                     'Mismatch',
                     'Save',
                   ].map((heading) => (
@@ -349,6 +431,82 @@ export function PaperBook({
                           </option>
                         ))}
                       </select>
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <input
+                        aria-label={`Litres line ${index + 1}`}
+                        inputMode="decimal"
+                        value={line.litres}
+                        onChange={(event) => updateLine(index, { litres: event.target.value })}
+                        className="min-h-11 w-24 rounded-control border border-line bg-surface px-2"
+                      />
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <input
+                        aria-label={`Cost LKR line ${index + 1}`}
+                        inputMode="decimal"
+                        value={line.cost}
+                        onChange={(event) => updateLine(index, { cost: event.target.value })}
+                        className="min-h-11 w-28 rounded-control border border-line bg-surface px-2"
+                      />
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <input
+                        aria-label={`Fuel km line ${index + 1}`}
+                        type="number"
+                        min={0}
+                        step={1}
+                        value={line.fuel_mileage}
+                        onChange={(event) =>
+                          updateLine(index, { fuel_mileage: event.target.value })
+                        }
+                        className="min-h-11 w-24 rounded-control border border-line bg-surface px-2"
+                      />
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <select
+                        aria-label={`Method line ${index + 1}`}
+                        value={line.method}
+                        onChange={(event) =>
+                          updateLine(index, {
+                            method: event.target.value,
+                            card_last_four:
+                              event.target.value === 'card' ? line.card_last_four : '',
+                          })
+                        }
+                        className="min-h-11 min-w-28 rounded-control border border-line bg-surface px-2"
+                      >
+                        <option value="">Choose</option>
+                        {fuelMethods.map((item) => (
+                          <option key={item.value} value={item.value}>
+                            {item.label}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <select
+                        aria-label={`Full tank line ${index + 1}`}
+                        value={line.full_tank}
+                        onChange={(event) => updateLine(index, { full_tank: event.target.value })}
+                        className="min-h-11 min-w-24 rounded-control border border-line bg-surface px-2"
+                      >
+                        <option value="">Choose</option>
+                        <option value="yes">Yes</option>
+                        <option value="no">No</option>
+                      </select>
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <input
+                        aria-label={`Card last four line ${index + 1}`}
+                        inputMode="numeric"
+                        maxLength={4}
+                        value={line.card_last_four}
+                        onChange={(event) =>
+                          updateLine(index, { card_last_four: event.target.value })
+                        }
+                        className="min-h-11 w-20 rounded-control border border-line bg-surface px-2"
+                      />
                     </td>
                     <td className="border border-line p-2 align-top">
                       <select

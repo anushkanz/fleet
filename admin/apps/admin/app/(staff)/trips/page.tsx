@@ -34,8 +34,8 @@ export default async function TripsPage({
     <main className="grid min-w-0 gap-6">
       <ScreenHeading title="Trips" screen="/trips" />
       <p className="text-muted">
-        Enter the paper book one line at a time. Use the keyboard. A problem line stays marked and
-        does not stop the rest.
+        Enter the paper book one line at a time. Use the keyboard. A line may include litres and
+        cost. A problem line stays marked and does not stop the rest.
       </p>
       {waiting.length > 0 && (
         <Notice look="warning">

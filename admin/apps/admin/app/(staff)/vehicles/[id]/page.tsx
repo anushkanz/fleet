@@ -4,6 +4,8 @@ import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
 import { staffApi } from '@/lib/api';
 import { documentTypeLabel, expiryLabel, type VehicleDocument } from '@/lib/documents';
+import type { FuelFill } from '@/lib/fuel';
+import { fillsForVehicle } from '@/lib/fuel';
 import type { ListItem } from '@/lib/lists';
 import { canOpen } from '@/lib/menu';
 import { readUser } from '@/lib/session';
@@ -13,6 +15,7 @@ import { DocumentForm } from '../document-form';
 import { EditVehicleForm } from '../edit-form';
 import { OpenFileButton } from '../open-file-button';
 import { RenewForm } from '../renew-form';
+import { FuelList } from '../../fuel/fuel-list';
 import { ScreenHeading } from '../../../screen-heading';
 
 const doneMessages: Record<string, string> = {
@@ -46,12 +49,14 @@ export default async function VehiclePage({
     throw error;
   }
 
-  const [types, groups, fuels, documents] = await Promise.all([
+  const [types, groups, fuels, documents, fuel] = await Promise.all([
     api<{ items: ListItem[] }>('GET', '/lists/vehicle-types'),
     api<{ items: ListItem[] }>('GET', '/lists/vehicle-groups'),
     api<{ items: ListItem[] }>('GET', '/lists/fuel-types'),
     api<{ documents: VehicleDocument[] }>('GET', `/vehicles/${id}/documents`),
+    api<{ fuel: FuelFill[] }>('GET', '/fuel'),
   ]);
+  const fills = fillsForVehicle(fuel.fuel, vehicle.id);
   const currentDocuments = documents.documents.filter((document) => document.current);
   const previousDocuments = documents.documents.filter((document) => !document.current);
 
@@ -157,6 +162,10 @@ export default async function VehiclePage({
               <dd>{vehicle.current_mileage} km</dd>
             </div>
           </dl>
+          <section className="grid gap-3">
+            <h2 className="text-lg font-medium">Fuel fills</h2>
+            <FuelList fills={fills} empty="No fuel fills for this vehicle." />
+          </section>
           {vehicle.cancelled ? (
             <Notice look="warning">
               This vehicle is cancelled

@@ -1,4 +1,4 @@
-import type { TripLine } from './trips';
+import { emptyTripLineFields, type TripLine } from './trips';
 
 export const PAPER_BOOK_DRAFT_PREFIX = 'fleet.paper-book.';
 
@@ -24,7 +24,7 @@ export function readPaperBookDraft(
   try {
     const parsed = JSON.parse(raw) as { lines?: unknown };
     if (!Array.isArray(parsed.lines)) return null;
-    const lines = parsed.lines.filter(isTripLine);
+    const lines = parsed.lines.filter(isTripLine).map(normaliseTripLine);
     return lines.length > 0 ? lines : null;
   } catch {
     return null;
@@ -70,4 +70,19 @@ function isTripLine(value: unknown): value is TripLine {
     (line.problem === null || typeof line.problem === 'string') &&
     typeof line.idempotencyKey === 'string'
   );
+}
+
+function normaliseTripLine(line: TripLine): TripLine {
+  const empty = emptyTripLineFields();
+  return {
+    ...line,
+    litres: typeof line.litres === 'string' ? line.litres : empty.litres,
+    cost: typeof line.cost === 'string' ? line.cost : empty.cost,
+    fuel_mileage: typeof line.fuel_mileage === 'string' ? line.fuel_mileage : empty.fuel_mileage,
+    method: typeof line.method === 'string' ? line.method : empty.method,
+    full_tank: typeof line.full_tank === 'string' ? line.full_tank : empty.full_tank,
+    card_last_four:
+      typeof line.card_last_four === 'string' ? line.card_last_four : empty.card_last_four,
+    tripSaved: line.tripSaved === true,
+  };
 }

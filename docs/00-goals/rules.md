@@ -33,6 +33,7 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - A clerk and a transport manager can list, create and correct trips.
 - A clerk can see vehicles, drivers and jobs that the transport manager created, and cannot edit them. Driver contact and licence details stay with `drivers.manage`.
 - Paper book entry is one line per trip. Each good line is saved on its own. A problem line stays on the screen. A photo of the page is kept as evidence on each trip saved from that page.
+- A paper book line may also hold litres, cost, fuel mileage, method, full tank or not, and the last four digits of a card when paid by card. When litres and cost are both filled, Save line also saves a standalone fuel fill. The fill is not tied to the trip. If litres and cost are both empty, or only one of them is filled, Save line saves the trip only and does not save a fuel fill.
 - Unsaved paper book lines stay in the browser for that signed-in person until they are saved or the person signs out. If a save does not get through, it is sent again once with the same Idempotency-Key.
 - After a trip is saved, a notice stays until the transport manager opens that trip and chooses Review. Review clears the notice for the trip and its photo. After review, a clerk cannot correct that trip.
 - Trips are cancelled with a reason, never deleted.
@@ -60,6 +61,7 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - Unusual use is any drop in km per litre against that vehicle's earlier full-tank fills. The fill is saved and a warning is shown.
 - A transport manager may set an optional weekly quota on a vehicle. The week is Monday to Sunday in Asia/Colombo. Going over the quota warns and does not stop the fill.
 - Fuel records are cancelled with a reason, never deleted.
+- A clerk and a transport manager see the fuel list for a vehicle, with km per litre, on the Fuel screen. A transport manager also sees that list on the vehicle page.
 
 ## Money
 

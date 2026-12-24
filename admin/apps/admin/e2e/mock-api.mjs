@@ -166,8 +166,42 @@ let drivers = [
 ];
 let jobs = [];
 let trips = [];
+let fuelFills = [];
 const tripKeys = new Map();
 const droppedTripKeys = new Set();
+
+function withFuelFigures(fill) {
+  const litres = Number(fill.litres);
+  const vehicle = vehicles.find((entry) => entry.id === fill.vehicle.id);
+  const warnings = [];
+  if (vehicle && litres > vehicle.tank_size) {
+    warnings.push({ code: 'tank_size', message: 'Litres exceed the tank size.' });
+  }
+  const earlierFull = [...fuelFills]
+    .filter(
+      (entry) =>
+        entry.vehicle.id === fill.vehicle.id &&
+        !entry.cancelled &&
+        entry.full_tank &&
+        entry.id !== fill.id,
+    )
+    .at(-1);
+  let kmPerLitre = null;
+  if (fill.full_tank && earlierFull) {
+    const after = fuelFills.filter(
+      (entry) =>
+        entry.vehicle.id === fill.vehicle.id &&
+        !entry.cancelled &&
+        fuelFills.indexOf(entry) > fuelFills.indexOf(earlierFull) &&
+        fuelFills.indexOf(entry) <= fuelFills.indexOf(fill),
+    );
+    const totalLitres = after.reduce((sum, entry) => sum + Number(entry.litres), 0);
+    if (totalLitres > 0) {
+      kmPerLitre = ((fill.mileage - earlierFull.mileage) / totalLitres).toFixed(2);
+    }
+  }
+  return { ...fill, km_per_litre: kmPerLitre, warnings };
+}
 
 function expiryStatus(expiresOn) {
   if (expiresOn < '2026-12-24') return 'expired';
@@ -923,6 +957,47 @@ const server = http.createServer(async (req, res) => {
       item.can_undo = false;
       item.undo_reason = String(body.reason ?? '');
       return json(res, 200, { import: item });
+    }
+  }
+
+  if (path === '/fuel' || path.startsWith('/fuel/')) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canEnterTrips(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    if (req.method === 'GET' && path === '/fuel') {
+      return json(res, 200, { fuel: fuelFills.map(withFuelFigures) });
+    }
+    if (req.method === 'POST' && path === '/fuel') {
+      const vehicle = vehicles.find((entry) => entry.id === body.vehicle);
+      if (!vehicle) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { vehicle: ['Choose a vehicle that exists.'] },
+        });
+      }
+      const created = {
+        id: `01JFUEL${String(fuelFills.length).padStart(19, '0')}`,
+        date: String(body.date ?? ''),
+        vehicle: { id: vehicle.id, registration_number: vehicle.registration_number },
+        mileage: Number(body.mileage ?? 0),
+        litres: String(body.litres ?? ''),
+        cost: Number(body.cost ?? 0),
+        full_tank: Boolean(body.full_tank),
+        method: String(body.method ?? 'cash'),
+        card_last_four: body.method === 'card' ? String(body.card_last_four ?? '') : null,
+        cancelled: false,
+        cancellation_reason: null,
+      };
+      fuelFills = [...fuelFills, created];
+      return json(res, 201, { fuel: withFuelFigures(created) });
     }
   }
 

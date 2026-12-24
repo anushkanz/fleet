@@ -1,10 +1,14 @@
 import { expect, it } from 'vitest';
 import {
+  emptyTripLineFields,
   lastEndMileage,
+  lineFuelIsComplete,
+  lineHasFuelFill,
   lineIsComplete,
   needsMismatchReason,
   remainingTrips,
   type Trip,
+  type TripLine,
 } from './trips';
 import type { Vehicle } from './vehicles';
 
@@ -62,37 +66,71 @@ it('ignores trips for another vehicle when finding the last end mileage', () => 
   ).toEqual([]);
 });
 
+const line = (overrides: Partial<TripLine> = {}): TripLine => ({
+  key: '1',
+  date: '2026-12-24',
+  driver: 'd',
+  start_mileage: '12000',
+  end_mileage: '12040',
+  details: 'Office run',
+  use: 'official',
+  job: '',
+  mismatch_reason: '',
+  ...emptyTripLineFields(),
+  problem: null,
+  idempotencyKey: 'k',
+  ...overrides,
+});
+
 it('marks a line complete only when the paper fields are filled', () => {
+  expect(lineIsComplete(line())).toBe(true);
+  expect(lineIsComplete(line({ driver: '' }))).toBe(false);
+});
+
+it('saves a fuel fill only when litres and cost are both filled', () => {
+  expect(lineHasFuelFill(line())).toBe(false);
+  expect(lineHasFuelFill(line({ litres: '40.50' }))).toBe(false);
+  expect(lineHasFuelFill(line({ cost: '1250.50' }))).toBe(false);
+  expect(lineHasFuelFill(line({ litres: '40.50', cost: '1250.50' }))).toBe(true);
+});
+
+it('asks for fuel mileage, method, full tank and card last four when a fill is entered', () => {
+  expect(lineFuelIsComplete(line({ litres: '40.50' }))).toBe(true);
+  expect(lineFuelIsComplete(line({ litres: '40.50', cost: '1250.50' }))).toBe(false);
   expect(
-    lineIsComplete({
-      key: '1',
-      date: '2026-12-24',
-      driver: 'd',
-      start_mileage: '12000',
-      end_mileage: '12040',
-      details: 'Office run',
-      use: 'official',
-      job: '',
-      mismatch_reason: '',
-      problem: null,
-      idempotencyKey: 'k',
-    }),
+    lineFuelIsComplete(
+      line({
+        litres: '40.50',
+        cost: '1250.50',
+        fuel_mileage: '12040',
+        method: 'cash',
+        full_tank: 'yes',
+      }),
+    ),
   ).toBe(true);
   expect(
-    lineIsComplete({
-      key: '1',
-      date: '2026-12-24',
-      driver: '',
-      start_mileage: '12000',
-      end_mileage: '12040',
-      details: 'Office run',
-      use: 'official',
-      job: '',
-      mismatch_reason: '',
-      problem: null,
-      idempotencyKey: 'k',
-    }),
+    lineFuelIsComplete(
+      line({
+        litres: '40.50',
+        cost: '1250.50',
+        fuel_mileage: '12040',
+        method: 'card',
+        full_tank: 'no',
+      }),
+    ),
   ).toBe(false);
+  expect(
+    lineFuelIsComplete(
+      line({
+        litres: '40.50',
+        cost: '1250.50',
+        fuel_mileage: '12040',
+        method: 'card',
+        full_tank: 'no',
+        card_last_four: '4242',
+      }),
+    ),
+  ).toBe(true);
 });
 
 it('asks for a mismatch reason when the start does not match the filled mileage', () => {
