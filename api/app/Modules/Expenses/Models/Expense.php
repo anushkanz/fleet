@@ -18,6 +18,7 @@ use Illuminate\Support\Str;
  * @property string $description
  * @property int $amount_cents
  * @property int|null $invoice_id
+ * @property int|null $fuel_record_id
  * @property Carbon|null $reviewed_at
  * @property Carbon|null $cancelled_at
  * @property string|null $cancellation_reason
@@ -37,6 +38,7 @@ class Expense extends Model
         'description',
         'amount_cents',
         'invoice_id',
+        'fuel_record_id',
         'reviewed_at',
         'cancelled_at',
         'cancellation_reason',

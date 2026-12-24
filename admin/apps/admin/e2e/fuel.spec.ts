@@ -58,6 +58,7 @@ test('a paper book line with litres and cost saves a fill and the fuel list show
   await page.getByLabel('Fuel km line 1').fill('12100');
   await page.getByLabel('Method line 1').selectOption('cash');
   await page.getByLabel('Full tank line 1').selectOption('yes');
+  await page.getByLabel('Supplier line 1', { exact: true }).selectOption({ label: 'City Fuel' });
   await page.getByRole('button', { name: 'Save line' }).click();
   await expect(
     page.getByRole('link', { name: new RegExp(`${registration} · Nimal Perera`) }),
@@ -72,6 +73,7 @@ test('a paper book line with litres and cost saves a fill and the fuel list show
   await page.getByLabel('Fuel km line 1').fill('12343');
   await page.getByLabel('Method line 1').selectOption('cash');
   await page.getByLabel('Full tank line 1').selectOption('yes');
+  await page.getByLabel('Supplier line 1', { exact: true }).selectOption({ label: 'City Fuel' });
   await page.getByRole('button', { name: 'Save line' }).click();
   await expect(page.getByRole('link', { name: new RegExp(`Second fill`) })).toHaveCount(0);
   await expect(page.getByRole('listitem').filter({ hasText: registration })).toHaveCount(2);

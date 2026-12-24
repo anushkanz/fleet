@@ -39,3 +39,4 @@ One line per merged issue.
 | 2026-12-25 | #29 | Printable paper book PDF for one vehicle and a date range |
 | 2026-12-25 | #30 | Invoices and expenses API |
 | 2026-12-25 | #32 | Expense and invoice screens |
+| 2026-12-25 | #31 | Link fuel costs to expenses |

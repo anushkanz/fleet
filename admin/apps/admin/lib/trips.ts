@@ -55,6 +55,8 @@ export type TripLine = {
   method: string;
   full_tank: string;
   card_last_four: string;
+  supplier: string;
+  supplier_name: string;
   tripSaved: boolean;
   problem: string | null;
   idempotencyKey: string;
@@ -84,7 +86,15 @@ export function lineIsComplete(line: TripLine): boolean {
 
 export function emptyTripLineFields(): Pick<
   TripLine,
-  'litres' | 'cost' | 'fuel_mileage' | 'method' | 'full_tank' | 'card_last_four' | 'tripSaved'
+  | 'litres'
+  | 'cost'
+  | 'fuel_mileage'
+  | 'method'
+  | 'full_tank'
+  | 'card_last_four'
+  | 'supplier'
+  | 'supplier_name'
+  | 'tripSaved'
 > {
   return {
     litres: '',
@@ -93,6 +103,8 @@ export function emptyTripLineFields(): Pick<
     method: '',
     full_tank: '',
     card_last_four: '',
+    supplier: '',
+    supplier_name: '',
     tripSaved: false,
   };
 }
@@ -105,6 +117,7 @@ export function lineFuelIsComplete(line: TripLine): boolean {
   if (!lineHasFuelFill(line)) return true;
   if (line.fuel_mileage === '' || line.method === '' || line.full_tank === '') return false;
   if (line.method === 'card' && !/^\d{4}$/.test(line.card_last_four)) return false;
+  if (line.supplier === '' && line.supplier_name.trim() === '') return false;
   return true;
 }
 

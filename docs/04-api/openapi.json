@@ -2232,6 +2232,27 @@
                                                             "null"
                                                         ]
                                                     },
+                                                    "supplier": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
                                                     "km_per_litre": {
                                                         "type": [
                                                             "string",
@@ -2316,6 +2337,7 @@
                                                     "full_tank",
                                                     "method",
                                                     "card_last_four",
+                                                    "supplier",
                                                     "km_per_litre",
                                                     "warnings",
                                                     "cancelled",
@@ -2405,6 +2427,27 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "supplier": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
                                                 "km_per_litre": {
                                                     "type": [
                                                         "string",
@@ -2489,6 +2532,7 @@
                                                 "full_tank",
                                                 "method",
                                                 "card_last_four",
+                                                "supplier",
                                                 "km_per_litre",
                                                 "warnings",
                                                 "cancelled",
@@ -2593,6 +2637,27 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "supplier": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
                                                 "km_per_litre": {
                                                     "type": [
                                                         "string",
@@ -2677,6 +2742,7 @@
                                                 "full_tank",
                                                 "method",
                                                 "card_last_four",
+                                                "supplier",
                                                 "km_per_litre",
                                                 "warnings",
                                                 "cancelled",
@@ -2782,6 +2848,27 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "supplier": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
                                                 "km_per_litre": {
                                                     "type": [
                                                         "string",
@@ -2866,6 +2953,7 @@
                                                 "full_tank",
                                                 "method",
                                                 "card_last_four",
+                                                "supplier",
                                                 "km_per_litre",
                                                 "warnings",
                                                 "cancelled",
@@ -2992,6 +3080,27 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "supplier": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
                                                 "km_per_litre": {
                                                     "type": [
                                                         "string",
@@ -3076,6 +3185,7 @@
                                                 "full_tank",
                                                 "method",
                                                 "card_last_four",
+                                                "supplier",
                                                 "km_per_litre",
                                                 "warnings",
                                                 "cancelled",
