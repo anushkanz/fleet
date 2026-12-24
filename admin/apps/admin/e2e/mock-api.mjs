@@ -60,6 +60,31 @@ function json(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+function parseMultipart(raw, type) {
+  const match = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(type);
+  const boundary = match?.[1] ?? match?.[2];
+  const files = [];
+  const fields = {};
+  if (!boundary) return { multipart: true, files, fields };
+  const parts = raw.toString('latin1').split(`--${boundary}`);
+  for (const part of parts) {
+    const split = part.indexOf('\r\n\r\n');
+    if (split === -1) continue;
+    const header = part.slice(0, split);
+    let content = part.slice(split + 4);
+    if (content.endsWith('\r\n')) content = content.slice(0, -2);
+    const name = /name="([^"]+)"/.exec(header)?.[1];
+    const filename = /filename="([^"]+)"/.exec(header)?.[1];
+    if (!name) continue;
+    if (filename) {
+      files.push({ name, filename, content: Buffer.from(content, 'latin1') });
+    } else {
+      fields[name] = content;
+    }
+  }
+  return { multipart: true, files, fields, ...fields };
+}
+
 function readBody(req) {
   return new Promise((resolve) => {
     const chunks = [];
@@ -68,7 +93,7 @@ function readBody(req) {
       const raw = Buffer.concat(chunks);
       const type = String(req.headers['content-type'] ?? '');
       if (type.includes('multipart/form-data')) {
-        resolve({ multipart: true });
+        resolve(parseMultipart(raw, type));
         return;
       }
       const text = raw.toString('utf8');
@@ -122,6 +147,7 @@ const lists = {
 let vehicles = [];
 let files = [];
 let documents = [];
+let imports = [];
 let drivers = [
   {
     id: '01JDRIVER00000000000000001',
@@ -410,11 +436,12 @@ const server = http.createServer(async (req, res) => {
       });
     }
     if (req.method === 'POST' && path === '/files') {
+      const uploaded = Array.isArray(body.files) ? body.files[0] : null;
       const file = {
         id: `01JFILE${String(files.length).padStart(19, '0')}`,
-        original_name: 'document.pdf',
+        original_name: uploaded?.filename ?? 'document.pdf',
         mime: 'application/pdf',
-        size: 12,
+        size: uploaded?.content?.length ?? 12,
       };
       files = [...files, file];
       return json(res, 201, { file });
@@ -640,6 +667,130 @@ const server = http.createServer(async (req, res) => {
       job.cancelled = true;
       job.cancellation_reason = String(body.reason ?? '');
       return json(res, 200, { job });
+    }
+  }
+
+  if (path === '/imports' || path.startsWith('/imports/')) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canManageVehicles(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    if (req.method === 'GET' && path === '/imports') {
+      return json(res, 200, { imports });
+    }
+    const templateMatch = path.match(/^\/imports\/templates\/(vehicles|drivers|documents)$/);
+    if (req.method === 'GET' && templateMatch) {
+      const headers = {
+        vehicles:
+          'registration_number,vehicle_type,vehicle_group,fuel_type,ownership,status,tank_size,current_mileage\n',
+        drivers: 'name,contact_details,licence_number,licence_classes,licence_expiry\n',
+        documents: 'registration_number,type,number,starts_on,expires_on,file_name\n',
+      };
+      const format = url.searchParams.get('format') === 'xlsx' ? 'xlsx' : 'csv';
+      res.writeHead(200, {
+        'Content-Type':
+          format === 'xlsx'
+            ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            : 'text/csv; charset=UTF-8',
+        'Content-Disposition': `attachment; filename="${templateMatch[1]}.${format}"`,
+        'X-Request-Id': '01JABCDEFGHJKMNPQRSTVWXYZ0',
+      });
+      res.end(headers[templateMatch[1]]);
+      return;
+    }
+    const previewMatch = path.match(/^\/imports\/(vehicles|drivers|documents)\/preview$/);
+    const saveMatch = path.match(/^\/imports\/(vehicles|drivers|documents)$/);
+    if (req.method === 'POST' && (previewMatch || saveMatch)) {
+      const kind = (previewMatch ?? saveMatch)[1];
+      const uploaded = Array.isArray(body.files) ? body.files[0] : null;
+      const text = uploaded ? uploaded.content.toString('utf8') : '';
+      const lines = text.split(/\r?\n/).filter((line) => line.trim() !== '');
+      const problems = [];
+      if (lines.length < 2) {
+        problems.push({ row: 2, messages: ['The spreadsheet has no rows to import.'] });
+      } else if (kind === 'vehicles') {
+        const registration = lines[1].split(',')[0];
+        if (vehicles.some((vehicle) => vehicle.registration_number === registration)) {
+          problems.push({ row: 2, messages: ['This registration number is already used.'] });
+        }
+      }
+      if (previewMatch) {
+        return json(res, 200, {
+          kind,
+          can_save: problems.length === 0,
+          problems,
+          rows: problems.length === 0 ? [{ row: 2 }] : [],
+        });
+      }
+      if (problems.length > 0) {
+        return json(res, 422, {
+          message: 'Fix every problem before saving. Nothing was imported.',
+          code: 'validation_failed',
+          errors: { file: ['Fix every problem before saving. Nothing was imported.'] },
+        });
+      }
+      if (kind === 'vehicles') {
+        const cells = lines[1].split(',');
+        vehicles = [
+          ...vehicles,
+          vehiclePayload({
+            registration_number: cells[0],
+            vehicle_type: lists['vehicle-types'][0].id,
+            vehicle_group: lists['vehicle-groups'][0].id,
+            fuel_type: lists['fuel-types'][0].id,
+            ownership: cells[4],
+            status: cells[5] || 'available',
+            tank_size: cells[6],
+            current_mileage: cells[7],
+          }),
+        ];
+      }
+      if (kind === 'drivers') {
+        const cells = lines[1].split(',');
+        drivers = [
+          ...drivers,
+          {
+            id: `01JDRIVER${String(drivers.length).padStart(17, '0')}`,
+            name: cells[0],
+            contact_details: cells[1],
+            licence_number: cells[2],
+            licence_classes: String(cells[3] ?? 'B')
+              .replaceAll('"', '')
+              .split(',')
+              .map((item) => item.trim()),
+            licence_expiry: cells[4],
+            cancelled: false,
+            cancellation_reason: null,
+          },
+        ];
+      }
+      const created = {
+        id: `01JIMPORT${String(imports.length).padStart(17, '0')}`,
+        kind,
+        rows: 1,
+        undone: false,
+        undo_reason: null,
+        can_undo: true,
+      };
+      imports = [created, ...imports];
+      return json(res, 201, { import: created });
+    }
+    const undoMatch = path.match(/^\/imports\/([^/]+)\/undo$/);
+    if (req.method === 'POST' && undoMatch) {
+      const item = imports.find((entry) => entry.id === undoMatch[1]);
+      if (!item) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      item.undone = true;
+      item.can_undo = false;
+      item.undo_reason = String(body.reason ?? '');
+      return json(res, 200, { import: item });
     }
   }
 

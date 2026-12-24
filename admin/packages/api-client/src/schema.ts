@@ -180,6 +180,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["import.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/templates/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["import.template"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/{kind}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["import.preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["import.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/{import}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["import.undo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobs": {
         parameters: {
             query?: never;
@@ -1270,6 +1350,292 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "import.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        imports: {
+                            id: string | null;
+                            /** @enum {string} */
+                            kind: "vehicles" | "drivers" | "documents";
+                            rows: number;
+                            undone: boolean;
+                            undo_reason: string | null;
+                            can_undo: boolean;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "import.template": {
+        parameters: {
+            query?: {
+                format?: "csv" | "xlsx";
+            };
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Content-Disposition"?: "attachment; filename=\"vehicles.xlsx\"" | "attachment; filename=\"drivers.xlsx\"" | "attachment; filename=\"documents.xlsx\"";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "import.preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        kind: "vehicles" | "drivers" | "documents";
+                        can_save: boolean;
+                        problems: ({
+                            row: number;
+                            messages: [
+                                "Current mileage must be whole km.",
+                                string[] | [
+                                    "That vehicle group is switched off."
+                                ] | [
+                                    "Choose a vehicle group from the list."
+                                ],
+                                string[] | [
+                                    "That fuel type is switched off."
+                                ] | [
+                                    "Choose a fuel type from the list."
+                                ]
+                            ] | ("Enter the driver name." | "Enter the contact details." | "Enter the licence number." | "Enter at least one licence class." | "Enter the licence expiry as YYYY-MM-DD.")[] | ("Enter a registration number." | "No vehicle has this registration number." | "This vehicle is cancelled." | "Use registration, insurance, revenue_licence or emission_test." | "This document type is repeated for the same vehicle." | "Renew this document instead." | "Enter the document number." | "Enter the start date as YYYY-MM-DD." | "Enter the expiry date as YYYY-MM-DD." | "The expiry date cannot be before the start date." | "Enter the uploaded file name." | "This file name is repeated in the spreadsheet." | "Upload this file before importing." | "More than one unused file has this name.")[];
+                        } | {
+                            /** @constant */
+                            row: 2;
+                            messages: [
+                                "The spreadsheet has no rows to import."
+                            ];
+                        })[];
+                        rows: ({
+                            row: number | unknown;
+                        } & {
+                            [key: string]: unknown;
+                        })[];
+                    } | {
+                        /** @enum {string} */
+                        kind: "vehicles" | "drivers" | "documents";
+                        can_save: boolean;
+                        problems: [
+                            {
+                                /** @constant */
+                                row: 1;
+                                messages: [
+                                    "Use the vehicles template headings." | "Use the drivers template headings." | "Use the documents template headings."
+                                ];
+                            }
+                        ];
+                        rows: string[];
+                    } | {
+                        /** @enum {string} */
+                        kind: "vehicles" | "drivers" | "documents";
+                        can_save: boolean;
+                        problems: [
+                            {
+                                /** @constant */
+                                row: 1;
+                                messages: [
+                                    "The spreadsheet is empty."
+                                ];
+                            }
+                        ];
+                        rows: string[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "import.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        import: {
+                            id: string | null;
+                            /** @enum {string} */
+                            kind: "vehicles" | "drivers" | "documents";
+                            rows: number;
+                            undone: boolean;
+                            undo_reason: string | null;
+                            can_undo: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "import.undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The import ulid */
+                import: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        import: {
+                            id: string | null;
+                            /** @enum {string} */
+                            kind: "vehicles" | "drivers" | "documents";
+                            rows: number;
+                            undone: boolean;
+                            undo_reason: string | null;
+                            can_undo: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
         };
     };
@@ -2862,6 +3228,8 @@ export interface operations {
                                 original_name: string;
                             };
                             current: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
                             /** @enum {string} */
                             expiry_status: "ok" | "expiring_30" | "expiring_14" | "expiring_7" | "expired";
                         }[];
@@ -2929,6 +3297,8 @@ export interface operations {
                                 original_name: string;
                             };
                             current: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
                             /** @enum {string} */
                             expiry_status: "ok" | "expiring_30" | "expiring_14" | "expiring_7" | "expired";
                         };
@@ -2998,6 +3368,8 @@ export interface operations {
                                 original_name: string;
                             };
                             current: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
                             /** @enum {string} */
                             expiry_status: "ok" | "expiring_30" | "expiring_14" | "expiring_7" | "expired";
                         };

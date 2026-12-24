@@ -31,6 +31,7 @@
 | Vehicles | `/vehicles` | List vehicles with search and filters |
 | Create vehicle | `/vehicles/new` | Add a vehicle |
 | Vehicle | `/vehicles/{id}` | Vehicle page with Details and Documents tabs |
+| Import | `/import` | Download templates, preview a spreadsheet, import and undo |
 | Jobs | `/jobs` | Calendar by vehicle and by driver |
 | Assign job | `/jobs/new` | Assign a job |
 | Job | `/jobs/{id}` | Change or cancel a job |
@@ -40,6 +41,7 @@
 - The menu shows only the screens the role may open. Screens that are not built yet say so.
 - Users, Lists and Settings are offered to a super admin and an administrator. An administrator cannot change an administrator or a super admin.
 - Vehicles is offered to a transport manager. The list can be searched and filtered. The vehicle page shows details and documents, including expiry.
+- Import is offered to a transport manager. Templates download as CSV or Excel. Preview lists every problem by row. An unused import can be undone.
 - Jobs is offered to a transport manager. The calendar can be shown by vehicle or by driver. Blocked vehicles and drivers show why. Warnings must be confirmed.
 - There is no Drivers screen. Drivers stay API-only and are chosen on the job screens.
 - The layout works on a phone and a desktop.

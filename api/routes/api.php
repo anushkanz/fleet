@@ -10,6 +10,7 @@ use App\Modules\Access\Http\UserController;
 use App\Modules\Drivers\Http\DriverController;
 use App\Modules\Files\Http\FileController;
 use App\Modules\History\Http\HistoryController;
+use App\Modules\Imports\Http\ImportController;
 use App\Modules\Jobs\Http\JobController;
 use App\Modules\Lists\Enums\ListName;
 use App\Modules\Lists\Http\ListItemController;
@@ -69,4 +70,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('jobs/{job}', [JobController::class, 'show']);
     Route::patch('jobs/{job}', [JobController::class, 'update']);
     Route::post('jobs/{job}/cancel', [JobController::class, 'cancel']);
+    Route::get('imports', [ImportController::class, 'index']);
+    Route::get('imports/templates/{kind}', [ImportController::class, 'template']);
+    Route::post('imports/{kind}/preview', [ImportController::class, 'preview']);
+    Route::post('imports/{kind}', [ImportController::class, 'store']);
+    Route::post('imports/{import}/undo', [ImportController::class, 'undo']);
 });

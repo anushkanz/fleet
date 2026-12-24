@@ -73,6 +73,8 @@ class VehicleDocumentController
                 'original_name' => $document->file->original_name,
             ],
             'current' => $document->current,
+            'cancelled' => $document->cancelled_at !== null,
+            'cancellation_reason' => $document->cancellation_reason,
             'expiry_status' => DocumentExpiry::status($document->expires_on->toDateString()),
         ];
     }

@@ -18,6 +18,8 @@ use Illuminate\Support\Str;
  * @property Carbon $expires_on
  * @property int $stored_file_id
  * @property bool $current
+ * @property Carbon|null $cancelled_at
+ * @property string|null $cancellation_reason
  * @property-read Vehicle $vehicle
  * @property-read StoredFile $file
  */
@@ -32,6 +34,8 @@ class VehicleDocument extends Model
         'expires_on',
         'stored_file_id',
         'current',
+        'cancelled_at',
+        'cancellation_reason',
     ];
 
     protected static function booted(): void
@@ -56,6 +60,7 @@ class VehicleDocument extends Model
             'starts_on' => 'date',
             'expires_on' => 'date',
             'current' => 'boolean',
+            'cancelled_at' => 'datetime',
         ];
     }
 

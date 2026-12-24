@@ -18,3 +18,4 @@ Driver profiles. Drivers have no login. There are no driver screens. The staff a
 - Cancelled with a reason, never deleted. A cancelled driver cannot be edited.
 - Every change is kept in the history.
 - There is no Drivers menu, list, profile, create or edit screen.
+- Drivers can be imported from a spreadsheet on the Import screen. Licence numbers are not unique.

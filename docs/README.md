@@ -14,6 +14,7 @@
 | [05-modules/vehicles](05-modules/vehicles.md) | Vehicle records |
 | [05-modules/drivers](05-modules/drivers.md) | Driver records |
 | [05-modules/jobs](05-modules/jobs.md) | Jobs and assignment rules |
+| [05-modules/imports](05-modules/imports.md) | Spreadsheet import |
 | [05-modules/staff-app](05-modules/staff-app.md) | Staff app |
 | [05-modules/help](05-modules/help.md) | Help articles and the help screens |
 | [06-testing](06-testing/strategy.md) | What is tested, where |
