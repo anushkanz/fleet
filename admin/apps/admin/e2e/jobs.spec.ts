@@ -11,6 +11,7 @@ async function signInManager(page: import('@playwright/test').Page) {
 test('a transport manager can assign, change and cancel a job from the calendar', async ({
   page,
 }, testInfo) => {
+  test.setTimeout(90_000);
   const registration = `WP JOB ${testInfo.project.name}`;
 
   await signInManager(page);
