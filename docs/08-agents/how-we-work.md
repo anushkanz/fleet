@@ -1,5 +1,7 @@
 # How we work: the build loop
 
+The owner asked to carry on. The loop is running. Issues #1 to #14 have merged, so the next issue is #15.
+
 ```text
  1. Fix first   develop red, or an open pull request red?  -> fix it before anything else
  2. Pick        lowest open issue in the current milestone, `agent-ready`,
@@ -25,6 +27,10 @@ One issue at a time: the next branch starts only after the last one has merged.
 
 - Push to `develop` or `main`, force-push, skip or weaken a test to get green.
 - Invent a business rule, use real data, commit a secret, or touch the server.
+
+## GitHub access
+
+`gh` must be signed in as an account that can see `anushkanz/fleet`. On this project that account is `anutwgnz`, invited as a collaborator. See [github-setup.md](../07-operations/github-setup.md).
 
 ## Automation
 

@@ -1,0 +1,18 @@
+/* The only place colours, radius and fonts are set. A redesign changes this file, not the screens. */
+@theme {
+  --color-canvas: #f6f7f5;
+  --color-surface: #ffffff;
+  --color-line: #cfd6d1;
+  --color-ink: #17211c;
+  --color-muted: #55635b;
+  --color-accent: #0f5f45;
+  --color-accent-ink: #ffffff;
+  --color-danger: #a32020;
+  --color-danger-surface: #fdf0ef;
+  --color-warning: #7a4d00;
+  --color-warning-surface: #fff6e0;
+  --color-success: #14613a;
+  --color-success-surface: #eaf6ee;
+  --radius-control: 6px;
+  --font-sans: system-ui, 'Noto Sans', 'Noto Sans Sinhala', 'Noto Sans Tamil', sans-serif;
+}

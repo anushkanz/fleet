@@ -1,0 +1,7 @@
+{
+  "id": "invoices",
+  "title": "Invoices",
+  "summary": "Invoice records.",
+  "screens": ["/invoices"],
+  "body": "This screen is being built. A clerk enters invoices. A senior manager can open invoices."
+}

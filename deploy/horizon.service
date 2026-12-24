@@ -1,0 +1,18 @@
+# /etc/systemd/system/fleet-horizon.service
+[Unit]
+Description=Laravel Horizon (fleet)
+After=network.target redis-server.service postgresql.service
+
+[Service]
+User=fleetdeploy
+Group=fleetdeploy
+WorkingDirectory=/var/www/fleet/current/api
+ExecStart=/usr/bin/php8.4 artisan horizon
+ExecStop=/usr/bin/php8.4 artisan horizon:terminate
+Restart=always
+RestartSec=5
+TimeoutStopSec=3600
+KillSignal=SIGTERM
+
+[Install]
+WantedBy=multi-user.target

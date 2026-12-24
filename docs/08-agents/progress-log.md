@@ -4,3 +4,21 @@ One line per merged issue.
 
 | Date | Issue | Result |
 | --- | --- | --- |
+| 2026-12-23 | #1 | Laravel 13 API skeleton with conventions and tests on PostgreSQL |
+| 2026-12-23 | #2 | Next.js 16 staff app workspace with shared packages and tests |
+| 2026-12-23 | #54 | Local setup guide. Development paused by the owner |
+| 2026-12-24 | #56 | GitHub setup documented. Development stays paused; the loop starts by finishing #2 |
+| 2026-12-24 | #58 | Setup docs updated now that the staff app page is in develop. Development still paused |
+| 2026-12-24 | #3 | Roles, permissions and `fleet:create-super-admin`. Loop unpaused by the owner |
+| 2026-12-24 | #4 | Email sign-in, two-step login, password links, rate limit and sign-in records |
+| 2026-12-24 | #5 | User management API: invite, edit, deactivate, reset two-step login |
+| 2026-12-24 | #6 | Change history with a read-only, filterable endpoint |
+| 2026-12-24 | #7 | OpenAPI document generated from the API, typed client, CI drift check |
+| 2026-12-24 | #8 | Staff app sign-in, two-step, password screens and a role menu |
+| 2026-12-24 | #9 | Users screen: list, create, edit, deactivate, reactivate, resend invitation |
+| 2026-12-24 | #10 | Lists and settings: editable catalogues, reminder days, daily email time, second review |
+| 2026-12-24 | #11 | Private file storage: local disk or R2, content-checked uploads, short-lived links |
+| 2026-12-24 | #12 | Queues through Horizon, scheduler heartbeat, failed job list for administrators |
+| 2026-12-24 | #13 | Help centre with JSON articles, search, and a ? button on each screen |
+| 2026-12-24 | #14 | Full-system tests against the real API and staff app |
+| 2026-12-24 | #15 | Deploy workflow and server scripts. Deploy stays off until the owner enables it |

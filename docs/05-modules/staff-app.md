@@ -1,0 +1,39 @@
+# Staff app
+
+`admin/` is a pnpm workspace run with Turborepo.
+
+| Folder | Holds |
+| --- | --- |
+| `apps/admin` | The Next.js app |
+| `packages/ui` | Buttons, fields, file upload and notices. Colours and fonts are only in `src/tokens.css` |
+| `packages/api-client` | Calls the API from the server side, turns its errors into one `ApiError`, and exports types generated from the OpenAPI document |
+| `packages/config` | Shared TypeScript and ESLint settings |
+
+- The browser never calls the API. Pages and actions on the Next.js server do.
+- Every address sends `X-Robots-Tag: noindex` and pages carry the robots meta tag.
+- `localStorage` and `sessionStorage` are blocked by ESLint.
+- `next build` makes a `standalone` folder, which is what the server runs.
+
+## Sign-in and layout
+
+| Screen | Path | Purpose |
+| --- | --- | --- |
+| Sign in | `/sign-in` | Email and password |
+| Two-step | `/two-step` | First-time setup or the authenticator code |
+| Forgot password | `/forgot-password` | Ask for a set-password link |
+| Set password | `/set-password` | Set a password from that link |
+| Home | `/` | Signed-in starting page |
+| Users | `/users` | List, create, edit, deactivate, reactivate and resend an invitation |
+| Create user | `/users/new` | Invite a user |
+| Edit user | `/users/{id}` | Change a user, or deactivate and reactivate |
+| Lists | `/lists` | Edit vehicle types, groups, fuel types, expense categories, suppliers and garages |
+| Settings | `/settings` | Reminder days, daily email time and the second review step |
+| Help | `/help` | Search the help articles. Each screen has a ? button |
+
+- The session token is kept in an httpOnly cookie. It never reaches browser storage.
+- The menu shows only the screens the role may open. Screens that are not built yet say so.
+- Users, Lists and Settings are offered to a super admin and an administrator. An administrator cannot change an administrator or a super admin.
+- The layout works on a phone and a desktop.
+- File upload uses the shared field in `@fleet/ui`. Later screens attach files through the staff server.
+- Help articles are JSON in `docs/help`, checked against `docs/help/schema.json`. CI fails when an article is invalid or a screen has no article.
+- The Help page searches articles. A signed-out visitor sees sign-in, password and help articles. A signed-in person also sees articles for screens their role may open.

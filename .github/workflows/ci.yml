@@ -42,6 +42,33 @@ jobs:
           ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
       - run: python3 scripts/check-docs.py
 
+  openapi:
+    name: OpenAPI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_sqlite, sqlite3, intl, mbstring
+          coverage: none
+      - working-directory: api
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: admin/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: admin/pnpm-lock.yaml
+      - working-directory: admin
+        run: pnpm install --frozen-lockfile
+      - run: bash scripts/check-openapi-drift.sh
+
   api:
     name: API
     runs-on: ubuntu-24.04
@@ -83,6 +110,39 @@ jobs:
         working-directory: api
         run: composer test
 
+  scope:
+    name: Changed parts
+    runs-on: ubuntu-24.04
+    outputs:
+      e2e: ${{ steps.scope.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+      - id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [[ "$EVENT" != "pull_request" ]]; then
+            echo "e2e=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch origin "$BASE"
+          files="$(git diff --name-only "origin/${BASE}...HEAD")"
+          parts=0
+          for part in api admin docs e2e scripts .github; do
+            if grep -q "^${part}/" <<<"$files"; then
+              parts=$((parts + 1))
+            fi
+          done
+          if [[ "$parts" -gt 1 ]]; then
+            echo "e2e=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "e2e=false" >> "$GITHUB_OUTPUT"
+          fi
+
   admin:
     name: Staff app
     runs-on: ubuntu-24.04
@@ -112,18 +172,72 @@ jobs:
           pnpm typecheck
           pnpm test
           pnpm build
+          pnpm --filter @fleet/admin exec playwright install --with-deps chromium
+          pnpm --filter @fleet/admin test:e2e
+
+  e2e:
+    name: Full-system tests
+    needs: scope
+    if: needs.scope.outputs.e2e == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DB_USERNAME: fleet
+      DB_PASSWORD: fleet
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, redis, intl, bcmath, gd, zip
+          coverage: none
+      - name: Start PostgreSQL and Redis
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -c "CREATE ROLE fleet LOGIN PASSWORD 'fleet' CREATEDB" -c "CREATE DATABASE fleet_e2e OWNER fleet"
+          sudo apt-get update -q && sudo apt-get install -yq redis-server
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: admin/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: |
+            admin/pnpm-lock.yaml
+            e2e/pnpm-lock.yaml
+      - working-directory: api
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - working-directory: admin
+        run: pnpm install --frozen-lockfile
+      - working-directory: e2e
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          pnpm test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          include-hidden-files: true
+          path: |
+            e2e/test-results
+            e2e/.run
+            api/storage/logs/laravel.log
 
   passed:
     name: All checks passed
     if: always()
-    needs: [branch, docs, api, admin]
+    needs: [branch, docs, openapi, api, admin, scope, e2e]
     runs-on: ubuntu-24.04
     steps:
       - env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           echo "$RESULTS"
-          for r in $RESULTS; do [[ "$r" == success ]] || exit 1; done
+          for r in $RESULTS; do [[ "$r" == success || "$r" == skipped ]] || exit 1; done
 
   merge:
     name: Merge into develop
@@ -162,7 +276,8 @@ jobs:
   develop-broken:
     name: Report a red develop
     needs: passed
-    if: failure() && github.event_name != 'pull_request' && github.ref_name != 'main'
+    # Scheduled runs always test develop, even while the default branch is main.
+    if: failure() && github.event_name != 'pull_request' && (github.event_name == 'schedule' || github.ref_name != 'main')
     runs-on: ubuntu-24.04
     permissions:
       issues: write

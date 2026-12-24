@@ -13,3 +13,6 @@ __pycache__/
 test-results/
 playwright-report/
 *.tsbuildinfo
+/fleet-v*.tar.gz
+next-env.d.ts
+admin/apps/admin/help-articles/

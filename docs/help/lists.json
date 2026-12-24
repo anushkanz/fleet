@@ -1,0 +1,7 @@
+{
+  "id": "lists",
+  "title": "Lists",
+  "summary": "Keep the names used for vehicles, fuel, expenses, suppliers and garages.",
+  "screens": ["/lists"],
+  "body": "Open Lists to keep the names used later for vehicles, fuel, expenses, suppliers and garages. Only a super admin and an administrator can open this screen.\n\nAdd or rename: choose the list, enter a name and choose Add, or change a name and choose Save.\n\nSwitch off: choose Switch off when a name should no longer be offered. The item stays in the list and can be switched on again. Names are never deleted."
+}

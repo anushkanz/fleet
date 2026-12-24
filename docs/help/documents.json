@@ -1,0 +1,7 @@
+{
+  "id": "documents",
+  "title": "Documents",
+  "summary": "Vehicle and driver documents.",
+  "screens": ["/documents"],
+  "body": "This screen is being built. The transport manager will use it for documents."
+}

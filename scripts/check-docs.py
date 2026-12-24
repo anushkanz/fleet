@@ -19,5 +19,11 @@ subprocess.run([sys.executable, "-B", str(root / "scripts/github/issues.py"), "r
 after = {p: p.read_text() for p in sorted((root / "docs/01-plan").rglob("*.md"))}
 if before != after:
     bad.append("docs/01-plan is out of date: run scripts/github/issues.py render and commit")
+help_check = subprocess.run([sys.executable, "-B", str(root / "scripts/check-help.py")], cwd=root, capture_output=True, text=True)
+if help_check.returncode:
+    bad.append(help_check.stdout.strip() or help_check.stderr.strip() or "help check failed")
+deploy_check = subprocess.run([sys.executable, "-B", str(root / "scripts/check-deploy.py")], cwd=root, capture_output=True, text=True)
+if deploy_check.returncode:
+    bad.append(deploy_check.stdout.strip() or deploy_check.stderr.strip() or "deploy check failed")
 print("\n".join(bad) or "docs ok")
 sys.exit(bool(bad))

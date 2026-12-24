@@ -3,3 +3,21 @@
 ## Unreleased
 
 - Project plan, build loop and automated tests.
+- API skeleton: one error format, request ids, health check, hidden from search engines (#1).
+- Staff app workspace: Next.js 16, shared components, API client, hidden from search engines (#2).
+- Local setup guide for a Mac.
+- GitHub setup notes, local Mac notes, and CI reporting when `develop` is red (#56).
+- Staff setup docs now that the staff app is in develop (#58).
+- Roles, permissions and the super admin command (#3).
+- Email sign-in with two-step login (#4).
+- User management API (#5).
+- Change history (#6).
+- OpenAPI document and typed staff API client (#7).
+- Staff app sign-in, two-step, password screens and role menu (#8).
+- Users screen: list, create, edit, deactivate, reactivate and resend invitation (#9).
+- Lists and settings: editable catalogues, reminder days, daily email time and second review step (#10).
+- Private file storage: local disk or R2, content-checked uploads, short-lived links (#11).
+- Queues through Horizon, a scheduler heartbeat on the health check, and a failed job list for administrators (#12).
+- Help centre: JSON articles, search, a ? button on each screen, and a CI check that every screen has an article (#13).
+- Full-system tests: start the API and staff app without Docker, then sign in as a super admin, create a clerk, and let the clerk set a password and sign in (#14).
+- Deploy from `main`: GitHub builds a package, the server unpacks it, switches a link and reloads. Deploy stays off until `DEPLOY_ENABLED` is `true` (#15).

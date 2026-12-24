@@ -1,0 +1,37 @@
+{
+  "name": "@fleet/admin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "node ./scripts/copy-help.mjs",
+    "dev": "next dev --hostname 127.0.0.1",
+    "prebuild": "node ./scripts/copy-help.mjs",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc -p .",
+    "pretest": "node ./scripts/copy-help.mjs",
+    "test": "vitest run",
+    "pretest:e2e": "node ./scripts/copy-help.mjs",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fleet/api-client": "workspace:*",
+    "@fleet/ui": "workspace:*",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@fleet/config": "workspace:*",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "id": "two-step",
+  "title": "Two-step login",
+  "summary": "Enter the code from your authenticator app.",
+  "screens": ["/two-step"],
+  "body": "Two-step login is required for a super admin, an administrator and a senior manager. It is optional for a clerk and a transport manager.\n\nOn first sign-in, add the account to an authenticator app, then enter the code it shows.\n\nLater sign-in asks for the current code from that app."
+}

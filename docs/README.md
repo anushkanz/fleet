@@ -6,11 +6,19 @@
 | [01-plan](01-plan/roadmap.md) | Roadmap, milestones and every issue |
 | [02-architecture](02-architecture/overview.md) | How the system is built |
 | [03-decisions](03-decisions/README.md) | Decisions and why |
-| 04-api | OpenAPI document, generated from the code |
-| 05-modules | One page per module |
+| [04-api](04-api/README.md) | OpenAPI document, generated from the code |
+| [05-modules/access](05-modules/access.md) | Roles, permissions, the super admin command and sign-in |
+| [05-modules/files](05-modules/files.md) | Private file storage |
+| [05-modules/history](05-modules/history.md) | Change history |
+| [05-modules/lists](05-modules/lists.md) | Lists and settings |
+| [05-modules/staff-app](05-modules/staff-app.md) | Staff app |
+| [05-modules/help](05-modules/help.md) | Help articles and the help screens |
 | [06-testing](06-testing/strategy.md) | What is tested, where |
+| [06-testing/e2e](06-testing/e2e.md) | Full-system tests against the real API and staff app |
 | [07-operations](07-operations/deploy.md) | Server setup and deployment |
+| [07-operations/github-setup](07-operations/github-setup.md) | GitHub settings the build loop needs |
+| [07-operations/local-setup](07-operations/local-setup.md) | Run it on your own Mac |
 | [08-agents](08-agents/how-we-work.md) | The build loop and progress log |
-| help | Help articles shown to staff |
+| [help](help/schema.json) | Help articles shown to staff, as JSON |
 
 The full requirements and design: https://claude.ai/artifact/Azypn49SX44eJ8zrLDq1oH

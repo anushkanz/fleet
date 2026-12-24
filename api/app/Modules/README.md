@@ -1,0 +1,7 @@
+# Modules
+
+One folder per business area. A module holds its own models, actions, requests, resources, controllers and routes.
+
+- Controllers validate, authorise, call one Action and return a Resource.
+- Actions make the change, inside a database transaction.
+- A module may call another module's Actions and read its models. It never writes to another module's tables directly.

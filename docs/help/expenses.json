@@ -1,0 +1,7 @@
+{
+  "id": "expenses",
+  "title": "Expenses",
+  "summary": "Expense records.",
+  "screens": ["/expenses"],
+  "body": "This screen is being built. A transport manager and a clerk will use it for expenses. Reviewing expenses is a separate permission."
+}
