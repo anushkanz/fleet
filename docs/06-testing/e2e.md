@@ -1,6 +1,6 @@
 # Full-system tests
 
-Playwright runs against the real API and staff app. `scripts/e2e-setup.sh` starts both without Docker. The staff app runs in development mode so session cookies work on HTTP.
+Playwright runs against the real API and staff app. `scripts/e2e-setup.sh` starts both without Docker. The API uses PHP's built-in server so it keeps the e2e database settings. The staff app runs in development mode so session cookies work on HTTP. A local `api/.env` is put aside for the run and restored afterwards.
 
 | | |
 | --- | --- |

@@ -25,10 +25,20 @@ stop_pid() {
   fi
 }
 
+restore_env() {
+  if [[ -f "$run/env.stashed" ]]; then
+    mv "$run/api.env.bak" "$root/api/.env"
+  elif [[ -f "$run/env.written" ]]; then
+    rm -f "$root/api/.env"
+  fi
+  rm -f "$run/env.stashed" "$run/env.written"
+}
+
 cleanup() {
   stop_pid "$run/app.pid"
   stop_pid "$run/scheduler.pid"
   stop_pid "$run/api.pid"
+  restore_env
 }
 
 if [[ "${1:-}" == "--stop" ]]; then
@@ -61,13 +71,18 @@ if [[ ! -d "$root/admin/node_modules" ]]; then
   (cd "$root/admin" && pnpm install --frozen-lockfile)
 fi
 
+# Keep the developer's api/.env out of the run. The API server must see fleet_e2e.
+if [[ -f "$root/api/.env" ]]; then
+  cp "$root/api/.env" "$run/api.env.bak"
+  touch "$run/env.stashed"
+fi
+
 if [[ ! -f "$run/app_key" ]]; then
   (cd "$root/api" && php artisan key:generate --show) >"$run/app_key"
 fi
 app_key="$(tr -d '\n' <"$run/app_key")"
 
-if [[ ! -f "$root/api/.env" ]]; then
-  cat >"$root/api/.env" <<EOF
+cat >"$root/api/.env" <<EOF
 APP_NAME=Fleet
 APP_ENV=local
 APP_KEY=${app_key}
@@ -94,7 +109,8 @@ MAIL_MAILER=log
 FILESYSTEM_DISK=local
 FILESYSTEM_FILES_DISK=local
 EOF
-fi
+touch "$run/env.written"
+trap cleanup EXIT INT TERM
 
 export APP_NAME=Fleet
 export APP_ENV=local
@@ -145,11 +161,10 @@ mkdir -p "$root/api/storage/logs"
 : >"$root/api/storage/logs/laravel.log"
 
 (
-  cd "$root/api"
-  php artisan serve --host=127.0.0.1 --port="$api_port"
+  cd "$root/api/public"
+  php -S "127.0.0.1:${api_port}" ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
 ) >"$run/api.log" 2>&1 &
 echo $! >"$run/api.pid"
-trap cleanup EXIT INT TERM
 
 (
   cd "$root/api"

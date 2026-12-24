@@ -8,8 +8,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 120_000,
-  expect: { timeout: 45_000 },
+  timeout: 90_000,
+  expect: { timeout: 15_000 },
   use: {
     baseURL: `http://127.0.0.1:${appPort}`,
     trace: 'off',
@@ -20,5 +20,6 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 180_000,
   },
+  globalTeardown: './teardown.ts',
   projects: [{ name: 'desktop', use: { ...devices['Desktop Chrome'] } }],
 });

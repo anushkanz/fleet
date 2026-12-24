@@ -8,6 +8,7 @@ const root = path.resolve(import.meta.dirname, '..');
 const apiDir = path.join(root, 'api');
 const logPath = path.join(apiDir, 'storage/logs/laravel.log');
 const appUrl = process.env.E2E_APP_URL ?? 'http://127.0.0.1:3020';
+const apiUrl = process.env.E2E_API_URL ?? 'http://127.0.0.1:8020';
 
 function artisanEnv(): NodeJS.ProcessEnv {
   const appKey = readFileSync(path.join(root, 'e2e/.run/app_key'), 'utf8').trim();
@@ -80,11 +81,19 @@ test('a super admin creates a clerk who sets a password and signs in', async ({ 
   const clerkPassword = 'clerk-password-e2e';
   const superPassword = createSuperAdmin(superEmail);
 
+  const apiSignIn = await fetch(`${apiUrl}/api/v1/sign-in`, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: superEmail, password: superPassword }),
+  });
+  const apiBody = await apiSignIn.text();
+  expect(apiSignIn.status, apiBody).toBe(200);
+  expect(apiBody).toContain('two_factor_setup_required');
+
   await page.goto('/sign-in');
   await page.getByLabel('Email').fill(superEmail);
   await page.getByLabel('Password').fill(superPassword);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/two-step$/);
   await expect(page.getByRole('heading', { name: 'Two-step login' })).toBeVisible();
   await finishTwoStep(page);
   await expect(page.getByText('Signed in as E2E Super Admin, Super admin.')).toBeVisible();
