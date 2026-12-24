@@ -49,10 +49,13 @@ test('a transport manager can enter a paper book line, attach a photo and review
   await page.getByLabel('End km line 1').fill('12040');
   await page.getByLabel('Details line 1').fill('Office run');
   await page.getByRole('button', { name: 'Save line' }).click();
-  await expect(page.getByRole('link', { name: new RegExp(registration) })).toBeVisible();
-  await expect(page.getByText('Needs review')).toBeVisible();
+  const saved = page.getByRole('link', { name: new RegExp(`${registration} · Nimal Perera`) });
+  await expect(saved).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: registration })).toContainText(
+    'Needs review',
+  );
 
-  await page.getByRole('link', { name: new RegExp(registration) }).click();
+  await saved.click();
   await expect(page.getByText('This trip needs review')).toBeVisible();
   await expect(page.getByText('page.pdf')).toBeVisible();
   await page.getByRole('button', { name: 'Review' }).click();
