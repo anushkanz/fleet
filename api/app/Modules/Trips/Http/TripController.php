@@ -4,6 +4,7 @@ namespace App\Modules\Trips\Http;
 
 use App\Models\User;
 use App\Modules\Access\Enums\StaffPermission;
+use App\Modules\Trips\Actions\ReviewTrip;
 use App\Modules\Trips\Actions\SaveTrip;
 use App\Modules\Trips\Enums\MismatchReason;
 use App\Modules\Trips\Enums\TripUse;
@@ -19,7 +20,7 @@ class TripController
     {
         $this->authorizeTrips($request);
 
-        $trips = Trip::query()->with(['vehicle', 'driver', 'job'])->orderBy('trip_date')->orderBy('id')->get();
+        $trips = Trip::query()->with(['vehicle', 'driver', 'job', 'photo'])->orderBy('trip_date')->orderBy('id')->get();
 
         return response()->json([
             'trips' => $trips->map(fn (Trip $trip): array => $this->payload($trip))->values(),
@@ -30,7 +31,7 @@ class TripController
     {
         $this->authorizeTrips($request);
 
-        $trip->load(['vehicle', 'driver', 'job']);
+        $trip->load(['vehicle', 'driver', 'job', 'photo']);
 
         return response()->json(['trip' => $this->payload($trip)]);
     }
@@ -55,18 +56,31 @@ class TripController
     {
         $this->authorizeTrips($request);
 
-        return response()->json(['trip' => $this->payload($action->update($trip, $this->validated($request)))]);
+        $user = $request->user();
+        abort_unless($user instanceof User, 401);
+
+        return response()->json(['trip' => $this->payload($action->update($trip, $this->validated($request), $user))]);
     }
 
     public function cancel(Request $request, Trip $trip, SaveTrip $action): JsonResponse
     {
         $this->authorizeTrips($request);
 
+        $user = $request->user();
+        abort_unless($user instanceof User, 401);
+
         $validated = $request->validate([
             'reason' => ['required', 'string', 'max:255'],
         ]);
 
-        return response()->json(['trip' => $this->payload($action->cancel($trip, $validated['reason']))]);
+        return response()->json(['trip' => $this->payload($action->cancel($trip, $validated['reason'], $user))]);
+    }
+
+    public function review(Request $request, Trip $trip, ReviewTrip $action): JsonResponse
+    {
+        abort_unless($request->user()?->can(StaffPermission::TripsManage->value), 403);
+
+        return response()->json(['trip' => $this->payload($action->handle($trip))]);
     }
 
     private function authorizeTrips(Request $request): void
@@ -93,11 +107,11 @@ class TripController
     }
 
     /**
-     * @return array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null}
+     * @return array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null, photo?: string|null}
      */
     private function validated(Request $request): array
     {
-        /** @var array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null} $validated */
+        /** @var array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null, photo?: string|null} $validated */
         $validated = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
             'vehicle' => ['required', 'string'],
@@ -108,6 +122,7 @@ class TripController
             'use' => ['required', Rule::enum(TripUse::class)],
             'job' => ['sometimes', 'nullable', 'string'],
             'mismatch_reason' => ['sometimes', 'nullable', Rule::enum(MismatchReason::class)],
+            'photo' => ['sometimes', 'nullable', 'string'],
         ]);
 
         $validated['start_mileage'] = (int) $validated['start_mileage'];
@@ -139,6 +154,12 @@ class TripController
                 'purpose' => $trip->job->purpose,
             ],
             'mismatch_reason' => $trip->mismatch_reason?->value,
+            'photo' => $trip->photo === null ? null : [
+                'id' => $trip->photo->ulid,
+                'original_name' => $trip->photo->original_name,
+            ],
+            'reviewed' => $trip->isReviewed(),
+            'needs_review' => ! $trip->isCancelled() && ! $trip->isReviewed(),
             'cancelled' => $trip->isCancelled(),
             'cancellation_reason' => $trip->cancellation_reason,
         ];

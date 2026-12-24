@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Paper book entry: choose a vehicle, enter one trip per line, keep problem lines marked, attach the page photo as evidence, and let a transport manager review a saved trip. A clerk can read vehicles, driver names and jobs. The first trip start must match the vehicle current mileage or give a reason (#25).
 - Trips API: date, vehicle, driver, start and end mileage, details, official or private, and an optional job. End mileage cannot be lower than start. A start that differs from the last end mileage needs a reason. A retry uses an `Idempotency-Key` header. Correcting a trip rechecks the later trips. The vehicle current mileage follows the latest trip (#24).
 - CI squash-merges a green pull request into `develop` even when full-system tests are skipped (#85).
 - Import: CSV and Excel templates for vehicles, drivers and documents, preview by row, all-or-nothing save, and undo while unused (#23).

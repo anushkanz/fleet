@@ -1,7 +1,7 @@
 {
   "id": "trips",
   "title": "Trips",
-  "summary": "Trip and mileage records.",
-  "screens": ["/trips"],
-  "body": "This screen is being built. A transport manager and a clerk will use it for trips and mileage."
+  "summary": "Enter the paper book, attach the page photo, and review a saved trip.",
+  "screens": ["/trips", "/trips/{id}"],
+  "body": "Open Trips. A transport manager and a clerk can use this screen.\n\nChoose a vehicle. The start mileage fills with the last end mileage, or with the vehicle current mileage if there is no earlier trip. Attach a photo of the paper page. The photo is kept as evidence on each trip saved from that page.\n\nEnter one line per trip, in the order of the paper page, using the keyboard: date, driver, start mileage, end mileage, details, official or private, an optional job, and a mismatch reason when the start does not match. Choose Save line. A problem line is marked and stays on the screen. Other lines can still be saved.\n\nA saved trip needs review until a transport manager opens it and chooses Review. After review, a clerk cannot correct or cancel that trip. A cancelled trip needs a reason and is kept in the history. Trips are never deleted."
 }

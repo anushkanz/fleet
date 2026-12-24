@@ -23,7 +23,7 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 
 - End mileage is never lower than start mileage.
 - Start mileage should equal the vehicle's last end mileage. If not, a reason is required.
-- The last end mileage is the end mileage of the vehicle's previous trip. The first trip on a vehicle may start at any whole km, with no mismatch reason.
+- The last end mileage is the end mileage of the vehicle's previous trip. If the vehicle has no earlier trip, the start mileage fills with the vehicle current mileage. If that start is changed, a mismatch reason is required.
 - The only mismatch reasons are missing page, replaced meter, or other.
 - After a trip is saved or corrected, the vehicle current mileage becomes the end mileage of the vehicle's latest trip.
 - A trip can exist without a job. Private use is marked.
@@ -31,6 +31,9 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - A job on a trip does not have to use the same vehicle and driver.
 - This API saves one trip at a time. A retry uses an `Idempotency-Key` header. The same key returns the first saved trip.
 - A clerk and a transport manager can list, create and correct trips.
+- A clerk can see vehicles, drivers and jobs that the transport manager created, and cannot edit them. Driver contact and licence details stay with `drivers.manage`.
+- Paper book entry is one line per trip. Each good line is saved on its own. A problem line stays on the screen. A photo of the page is kept as evidence on each trip saved from that page.
+- After a trip is saved, a notice stays until the transport manager opens that trip and chooses Review. Review clears the notice for the trip and its photo. After review, a clerk cannot correct that trip.
 - Trips are cancelled with a reason, never deleted.
 
 ## Assignment

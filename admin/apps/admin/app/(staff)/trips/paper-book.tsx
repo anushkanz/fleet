@@ -1,0 +1,376 @@
+'use client';
+
+import { Button, Notice } from '@fleet/ui';
+import { useRouter } from 'next/navigation';
+import { useMemo, useState } from 'react';
+import { uploadFileAction } from '@/app/actions/files';
+import { saveTripLineAction } from '@/app/actions/trips';
+import type { Job } from '@/lib/jobs';
+import {
+  jobChoices,
+  lastEndMileage,
+  lineIsComplete,
+  mismatchReasons,
+  needsMismatchReason,
+  tripUses,
+  type Trip,
+  type TripDriver,
+  type TripLine,
+} from '@/lib/trips';
+import type { Vehicle } from '@/lib/vehicles';
+
+function newLine(start: number, date: string): TripLine {
+  return {
+    key: crypto.randomUUID(),
+    date,
+    driver: '',
+    start_mileage: String(start),
+    end_mileage: '',
+    details: '',
+    use: 'official',
+    job: '',
+    mismatch_reason: '',
+    problem: null,
+    idempotencyKey: crypto.randomUUID(),
+  };
+}
+
+export function PaperBook({
+  vehicle,
+  vehicles,
+  drivers,
+  jobs,
+  trips,
+  today,
+}: {
+  vehicle: Vehicle | null;
+  vehicles: Vehicle[];
+  drivers: TripDriver[];
+  jobs: Job[];
+  trips: Trip[];
+  today: string;
+}) {
+  const router = useRouter();
+  const filledStart = vehicle ? lastEndMileage(vehicle, trips) : 0;
+  const [photoId, setPhotoId] = useState<string | null>(null);
+  const [photoName, setPhotoName] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [lines, setLines] = useState<TripLine[]>(() => [newLine(filledStart, today)]);
+  const [saving, setSaving] = useState<string | null>(null);
+  const openJobs = useMemo(() => jobChoices(jobs), [jobs]);
+  const openDrivers = drivers.filter((driver) => !driver.cancelled);
+
+  function expectedStart(index: number): number {
+    if (index === 0) return filledStart;
+    const previous = lines[index - 1];
+    const previousEnd = Number(previous?.end_mileage);
+    return Number.isInteger(previousEnd) ? previousEnd : filledStart;
+  }
+
+  function updateLine(index: number, patch: Partial<TripLine>) {
+    setLines((current) =>
+      current.map((line, lineIndex) =>
+        lineIndex === index ? { ...line, ...patch, problem: null } : line,
+      ),
+    );
+  }
+
+  async function attachPhoto(file: File | undefined) {
+    if (!file) return;
+    const form = new FormData();
+    form.set('file', file);
+    const uploaded = await uploadFileAction(form);
+    if (typeof uploaded === 'string') {
+      setPhotoError(uploaded);
+      return;
+    }
+    setPhotoError(null);
+    setPhotoId(uploaded.id);
+    setPhotoName(uploaded.original_name);
+  }
+
+  async function saveLine(index: number) {
+    const line = lines[index];
+    if (!vehicle || !line) return;
+    if (!lineIsComplete(line)) {
+      setLines((current) =>
+        current.map((entry, lineIndex) =>
+          lineIndex === index ? { ...entry, problem: 'Fill every field on this line.' } : entry,
+        ),
+      );
+      return;
+    }
+    if (
+      needsMismatchReason(line.start_mileage, expectedStart(index)) &&
+      line.mismatch_reason === ''
+    ) {
+      setLines((current) =>
+        current.map((entry, lineIndex) =>
+          lineIndex === index
+            ? { ...entry, problem: 'Start mileage differs. Choose a mismatch reason.' }
+            : entry,
+        ),
+      );
+      return;
+    }
+
+    setSaving(line.key);
+    const result = await saveTripLineAction({
+      date: line.date,
+      vehicle: vehicle.id,
+      driver: line.driver,
+      start_mileage: Number(line.start_mileage),
+      end_mileage: Number(line.end_mileage),
+      details: line.details.trim(),
+      use: line.use,
+      job: line.job,
+      mismatch_reason: line.mismatch_reason,
+      photo: photoId ?? undefined,
+      idempotencyKey: line.idempotencyKey,
+    });
+    setSaving(null);
+
+    if (!result.ok) {
+      setLines((current) =>
+        current.map((entry, lineIndex) =>
+          lineIndex === index ? { ...entry, problem: result.message } : entry,
+        ),
+      );
+      return;
+    }
+
+    setLines((current) => {
+      const next = current.filter((_, lineIndex) => lineIndex !== index);
+      const start = result.trip.end_mileage;
+      return next.length === 0 ? [newLine(start, today)] : next;
+    });
+    router.refresh();
+  }
+
+  return (
+    <div className="grid min-w-0 gap-6">
+      <form method="get" className="grid max-w-md gap-2">
+        <label htmlFor="vehicle" className="font-medium">
+          Vehicle
+        </label>
+        <select
+          id="vehicle"
+          name="vehicle"
+          defaultValue={vehicle?.id ?? ''}
+          className="min-h-11 w-full max-w-full rounded-control border border-line bg-surface px-3"
+          onChange={(event) => {
+            event.currentTarget.form?.requestSubmit();
+          }}
+        >
+          <option value="">Choose a vehicle</option>
+          {vehicles
+            .filter((entry) => !entry.cancelled)
+            .map((entry) => (
+              <option key={entry.id} value={entry.id}>
+                {entry.registration_number}
+              </option>
+            ))}
+        </select>
+        <Button type="submit" look="secondary">
+          Use this vehicle
+        </Button>
+      </form>
+
+      {vehicle && (
+        <>
+          <p className="text-sm text-muted">
+            Start mileage fills with {filledStart} km
+            {remainingHasTrips(trips, vehicle.id)
+              ? ', the last end mileage.'
+              : ', the vehicle current mileage.'}
+          </p>
+          <div className="grid max-w-md gap-2">
+            <label htmlFor="page-photo" className="font-medium">
+              Photo of the page
+            </label>
+            <input
+              id="page-photo"
+              type="file"
+              accept=".pdf,.jpg,.jpeg,.png,.heic,application/pdf,image/jpeg,image/png,image/heic"
+              className="min-h-11 rounded-control border border-line bg-surface px-3 py-2"
+              onChange={(event) => {
+                void attachPhoto(event.currentTarget.files?.[0]);
+              }}
+            />
+            <p className="text-sm text-muted">
+              The photo is kept as evidence on each trip saved from this page.
+            </p>
+            {photoName && <p className="text-sm">Attached: {photoName}</p>}
+            {photoError && <Notice look="danger">{photoError}</Notice>}
+          </div>
+
+          <div className="min-w-0 overflow-x-auto">
+            <table className="min-w-full border-collapse text-sm">
+              <thead>
+                <tr>
+                  {[
+                    'Date',
+                    'Driver',
+                    'Start km',
+                    'End km',
+                    'Details',
+                    'Use',
+                    'Job',
+                    'Mismatch',
+                    'Save',
+                  ].map((heading) => (
+                    <th key={heading} className="border border-line bg-surface p-2 text-left">
+                      {heading}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {lines.map((line, index) => (
+                  <tr key={line.key} className={line.problem ? 'bg-canvas' : undefined}>
+                    <td className="border border-line p-2 align-top">
+                      <input
+                        aria-label={`Date line ${index + 1}`}
+                        type="date"
+                        value={line.date}
+                        onChange={(event) => updateLine(index, { date: event.target.value })}
+                        className="min-h-11 w-full min-w-36 rounded-control border border-line bg-surface px-2"
+                      />
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <select
+                        aria-label={`Driver line ${index + 1}`}
+                        value={line.driver}
+                        onChange={(event) => updateLine(index, { driver: event.target.value })}
+                        className="min-h-11 w-full min-w-36 rounded-control border border-line bg-surface px-2"
+                      >
+                        <option value="">Choose a driver</option>
+                        {openDrivers.map((driver) => (
+                          <option key={driver.id} value={driver.id}>
+                            {driver.name}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <input
+                        aria-label={`Start km line ${index + 1}`}
+                        type="number"
+                        min={0}
+                        step={1}
+                        value={line.start_mileage}
+                        onChange={(event) =>
+                          updateLine(index, { start_mileage: event.target.value })
+                        }
+                        className="min-h-11 w-24 rounded-control border border-line bg-surface px-2"
+                      />
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <input
+                        aria-label={`End km line ${index + 1}`}
+                        type="number"
+                        min={0}
+                        step={1}
+                        value={line.end_mileage}
+                        onChange={(event) => updateLine(index, { end_mileage: event.target.value })}
+                        className="min-h-11 w-24 rounded-control border border-line bg-surface px-2"
+                      />
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <input
+                        aria-label={`Details line ${index + 1}`}
+                        value={line.details}
+                        onChange={(event) => updateLine(index, { details: event.target.value })}
+                        className="min-h-11 w-full min-w-36 rounded-control border border-line bg-surface px-2"
+                      />
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <select
+                        aria-label={`Use line ${index + 1}`}
+                        value={line.use}
+                        onChange={(event) =>
+                          updateLine(index, { use: event.target.value as TripLine['use'] })
+                        }
+                        className="min-h-11 rounded-control border border-line bg-surface px-2"
+                      >
+                        {tripUses.map((item) => (
+                          <option key={item.value} value={item.value}>
+                            {item.label}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <select
+                        aria-label={`Job line ${index + 1}`}
+                        value={line.job}
+                        onChange={(event) => updateLine(index, { job: event.target.value })}
+                        className="min-h-11 min-w-36 rounded-control border border-line bg-surface px-2"
+                      >
+                        <option value="">No job</option>
+                        {openJobs.map((job) => (
+                          <option key={job.id} value={job.id}>
+                            {job.purpose}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <select
+                        aria-label={`Mismatch line ${index + 1}`}
+                        value={line.mismatch_reason}
+                        onChange={(event) =>
+                          updateLine(index, { mismatch_reason: event.target.value })
+                        }
+                        className="min-h-11 min-w-36 rounded-control border border-line bg-surface px-2"
+                      >
+                        <option value="">None</option>
+                        {mismatchReasons.map((item) => (
+                          <option key={item.value} value={item.value}>
+                            {item.label}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <Button
+                        type="button"
+                        busy={saving === line.key}
+                        onClick={() => {
+                          void saveLine(index);
+                        }}
+                      >
+                        Save line
+                      </Button>
+                      {line.problem && (
+                        <p className="mt-2 text-sm text-danger" role="alert">
+                          {line.problem}
+                        </p>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Button
+            type="button"
+            look="secondary"
+            onClick={() => {
+              const last = lines.at(-1);
+              const start =
+                last && last.end_mileage !== '' ? Number(last.end_mileage) : filledStart;
+              setLines((current) => [...current, newLine(start, today)]);
+            }}
+          >
+            Add line
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
+
+function remainingHasTrips(trips: Trip[], vehicleId: string): boolean {
+  return trips.some((trip) => trip.vehicle.id === vehicleId && !trip.cancelled);
+}

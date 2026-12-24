@@ -4,8 +4,8 @@ Vehicle records and the staff screens.
 
 | Method | Path | Who | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/api/v1/vehicles` | `vehicles.manage` | List vehicles, including cancelled ones |
-| `GET` | `/api/v1/vehicles/{id}` | `vehicles.manage` | Open one vehicle |
+| `GET` | `/api/v1/vehicles` | `vehicles.manage`, `trips.manage` or `trips.enter` | List vehicles, including cancelled ones |
+| `GET` | `/api/v1/vehicles/{id}` | `vehicles.manage`, `trips.manage` or `trips.enter` | Open one vehicle |
 | `POST` | `/api/v1/vehicles` | `vehicles.manage` | Create a vehicle |
 | `PATCH` | `/api/v1/vehicles/{id}` | `vehicles.manage` | Edit a vehicle that is not cancelled |
 | `POST` | `/api/v1/vehicles/{id}/cancel` | `vehicles.manage` | Cancel with a reason. There is no delete route |
@@ -21,7 +21,7 @@ Vehicle records and the staff screens.
 - Registration numbers are unique, ignoring spaces, hyphens and case. The number as entered is kept for display.
 - Status is `available`, `in_use`, `under_repair` or `disposed`. A new vehicle starts as available.
 - Cancelled with a reason, never deleted. A cancelled vehicle cannot be edited.
-- Only a transport manager can change vehicles. A clerk cannot.
+- Only a transport manager can change vehicles. A clerk can read vehicles for trip entry and cannot change them.
 - Every change is kept in the history.
 - Documents: registration, insurance, revenue licence and emission test. Each has a number, start date, expiry date and file.
 - Renewing keeps the old document as history. There is one current document of each type.

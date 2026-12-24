@@ -23,6 +23,21 @@ it('sends the token, the body and the browser address', async () => {
   );
 });
 
+it('sends extra headers such as an Idempotency-Key', async () => {
+  const fetch = answer('{"trip":{"id":"1"}}', { status: 201 });
+  const api = createApi({ baseUrl: 'http://api', token: 't', fetch });
+
+  expect(
+    await api('POST', '/trips', { details: 'Office run' }, { 'Idempotency-Key': 'trip-1' }),
+  ).toEqual({ trip: { id: '1' } });
+  expect(fetch).toHaveBeenCalledWith(
+    'http://api/api/v1/trips',
+    expect.objectContaining({
+      headers: expect.objectContaining({ 'Idempotency-Key': 'trip-1' }),
+    }),
+  );
+});
+
 it('sends a file as form data without forcing JSON', async () => {
   const fetch = answer('{"file":{"id":"1"}}', { status: 201 });
   const api = createApi({ baseUrl: 'http://api', token: 't', fetch });

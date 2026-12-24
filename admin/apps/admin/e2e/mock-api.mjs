@@ -115,6 +115,10 @@ function canManageVehicles(token) {
   return token === 'manager-token';
 }
 
+function canEnterTrips(token) {
+  return token === 'manager-token' || token === 'clerk-token';
+}
+
 function tokenFor(user) {
   if (user.roles.includes('transport_manager')) return 'manager-token';
   if (user.roles.includes('clerk')) return 'clerk-token';
@@ -161,6 +165,8 @@ let drivers = [
   },
 ];
 let jobs = [];
+let trips = [];
+const tripKeys = new Map();
 
 function expiryStatus(expiresOn) {
   if (expiresOn < '2026-12-24') return 'expired';
@@ -428,7 +434,7 @@ const server = http.createServer(async (req, res) => {
     if (!token) {
       return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
     }
-    if (!canManageVehicles(token)) {
+    if (!canEnterTrips(token)) {
       return json(res, 403, {
         message: 'This action is unauthorized.',
         code: 'forbidden',
@@ -527,7 +533,8 @@ const server = http.createServer(async (req, res) => {
     if (!token) {
       return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
     }
-    if (!canManageVehicles(token)) {
+    const reading = req.method === 'GET' && !path.includes('/documents');
+    if (reading ? !canEnterTrips(token) : !canManageVehicles(token)) {
       return json(res, 403, {
         message: 'This action is unauthorized.',
         code: 'forbidden',
@@ -582,7 +589,8 @@ const server = http.createServer(async (req, res) => {
     if (!token) {
       return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
     }
-    if (!canManageVehicles(token)) {
+    const reading = req.method === 'GET';
+    if (reading ? !canEnterTrips(token) : !canManageVehicles(token)) {
       return json(res, 403, {
         message: 'This action is unauthorized.',
         code: 'forbidden',
@@ -667,6 +675,116 @@ const server = http.createServer(async (req, res) => {
       job.cancelled = true;
       job.cancellation_reason = String(body.reason ?? '');
       return json(res, 200, { job });
+    }
+  }
+
+  if (path === '/trips' || path.startsWith('/trips/')) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canEnterTrips(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    if (req.method === 'GET' && path === '/trips') {
+      return json(res, 200, { trips });
+    }
+    if (req.method === 'POST' && path === '/trips') {
+      const key = String(req.headers['idempotency-key'] ?? '');
+      if (key && tripKeys.has(key)) {
+        return json(res, 200, { trip: tripKeys.get(key) });
+      }
+      const vehicle = vehicles.find((entry) => entry.id === body.vehicle);
+      const driver = drivers.find((entry) => entry.id === body.driver);
+      if (!vehicle || !driver) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { vehicle: ['Choose a vehicle that exists.'] },
+        });
+      }
+      const file = files.find((entry) => entry.id === body.photo);
+      const created = {
+        id: `01JTRIP${String(trips.length).padStart(19, '0')}`,
+        date: String(body.date ?? ''),
+        vehicle: { id: vehicle.id, registration_number: vehicle.registration_number },
+        driver: { id: driver.id, name: driver.name },
+        start_mileage: Number(body.start_mileage ?? 0),
+        end_mileage: Number(body.end_mileage ?? 0),
+        details: String(body.details ?? ''),
+        use: String(body.use ?? 'official'),
+        job: body.job
+          ? {
+              id: String(body.job),
+              purpose: jobs.find((entry) => entry.id === body.job)?.purpose ?? 'Job',
+            }
+          : null,
+        mismatch_reason: body.mismatch_reason || null,
+        photo: file ? { id: file.id, original_name: file.original_name } : null,
+        reviewed: false,
+        needs_review: true,
+        cancelled: false,
+        cancellation_reason: null,
+      };
+      trips = [...trips, created];
+      vehicle.current_mileage = created.end_mileage;
+      if (key) tripKeys.set(key, created);
+      return json(res, 201, { trip: created });
+    }
+    const tripMatch = path.match(/^\/trips\/([^/]+)(?:\/(cancel|review))?$/);
+    if (tripMatch) {
+      const trip = trips.find((entry) => entry.id === tripMatch[1]);
+      if (!trip) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      if (req.method === 'GET' && !tripMatch[2]) {
+        return json(res, 200, { trip });
+      }
+      if (req.method === 'PATCH' && !tripMatch[2]) {
+        if (trip.cancelled) {
+          return json(res, 409, {
+            message: 'This trip is cancelled.',
+            code: 'conflict',
+            errors: {},
+          });
+        }
+        if (trip.reviewed && token === 'clerk-token') {
+          return json(res, 409, {
+            message: 'This trip is reviewed.',
+            code: 'conflict',
+            errors: {},
+          });
+        }
+        Object.assign(trip, {
+          date: String(body.date ?? trip.date),
+          start_mileage: Number(body.start_mileage ?? trip.start_mileage),
+          end_mileage: Number(body.end_mileage ?? trip.end_mileage),
+          details: String(body.details ?? trip.details),
+          use: String(body.use ?? trip.use),
+        });
+        return json(res, 200, { trip });
+      }
+      if (req.method === 'POST' && tripMatch[2] === 'cancel') {
+        trip.cancelled = true;
+        trip.needs_review = false;
+        trip.cancellation_reason = String(body.reason ?? '');
+        return json(res, 200, { trip });
+      }
+      if (req.method === 'POST' && tripMatch[2] === 'review') {
+        if (!canManageVehicles(token)) {
+          return json(res, 403, {
+            message: 'This action is unauthorized.',
+            code: 'forbidden',
+            errors: {},
+          });
+        }
+        trip.reviewed = true;
+        trip.needs_review = false;
+        return json(res, 200, { trip });
+      }
     }
   }
 

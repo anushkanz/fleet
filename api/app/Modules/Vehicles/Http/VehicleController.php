@@ -16,7 +16,7 @@ class VehicleController
 {
     public function index(Request $request): JsonResponse
     {
-        abort_unless($request->user()?->can(StaffPermission::VehiclesManage->value), 403);
+        abort_unless($this->canRead($request), 403);
 
         $vehicles = Vehicle::query()
             ->with(['vehicleType', 'vehicleGroup', 'fuelType'])
@@ -30,7 +30,7 @@ class VehicleController
 
     public function show(Request $request, Vehicle $vehicle): JsonResponse
     {
-        abort_unless($request->user()?->can(StaffPermission::VehiclesManage->value), 403);
+        abort_unless($this->canRead($request), 403);
 
         $vehicle->load(['vehicleType', 'vehicleGroup', 'fuelType']);
 
@@ -82,6 +82,18 @@ class VehicleController
         ]);
 
         return response()->json(['vehicle' => $this->payload($action->handle($vehicle, $validated['reason']))]);
+    }
+
+    private function canRead(Request $request): bool
+    {
+        $user = $request->user();
+        if ($user === null) {
+            return false;
+        }
+
+        return $user->can(StaffPermission::VehiclesManage->value)
+            || $user->can(StaffPermission::TripsManage->value)
+            || $user->can(StaffPermission::TripsEnter->value);
     }
 
     /** @return array<string, mixed> */
