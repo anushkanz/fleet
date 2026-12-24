@@ -37,7 +37,7 @@ test('a transport manager can enter a paper book line, attach a photo and review
     .getByRole('link', { name: 'Trips' })
     .click();
   await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
-  await page.getByLabel('Vehicle').selectOption({ label: registration });
+  await page.getByLabel('Vehicle', { exact: true }).selectOption({ label: registration });
   await expect(page.getByLabel('Start km line 1')).toHaveValue('12000');
   await page.getByLabel('Photo of the page').setInputFiles({
     name: 'page.pdf',
@@ -97,14 +97,18 @@ test('unsaved paper book lines stay for that user, retry once, and clear at sign
     .getByRole('link', { name: 'Trips' })
     .click();
   await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
-  await page.getByRole('combobox', { name: 'Vehicle' }).selectOption({ label: registration });
+  await page
+    .getByRole('combobox', { name: 'Vehicle', exact: true })
+    .selectOption({ label: registration });
   await expect(page.getByLabel('Driver line 1')).toBeVisible();
   await page.getByLabel('Driver line 1').selectOption({ label: 'Nimal Perera' });
   await page.getByLabel('End km line 1').fill('9040');
   await page.getByLabel('Details line 1').fill('Manager draft');
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
-  await page.getByRole('combobox', { name: 'Vehicle' }).selectOption({ label: registration });
+  await page
+    .getByRole('combobox', { name: 'Vehicle', exact: true })
+    .selectOption({ label: registration });
   await expect(page.getByLabel('Details line 1')).toHaveValue('Manager draft');
 
   await page.getByRole('button', { name: 'Sign out' }).click();
@@ -117,7 +121,9 @@ test('unsaved paper book lines stay for that user, retry once, and clear at sign
     .getByRole('link', { name: 'Trips' })
     .click();
   await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
-  await page.getByRole('combobox', { name: 'Vehicle' }).selectOption({ label: registration });
+  await page
+    .getByRole('combobox', { name: 'Vehicle', exact: true })
+    .selectOption({ label: registration });
   await expect(page.getByLabel('Driver line 1')).toBeVisible();
   await expect(page.getByLabel('Details line 1')).toHaveValue('');
 

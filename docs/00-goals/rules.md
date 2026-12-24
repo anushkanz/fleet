@@ -37,6 +37,7 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - Unsaved paper book lines stay in the browser for that signed-in person until they are saved or the person signs out. If a save does not get through, it is sent again once with the same Idempotency-Key.
 - After a trip is saved, a notice stays until the transport manager opens that trip and chooses Review. Review clears the notice for the trip and its photo. After review, a clerk cannot correct that trip.
 - Trips are cancelled with a reason, never deleted.
+- A clerk and a transport manager can print a paper book PDF for one vehicle and a date range. The PDF shows the registration and the date range, then the trip lines with every paper book column, then a fuel section for that vehicle and date range. A fill is not tied to a trip, so trip litres and cost cells stay empty and the fuel amounts are in the fuel section. Cancelled trips and cancelled fills are shown and marked.
 
 ## Assignment
 

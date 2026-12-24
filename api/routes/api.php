@@ -74,6 +74,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('jobs/{job}/cancel', [JobController::class, 'cancel']);
     Route::get('trips', [TripController::class, 'index']);
     Route::post('trips', [TripController::class, 'store']);
+    Route::get('trips/print', [TripController::class, 'print']);
     Route::get('trips/{trip}', [TripController::class, 'show']);
     Route::patch('trips/{trip}', [TripController::class, 'update']);
     Route::post('trips/{trip}/cancel', [TripController::class, 'cancel']);

@@ -732,6 +732,16 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && path === '/trips') {
       return json(res, 200, { trips });
     }
+    if (req.method === 'GET' && path === '/trips/print') {
+      const pdf = '%PDF-1.4 paper book';
+      res.writeHead(200, {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': 'attachment; filename="paper-book.pdf"',
+        'X-Request-Id': '01JABCDEFGHJKMNPQRSTVWXYZ0',
+      });
+      res.end(pdf);
+      return;
+    }
     if (req.method === 'POST' && path === '/trips') {
       const key = String(req.headers['idempotency-key'] ?? '');
       if (key && tripKeys.has(key)) {
