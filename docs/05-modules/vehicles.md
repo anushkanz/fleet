@@ -17,6 +17,7 @@ Vehicle records and the staff screens.
 - Type, group and fuel type are active items from the lists. A vehicle may keep a list item that was switched off later.
 - Ownership is stored as entered. Hire dates and donor details come in a later issue.
 - Tank size is whole litres. Mileage is whole km.
+- After a trip is saved, corrected or cancelled, current mileage becomes the end mileage of the vehicle's latest remaining trip.
 - Registration numbers are unique, ignoring spaces, hyphens and case. The number as entered is kept for display.
 - Status is `available`, `in_use`, `under_repair` or `disposed`. A new vehicle starts as available.
 - Cancelled with a reason, never deleted. A cancelled vehicle cannot be edited.
