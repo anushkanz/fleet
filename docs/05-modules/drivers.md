@@ -1,6 +1,6 @@
 # Drivers
 
-Driver profiles. Drivers have no login.
+Driver profiles. Drivers have no login. There are no driver screens. The staff app uses driver records on the job screens.
 
 | Method | Path | Who | Purpose |
 | --- | --- | --- | --- |
@@ -17,3 +17,4 @@ Driver profiles. Drivers have no login.
 - Only a transport manager can change drivers.
 - Cancelled with a reason, never deleted. A cancelled driver cannot be edited.
 - Every change is kept in the history.
+- There is no Drivers menu, list, profile, create or edit screen.
