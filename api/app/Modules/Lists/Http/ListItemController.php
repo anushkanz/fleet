@@ -16,7 +16,7 @@ class ListItemController
 {
     public function index(Request $request, ListName $list): JsonResponse
     {
-        abort_unless($request->user()?->can(StaffPermission::ListsManage->value), 403);
+        abort_unless($this->canRead($request, $list), 403);
 
         $items = ListItem::query()->where('list', $list)->orderBy('name')->get();
 
@@ -71,6 +71,17 @@ class ListItemController
         $this->assertList($list, $item);
 
         return response()->json(['item' => $this->payload($action->handle($item, true))]);
+    }
+
+    private function canRead(Request $request, ListName $list): bool
+    {
+        $user = $request->user();
+        if ($user?->can(StaffPermission::ListsManage->value)) {
+            return true;
+        }
+
+        return (bool) $user?->can(StaffPermission::VehiclesManage->value)
+            && in_array($list, [ListName::VehicleTypes, ListName::VehicleGroups, ListName::FuelTypes], true);
     }
 
     private function assertList(ListName $list, ListItem $item): void

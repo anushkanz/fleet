@@ -22,6 +22,13 @@ const accounts = {
     roles: ['senior_manager'],
     twoStep: true,
   },
+  'manager@example.test': {
+    id: '01JMANAGER0000000000000000',
+    name: 'Terry Manager',
+    email: 'manager@example.test',
+    roles: ['transport_manager'],
+    twoStep: false,
+  },
 };
 
 let users = [
@@ -73,6 +80,16 @@ function canManageUsers(token) {
   return token === 'admin-token';
 }
 
+function canManageVehicles(token) {
+  return token === 'manager-token';
+}
+
+function tokenFor(user) {
+  if (user.roles.includes('transport_manager')) return 'manager-token';
+  if (user.roles.includes('clerk')) return 'clerk-token';
+  return 'admin-token';
+}
+
 function findUser(id) {
   return users.find((user) => user.id === id);
 }
@@ -82,13 +99,44 @@ function isAdministratorRole(role) {
 }
 
 const lists = {
-  'vehicle-types': [],
-  'vehicle-groups': [],
-  'fuel-types': [],
+  'vehicle-types': [
+    { id: '01JTYPEVAN000000000000000', list: 'vehicle-types', name: 'Van', active: true },
+  ],
+  'vehicle-groups': [
+    { id: '01JGROUPCOL00000000000000', list: 'vehicle-groups', name: 'Colombo', active: true },
+  ],
+  'fuel-types': [
+    { id: '01JFUELDIESEL000000000000', list: 'fuel-types', name: 'Diesel', active: true },
+  ],
   'expense-categories': [],
   suppliers: [],
   garages: [],
 };
+
+let vehicles = [];
+
+function listItem(list, id) {
+  return lists[list].find((item) => item.id === id);
+}
+
+function vehiclePayload(body, current) {
+  const type = listItem('vehicle-types', body.vehicle_type) ?? current?.vehicle_type;
+  const group = listItem('vehicle-groups', body.vehicle_group) ?? current?.vehicle_group;
+  const fuel = listItem('fuel-types', body.fuel_type) ?? current?.fuel_type;
+  return {
+    id: current?.id ?? `01JVEH${String(vehicles.length).padStart(20, '0')}`,
+    registration_number: String(body.registration_number ?? current?.registration_number ?? ''),
+    vehicle_type: { id: type.id, name: type.name },
+    vehicle_group: { id: group.id, name: group.name },
+    fuel_type: { id: fuel.id, name: fuel.name },
+    ownership: String(body.ownership ?? current?.ownership ?? ''),
+    status: String(body.status ?? current?.status ?? 'available'),
+    tank_size: Number(body.tank_size ?? current?.tank_size ?? 0),
+    current_mileage: Number(body.current_mileage ?? current?.current_mileage ?? 0),
+    cancelled: current?.cancelled ?? false,
+    cancellation_reason: current?.cancellation_reason ?? null,
+  };
+}
 
 let settings = {
   reminder_days: [],
@@ -131,7 +179,7 @@ const server = http.createServer(async (req, res) => {
     }
     return json(res, 200, {
       status: 'authenticated',
-      token: 'clerk-token',
+      token: tokenFor(user),
       token_type: 'Bearer',
       user: { id: 1, name: user.name, email: user.email, roles: user.roles },
     });
@@ -261,7 +309,11 @@ const server = http.createServer(async (req, res) => {
     if (!token) {
       return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
     }
-    if (!canManageUsers(token)) {
+    const readingVehicleList =
+      req.method === 'GET' &&
+      /^\/lists\/(vehicle-types|vehicle-groups|fuel-types)$/.test(path) &&
+      canManageVehicles(token);
+    if (!canManageUsers(token) && !readingVehicleList) {
       return json(res, 403, {
         message: 'This action is unauthorized.',
         code: 'forbidden',
@@ -314,6 +366,56 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && listMatch[3] === 'switch-on') {
       item.active = true;
       return json(res, 200, { item });
+    }
+  }
+
+  if (path === '/vehicles' || path.startsWith('/vehicles/')) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canManageVehicles(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+  }
+
+  if (req.method === 'GET' && path === '/vehicles') {
+    return json(res, 200, { vehicles });
+  }
+
+  if (req.method === 'POST' && path === '/vehicles') {
+    const created = vehiclePayload(body);
+    vehicles = [...vehicles, created];
+    return json(res, 201, { vehicle: created });
+  }
+
+  const vehicleMatch = path.match(/^\/vehicles\/([^/]+)(?:\/(cancel))?$/);
+  if (vehicleMatch) {
+    const vehicle = vehicles.find((entry) => entry.id === vehicleMatch[1]);
+    if (!vehicle) {
+      return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+    }
+    if (req.method === 'GET' && !vehicleMatch[2]) {
+      return json(res, 200, { vehicle });
+    }
+    if (req.method === 'PATCH' && !vehicleMatch[2]) {
+      if (vehicle.cancelled) {
+        return json(res, 409, {
+          message: 'This vehicle is cancelled.',
+          code: 'conflict',
+          errors: {},
+        });
+      }
+      Object.assign(vehicle, vehiclePayload(body, vehicle));
+      return json(res, 200, { vehicle });
+    }
+    if (req.method === 'POST' && vehicleMatch[2] === 'cancel') {
+      vehicle.cancelled = true;
+      vehicle.cancellation_reason = String(body.reason ?? '');
+      return json(res, 200, { vehicle });
     }
   }
 
