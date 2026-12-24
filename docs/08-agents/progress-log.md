@@ -36,3 +36,4 @@ One line per merged issue.
 | 2026-12-25 | #26 | Keep unsaved paper book lines when the connection drops |
 | 2026-12-25 | #27 | Fuel records API |
 | 2026-12-25 | #28 | Fuel screens: paper book litres and cost, fuel list with km per litre |
+| 2026-12-25 | #29 | Printable paper book PDF for one vehicle and a date range |

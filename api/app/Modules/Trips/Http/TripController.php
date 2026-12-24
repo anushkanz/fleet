@@ -4,13 +4,17 @@ namespace App\Modules\Trips\Http;
 
 use App\Models\User;
 use App\Modules\Access\Enums\StaffPermission;
+use App\Modules\Fuel\Models\FuelRecord;
 use App\Modules\Trips\Actions\ReviewTrip;
 use App\Modules\Trips\Actions\SaveTrip;
 use App\Modules\Trips\Enums\MismatchReason;
 use App\Modules\Trips\Enums\TripUse;
 use App\Modules\Trips\Models\Trip;
+use App\Modules\Trips\Support\PaperBookPdf;
+use App\Modules\Vehicles\Models\Vehicle;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -34,6 +38,45 @@ class TripController
         $trip->load(['vehicle', 'driver', 'job', 'photo']);
 
         return response()->json(['trip' => $this->payload($trip)]);
+    }
+
+    public function print(Request $request, PaperBookPdf $pdf): Response
+    {
+        $this->authorizeTrips($request);
+
+        $validated = $request->validate([
+            'vehicle' => ['required', 'string'],
+            'from' => ['required', 'date_format:Y-m-d'],
+            'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ]);
+
+        $vehicle = Vehicle::query()->where('ulid', $validated['vehicle'])->first();
+        abort_if($vehicle === null, 404);
+
+        $trips = Trip::query()
+            ->with(['driver', 'job'])
+            ->where('vehicle_id', $vehicle->id)
+            ->whereDate('trip_date', '>=', $validated['from'])
+            ->whereDate('trip_date', '<=', $validated['to'])
+            ->orderBy('trip_date')
+            ->orderBy('id')
+            ->get();
+
+        $fills = FuelRecord::query()
+            ->where('vehicle_id', $vehicle->id)
+            ->whereDate('fuel_date', '>=', $validated['from'])
+            ->whereDate('fuel_date', '<=', $validated['to'])
+            ->orderBy('fuel_date')
+            ->orderBy('id')
+            ->get();
+
+        $safeRegistration = preg_replace('/[^A-Za-z0-9._-]+/', '-', $vehicle->registration_number) ?? 'vehicle';
+        $filename = 'paper-book-'.$safeRegistration.'-'.$validated['from'].'-'.$validated['to'].'.pdf';
+
+        return response($pdf->render($vehicle, $validated['from'], $validated['to'], $trips, $fills), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ]);
     }
 
     public function store(Request $request, SaveTrip $action): JsonResponse

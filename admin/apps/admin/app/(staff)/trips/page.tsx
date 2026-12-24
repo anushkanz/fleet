@@ -9,6 +9,7 @@ import { type Trip, type TripDriver } from '@/lib/trips';
 import type { Vehicle } from '@/lib/vehicles';
 import { ScreenHeading } from '../../screen-heading';
 import { PaperBook } from './paper-book';
+import { PrintForm } from './print-form';
 
 export default async function TripsPage({
   searchParams,
@@ -52,6 +53,7 @@ export default async function TripsPage({
         trips={trips}
         today={colomboToday()}
       />
+      <PrintForm vehicles={vehicles} today={colomboToday()} />
       <section className="grid gap-3">
         <h2 className="text-lg font-medium">Saved trips</h2>
         {trips.length === 0 ? (

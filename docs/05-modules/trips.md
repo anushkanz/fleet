@@ -5,6 +5,7 @@ Trip records, mileage rules and the paper book screens.
 | Method | Path | Who | Purpose |
 | --- | --- | --- | --- |
 | `GET` | `/api/v1/trips` | `trips.manage` or `trips.enter` | List trips, including cancelled ones |
+| `GET` | `/api/v1/trips/print` | `trips.manage` or `trips.enter` | PDF for one vehicle and a date range |
 | `GET` | `/api/v1/trips/{id}` | `trips.manage` or `trips.enter` | Open one trip |
 | `POST` | `/api/v1/trips` | `trips.manage` or `trips.enter` | Save one trip. Send an `Idempotency-Key` header |
 | `PATCH` | `/api/v1/trips/{id}` | `trips.manage` or `trips.enter` | Correct a trip that is not cancelled. A clerk cannot correct a reviewed trip |
@@ -27,3 +28,4 @@ Trip records, mileage rules and the paper book screens.
 - Cancelled with a reason, never deleted. A cancelled trip cannot be edited.
 - Every change is kept in the history.
 - The staff app `/trips` screen is paper book entry: choose a vehicle, enter one line per trip, keep problem lines marked, and attach the page photo. A line may include litres, cost, fuel mileage, method, full tank and card last four. When litres and cost are both filled, Save line also saves a standalone fuel fill. If they are empty, or only one is filled, only the trip is saved. Unsaved lines stay in the browser for that user until saved or sign-out. The line fields appear after those drafts are loaded. A dropped save is sent again once with the same `Idempotency-Key`. `/trips/{id}` shows the trip and lets a transport manager review it.
+- A clerk and a transport manager can print a PDF for one vehicle and a date range. The PDF shows the registration and dates, the trip lines with every paper book column, then the fuel fills for that vehicle and range. Trip litres and cost cells stay empty because a fill is not tied to a trip. Cancelled trips and fills are marked.

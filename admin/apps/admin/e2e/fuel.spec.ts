@@ -46,7 +46,9 @@ test('a paper book line with litres and cost saves a fill and the fuel list show
     .getByRole('link', { name: 'Trips' })
     .click();
   await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
-  await page.getByRole('combobox', { name: 'Vehicle' }).selectOption({ label: registration });
+  await page
+    .getByRole('combobox', { name: 'Vehicle', exact: true })
+    .selectOption({ label: registration });
   await expect(page.getByLabel('Start km line 1')).toHaveValue('12000');
   await page.getByLabel('Driver line 1').selectOption({ label: 'Nimal Perera' });
   await page.getByLabel('End km line 1').fill('12100');
@@ -76,7 +78,9 @@ test('a paper book line with litres and cost saves a fill and the fuel list show
 
   await page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'Fuel' }).click();
   await expect(page.getByRole('heading', { name: 'Fuel', exact: true })).toBeVisible();
-  await page.getByRole('combobox', { name: 'Vehicle' }).selectOption({ label: registration });
+  await page
+    .getByRole('combobox', { name: 'Vehicle', exact: true })
+    .selectOption({ label: registration });
   await page.getByRole('button', { name: 'Show fills' }).click();
   await expect(page.getByText('40.50').first()).toBeVisible();
   await expect(page.getByText('6.00')).toBeVisible();
