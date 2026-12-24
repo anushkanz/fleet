@@ -1,7 +1,0 @@
-{
-  "id": "drivers",
-  "title": "Drivers",
-  "summary": "Driver profiles for the transport manager.",
-  "screens": ["/drivers"],
-  "body": "This screen is being built. Drivers are profiles only. They have no login."
-}

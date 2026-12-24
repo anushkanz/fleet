@@ -36,7 +36,7 @@ I = [
  (1,"Vehicle records API","api","M",[6,10],["Registration number, type, group, fuel type, ownership, status, tank size, current mileage","Registration number is unique, ignoring spaces, hyphens and case","Status: available, in use, under repair, disposed; cancelled with a reason, never deleted"]),
  (1,"Vehicle screens","admin","M",[16],["List with search and filters","Vehicle page with tabs that later issues fill","Help article"]),
  (1,"Driver records API","api","M",[6,10],["Name, contact details, licence number, classes and expiry","Drivers have no login","Personal details visible only with permission"]),
- (1,"Driver screens","admin","S",[18],["List, profile, create and edit","Expired and expiring licences are highlighted"]),
+ (1,"No driver screens","admin","S",[18],["Drivers stay API-only. There are no driver screens","The staff app has no Drivers menu or /drivers page"]),
  (1,"Vehicle documents and expiry","api,admin","M",[11,17],["Registration, insurance, revenue licence and emission test with number, start date, expiry date and file","Renewing keeps the old document as history","Expired, expiring in 30, 14 and 7 days shown on the vehicle"]),
  (1,"Jobs and assignment rules API","api","M",[16,18,20],["Job with purpose, destination, planned start and end, vehicle and driver","Blocks a vehicle that is under repair, already booked, or has expired insurance or revenue licence","Blocks a driver who is already booked or has an expired licence","Overlap is enforced by the database, so two people cannot double-book"]),
  (1,"Job calendar and assignment screens","admin","M",[21],["Calendar by vehicle and by driver","Assign, change and cancel with a reason","Blocked vehicles show why"]),

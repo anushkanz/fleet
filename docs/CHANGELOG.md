@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- No driver screens: Drivers stay API-only. The placeholder Drivers menu and help article are removed (#19).
 - Job screens: calendar by vehicle and by driver, assign, change and cancel, blocked vehicles show why, and a help article (#22).
 - Jobs API: purpose, destination, planned start and end, vehicle and driver. Assignment blocks under-repair vehicles, expired insurance or revenue licence, expired driver licences and double-booking. Missing documents, disposal and cancelled records need a confirmed warning. Overlap is also a database constraint (#21).
 - Vehicle documents: registration, insurance, revenue licence and emission test, with renewals kept as history and expiry shown on the vehicle (#20).

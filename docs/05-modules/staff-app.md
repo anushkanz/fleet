@@ -41,6 +41,7 @@
 - Users, Lists and Settings are offered to a super admin and an administrator. An administrator cannot change an administrator or a super admin.
 - Vehicles is offered to a transport manager. The list can be searched and filtered. The vehicle page shows details and documents, including expiry.
 - Jobs is offered to a transport manager. The calendar can be shown by vehicle or by driver. Blocked vehicles and drivers show why. Warnings must be confirmed.
+- There is no Drivers screen. Drivers stay API-only and are chosen on the job screens.
 - The layout works on a phone and a desktop.
 - File upload uses the shared field in `@fleet/ui`. Later screens attach files through the staff server.
 - Help articles are JSON in `docs/help`, checked against `docs/help/schema.json`. CI fails when an article is invalid or a screen has no article.

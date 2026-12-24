@@ -28,3 +28,4 @@ One line per merged issue.
 | 2026-12-24 | #20 | Vehicle documents and expiry on the vehicle page |
 | 2026-12-24 | #21 | Jobs and assignment rules API |
 | 2026-12-24 | #22 | Job calendar and assignment screens |
+| 2026-12-24 | #19 | No driver screens. Drivers stay API-only |
