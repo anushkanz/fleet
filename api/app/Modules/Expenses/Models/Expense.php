@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Modules\Expenses\Models;
+
+use App\Modules\Lists\Models\ListItem;
+use App\Modules\Vehicles\Models\Vehicle;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+
+/**
+ * @property string|null $ulid
+ * @property Carbon $expense_date
+ * @property int $vehicle_id
+ * @property int $category_id
+ * @property int $supplier_id
+ * @property string $description
+ * @property int $amount_cents
+ * @property int|null $invoice_id
+ * @property Carbon|null $reviewed_at
+ * @property Carbon|null $cancelled_at
+ * @property string|null $cancellation_reason
+ * @property-read Vehicle $vehicle
+ * @property-read ListItem $category
+ * @property-read ListItem $supplier
+ * @property-read Invoice|null $invoice
+ */
+class Expense extends Model
+{
+    protected $fillable = [
+        'ulid',
+        'expense_date',
+        'vehicle_id',
+        'category_id',
+        'supplier_id',
+        'description',
+        'amount_cents',
+        'invoice_id',
+        'reviewed_at',
+        'cancelled_at',
+        'cancellation_reason',
+    ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Expense $expense): void {
+            if ($expense->ulid === null || $expense->ulid === '') {
+                $expense->ulid = (string) Str::ulid();
+            }
+        });
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'ulid';
+    }
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return [
+            'expense_date' => 'date',
+            'amount_cents' => 'integer',
+            'reviewed_at' => 'datetime',
+            'cancelled_at' => 'datetime',
+        ];
+    }
+
+    public function isCancelled(): bool
+    {
+        return $this->cancelled_at !== null;
+    }
+
+    public function isReviewed(): bool
+    {
+        return $this->reviewed_at !== null;
+    }
+
+    public function invoiceMissing(): bool
+    {
+        return $this->invoice_id === null && ! $this->isCancelled();
+    }
+
+    /** @return BelongsTo<Vehicle, $this> */
+    public function vehicle(): BelongsTo
+    {
+        return $this->belongsTo(Vehicle::class);
+    }
+
+    /** @return BelongsTo<ListItem, $this> */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(ListItem::class, 'category_id');
+    }
+
+    /** @return BelongsTo<ListItem, $this> */
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(ListItem::class, 'supplier_id');
+    }
+
+    /** @return BelongsTo<Invoice, $this> */
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(Invoice::class);
+    }
+}

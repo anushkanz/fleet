@@ -52,6 +52,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["expense.index"];
+        put?: never;
+        post: operations["expense.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expenses/{expense}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["expense.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["expense.update"];
+        trace?: never;
+    };
+    "/expenses/{expense}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["expense.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/failed-jobs": {
         parameters: {
             query?: never;
@@ -302,6 +350,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["import.undo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["invoice.index"];
+        put?: never;
+        post: operations["invoice.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{invoice}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["invoice.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["invoice.update"];
+        trace?: never;
+    };
+    "/invoices/{invoice}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["invoice.cancel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1108,6 +1204,335 @@ export interface operations {
                             name: string;
                             cancelled: boolean;
                             cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "expense.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        expenses: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            category: {
+                                id: string | null;
+                                name: string;
+                            };
+                            supplier: {
+                                id: string | null;
+                                name: string;
+                            };
+                            description: string;
+                            amount: number;
+                            invoice: {
+                                id: string | null;
+                                number: string;
+                            } | null;
+                            invoice_missing: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            reviewed: boolean;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "expense.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        expense: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            category: {
+                                id: string | null;
+                                name: string;
+                            };
+                            supplier: {
+                                id: string | null;
+                                name: string;
+                            };
+                            description: string;
+                            amount: number;
+                            invoice: {
+                                id: string | null;
+                                number: string;
+                            } | null;
+                            invoice_missing: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            reviewed: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "expense.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The expense ulid */
+                expense: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        expense: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            category: {
+                                id: string | null;
+                                name: string;
+                            };
+                            supplier: {
+                                id: string | null;
+                                name: string;
+                            };
+                            description: string;
+                            amount: number;
+                            invoice: {
+                                id: string | null;
+                                number: string;
+                            } | null;
+                            invoice_missing: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            reviewed: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "expense.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The expense ulid */
+                expense: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        expense: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            category: {
+                                id: string | null;
+                                name: string;
+                            };
+                            supplier: {
+                                id: string | null;
+                                name: string;
+                            };
+                            description: string;
+                            amount: number;
+                            invoice: {
+                                id: string | null;
+                                number: string;
+                            } | null;
+                            invoice_missing: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            reviewed: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "expense.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The expense ulid */
+                expense: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        expense: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            category: {
+                                id: string | null;
+                                name: string;
+                            };
+                            supplier: {
+                                id: string | null;
+                                name: string;
+                            };
+                            description: string;
+                            amount: number;
+                            invoice: {
+                                id: string | null;
+                                number: string;
+                            } | null;
+                            invoice_missing: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            reviewed: boolean;
                         };
                     };
                 };
@@ -2062,6 +2487,376 @@ export interface operations {
                             undone: boolean;
                             undo_reason: string | null;
                             can_undo: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "invoice.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        invoices: {
+                            id: string | null;
+                            supplier: {
+                                id: string | null;
+                                name: string;
+                            };
+                            number: string;
+                            date: string;
+                            total: number;
+                            file: {
+                                id: string | null;
+                                original_name: string;
+                            };
+                            lines: {
+                                id: string | null;
+                                vehicle: {
+                                    id: string | null;
+                                    registration_number: string;
+                                };
+                                category: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                description: string;
+                                amount: number;
+                            }[];
+                            warnings: [
+                                "duplicate"
+                            ] | string[];
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            reviewed: boolean;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "invoice.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        invoice: {
+                            id: string | null;
+                            supplier: {
+                                id: string | null;
+                                name: string;
+                            };
+                            number: string;
+                            date: string;
+                            total: number;
+                            file: {
+                                id: string | null;
+                                original_name: string;
+                            };
+                            lines: {
+                                id: string | null;
+                                vehicle: {
+                                    id: string | null;
+                                    registration_number: string;
+                                };
+                                category: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                description: string;
+                                amount: number;
+                            }[];
+                            warnings: [
+                                "duplicate"
+                            ] | string[];
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            reviewed: boolean;
+                        };
+                        warnings: [
+                            "duplicate"
+                        ] | string[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "invoice.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invoice ulid */
+                invoice: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        invoice: {
+                            id: string | null;
+                            supplier: {
+                                id: string | null;
+                                name: string;
+                            };
+                            number: string;
+                            date: string;
+                            total: number;
+                            file: {
+                                id: string | null;
+                                original_name: string;
+                            };
+                            lines: {
+                                id: string | null;
+                                vehicle: {
+                                    id: string | null;
+                                    registration_number: string;
+                                };
+                                category: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                description: string;
+                                amount: number;
+                            }[];
+                            warnings: [
+                                "duplicate"
+                            ] | string[];
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            reviewed: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "invoice.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invoice ulid */
+                invoice: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        invoice: {
+                            id: string | null;
+                            supplier: {
+                                id: string | null;
+                                name: string;
+                            };
+                            number: string;
+                            date: string;
+                            total: number;
+                            file: {
+                                id: string | null;
+                                original_name: string;
+                            };
+                            lines: {
+                                id: string | null;
+                                vehicle: {
+                                    id: string | null;
+                                    registration_number: string;
+                                };
+                                category: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                description: string;
+                                amount: number;
+                            }[];
+                            warnings: [
+                                "duplicate"
+                            ] | string[];
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            reviewed: boolean;
+                        };
+                        warnings: [
+                            "duplicate"
+                        ] | string[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "invoice.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invoice ulid */
+                invoice: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        invoice: {
+                            id: string | null;
+                            supplier: {
+                                id: string | null;
+                                name: string;
+                            };
+                            number: string;
+                            date: string;
+                            total: number;
+                            file: {
+                                id: string | null;
+                                original_name: string;
+                            };
+                            lines: {
+                                id: string | null;
+                                vehicle: {
+                                    id: string | null;
+                                    registration_number: string;
+                                };
+                                category: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                description: string;
+                                amount: number;
+                            }[];
+                            warnings: [
+                                "duplicate"
+                            ] | string[];
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            reviewed: boolean;
                         };
                     };
                 };
