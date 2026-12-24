@@ -53,10 +53,10 @@ To enforce protection later, move the repository into a GitHub Team or Enterpris
 
 These are not needed to start the loop:
 
-- `deploy.yml`, deploy secrets and `DEPLOY_ENABLED` (issue #15)
+- Deploy secrets and `DEPLOY_ENABLED` (the owner, after issue #15)
 - OpenAPI in `docs/04-api` (issue #7)
 - A Cloudflare R2 bucket and an email sending account (before the first deploy)
 
 ## After this page
 
-The owner asked to carry on. The loop is running. Issues #1 to #13 have merged, so the next issue is #14.
+The owner asked to carry on. The loop is running. Issues #1 to #14 have merged, so the next issue is #15.
