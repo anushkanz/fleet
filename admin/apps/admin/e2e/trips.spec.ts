@@ -96,12 +96,15 @@ test('unsaved paper book lines stay for that user, retry once, and clear at sign
     .getByRole('navigation', { name: 'Staff' })
     .getByRole('link', { name: 'Trips' })
     .click();
-  await page.getByLabel('Vehicle').selectOption({ label: registration });
+  await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Vehicle' }).selectOption({ label: registration });
+  await expect(page.getByLabel('Driver line 1')).toBeVisible();
   await page.getByLabel('Driver line 1').selectOption({ label: 'Nimal Perera' });
   await page.getByLabel('End km line 1').fill('9040');
   await page.getByLabel('Details line 1').fill('Manager draft');
   await page.reload();
-  await page.getByLabel('Vehicle').selectOption({ label: registration });
+  await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Vehicle' }).selectOption({ label: registration });
   await expect(page.getByLabel('Details line 1')).toHaveValue('Manager draft');
 
   await page.getByRole('button', { name: 'Sign out' }).click();
@@ -113,7 +116,9 @@ test('unsaved paper book lines stay for that user, retry once, and clear at sign
     .getByRole('navigation', { name: 'Staff' })
     .getByRole('link', { name: 'Trips' })
     .click();
-  await page.getByLabel('Vehicle').selectOption({ label: registration });
+  await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Vehicle' }).selectOption({ label: registration });
+  await expect(page.getByLabel('Driver line 1')).toBeVisible();
   await expect(page.getByLabel('Details line 1')).toHaveValue('');
 
   await page.getByLabel('Driver line 1').selectOption({ label: 'Nimal Perera' });
