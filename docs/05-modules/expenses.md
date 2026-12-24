@@ -23,3 +23,4 @@ Invoice and expense records.
 - A senior manager can open invoices and cannot change invoices or expenses. A super admin and an administrator cannot use these routes.
 - A clerk and a transport manager can read expense categories and suppliers.
 - Cancelled with a reason, never deleted. Every change is kept in the history.
+- The staff app `/expenses` screen lets a transport manager and a clerk enter an expense and attach a missing invoice. `/invoices` lets a clerk enter an invoice with split lines and a file. A senior manager can open invoices. Amounts are shown in LKR.

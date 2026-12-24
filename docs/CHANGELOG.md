@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Expense and invoice screens: a clerk can enter an invoice with split lines and a file; a transport manager and a clerk can enter an expense and attach a missing invoice (#32).
 - Invoices and expenses API: one invoice covers many lines and vehicles, lines add up to the total, money is whole cents, a duplicate warns, and an expense without an invoice is saved as Invoice missing (#30).
 - Printable paper book: a clerk or transport manager can print one vehicle and date range as a PDF, with trip lines and a fuel section (#29).
 - Fuel screens: paper book lines have litres and cost, and can save a fuel fill with the trip. The Fuel screen and the vehicle page list fills per vehicle with km per litre (#28).

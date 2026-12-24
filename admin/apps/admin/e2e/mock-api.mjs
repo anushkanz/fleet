@@ -119,9 +119,22 @@ function canEnterTrips(token) {
   return token === 'manager-token' || token === 'clerk-token';
 }
 
+function canEnterMoney(token) {
+  return token === 'manager-token' || token === 'clerk-token';
+}
+
+function canViewInvoices(token) {
+  return canEnterMoney(token) || token === 'senior-token';
+}
+
+function canOpenFiles(token) {
+  return canEnterTrips(token) || token === 'senior-token';
+}
+
 function tokenFor(user) {
   if (user.roles.includes('transport_manager')) return 'manager-token';
   if (user.roles.includes('clerk')) return 'clerk-token';
+  if (user.roles.includes('senior_manager')) return 'senior-token';
   return 'admin-token';
 }
 
@@ -143,8 +156,12 @@ const lists = {
   'fuel-types': [
     { id: '01JFUELDIESEL000000000000', list: 'fuel-types', name: 'Diesel', active: true },
   ],
-  'expense-categories': [],
-  suppliers: [],
+  'expense-categories': [
+    { id: '01JCATFUEL000000000000000', list: 'expense-categories', name: 'Fuel', active: true },
+  ],
+  suppliers: [
+    { id: '01JSUPCITY000000000000000', list: 'suppliers', name: 'City Fuel', active: true },
+  ],
   garages: [],
 };
 
@@ -240,6 +257,10 @@ let settings = {
   second_review: false,
 };
 
+let pendingTwoStepEmail = 'admin@example.test';
+let invoices = [];
+let expenses = [];
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://127.0.0.1');
   const path = url.pathname.replace(/^\/api\/v1/, '');
@@ -266,11 +287,12 @@ const server = http.createServer(async (req, res) => {
       });
     }
     if (user.twoStep) {
+      pendingTwoStepEmail = user.email;
       return json(res, 200, {
         status: 'two_factor_setup_required',
         setup_token: 'setup-token',
         secret: 'JBSWY3DPEHPK3PXP',
-        otpauth_url: 'otpauth://totp/Fleet:admin@example.test?secret=JBSWY3DPEHPK3PXP',
+        otpauth_url: `otpauth://totp/Fleet:${user.email}?secret=JBSWY3DPEHPK3PXP`,
       });
     }
     return json(res, 200, {
@@ -294,10 +316,10 @@ const server = http.createServer(async (req, res) => {
         errors: { code: ['The two-step code is not valid.'] },
       });
     }
-    const user = accounts['admin@example.test'];
+    const user = accounts[pendingTwoStepEmail] ?? accounts['admin@example.test'];
     return json(res, 200, {
       status: 'authenticated',
-      token: 'admin-token',
+      token: tokenFor(user),
       token_type: 'Bearer',
       user: { id: 2, name: user.name, email: user.email, roles: user.roles },
     });
@@ -414,7 +436,11 @@ const server = http.createServer(async (req, res) => {
       req.method === 'GET' &&
       /^\/lists\/(vehicle-types|vehicle-groups|fuel-types)$/.test(path) &&
       canManageVehicles(token);
-    if (!canManageUsers(token) && !readingVehicleList) {
+    const readingMoneyList =
+      req.method === 'GET' &&
+      /^\/lists\/(expense-categories|suppliers)$/.test(path) &&
+      canEnterMoney(token);
+    if (!canManageUsers(token) && !readingVehicleList && !readingMoneyList) {
       return json(res, 403, {
         message: 'This action is unauthorized.',
         code: 'forbidden',
@@ -474,7 +500,8 @@ const server = http.createServer(async (req, res) => {
     if (!token) {
       return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
     }
-    if (!canEnterTrips(token)) {
+    const writing = req.method === 'POST' && path === '/files';
+    if (writing ? !canEnterMoney(token) && !canManageVehicles(token) : !canOpenFiles(token)) {
       return json(res, 403, {
         message: 'This action is unauthorized.',
         code: 'forbidden',
@@ -1008,6 +1035,151 @@ const server = http.createServer(async (req, res) => {
       };
       fuelFills = [...fuelFills, created];
       return json(res, 201, { fuel: withFuelFigures(created) });
+    }
+  }
+
+  if (
+    path === '/invoices' ||
+    path.startsWith('/invoices/') ||
+    path === '/expenses' ||
+    path.startsWith('/expenses/')
+  ) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    const invoiceRead =
+      req.method === 'GET' && (path === '/invoices' || path.startsWith('/invoices/'));
+    if (invoiceRead ? !canViewInvoices(token) : !canEnterMoney(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    if (req.method === 'GET' && path === '/invoices') {
+      return json(res, 200, { invoices });
+    }
+    if (req.method === 'GET' && path === '/expenses') {
+      return json(res, 200, { expenses });
+    }
+    const invoiceMatch = path.match(/^\/invoices\/([^/]+)$/);
+    if (req.method === 'GET' && invoiceMatch) {
+      const invoice = invoices.find((entry) => entry.id === invoiceMatch[1]);
+      if (!invoice) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      return json(res, 200, { invoice });
+    }
+    if (req.method === 'POST' && path === '/expenses') {
+      const vehicle = vehicles.find((entry) => entry.id === body.vehicle);
+      const category = listItem('expense-categories', body.category);
+      const supplier = listItem('suppliers', body.supplier);
+      if (!vehicle || !category || !supplier) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { vehicle: ['Choose a vehicle.'] },
+        });
+      }
+      const created = {
+        id: `01JEXP${String(expenses.length).padStart(20, '0')}`,
+        date: String(body.date ?? ''),
+        vehicle: { id: vehicle.id, registration_number: vehicle.registration_number },
+        category: { id: category.id, name: category.name },
+        supplier: { id: supplier.id, name: supplier.name },
+        description: String(body.description ?? ''),
+        amount: Number(body.amount ?? 0),
+        invoice: null,
+        invoice_missing: true,
+        cancelled: false,
+        cancellation_reason: null,
+        reviewed: false,
+      };
+      expenses = [...expenses, created];
+      return json(res, 201, { expense: created });
+    }
+    if (req.method === 'POST' && path === '/invoices') {
+      const supplier = listItem('suppliers', body.supplier);
+      const file = files.find((entry) => entry.id === body.file);
+      if (!supplier || !file) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { supplier: ['Choose a supplier.'] },
+        });
+      }
+      const invoiceId = `01JINV${String(invoices.length).padStart(20, '0')}`;
+      const lines = [];
+      if (Array.isArray(body.expenses) && body.expenses.length > 0) {
+        for (const expenseId of body.expenses) {
+          const expense = expenses.find((entry) => entry.id === expenseId);
+          if (!expense) {
+            return json(res, 422, {
+              message: 'The given data was invalid.',
+              code: 'validation_failed',
+              errors: { expenses: ['Choose an expense that exists.'] },
+            });
+          }
+          expense.invoice = { id: invoiceId, number: String(body.number ?? '') };
+          expense.invoice_missing = false;
+          lines.push({
+            id: expense.id,
+            vehicle: expense.vehicle,
+            category: expense.category,
+            description: expense.description,
+            amount: expense.amount,
+          });
+        }
+      } else {
+        for (const line of body.lines ?? []) {
+          const vehicle = vehicles.find((entry) => entry.id === line.vehicle);
+          const category = listItem('expense-categories', line.category);
+          if (!vehicle || !category) {
+            return json(res, 422, {
+              message: 'The given data was invalid.',
+              code: 'validation_failed',
+              errors: { vehicle: ['Choose a vehicle.'] },
+            });
+          }
+          const expense = {
+            id: `01JEXP${String(expenses.length).padStart(20, '0')}`,
+            date: String(body.date ?? ''),
+            vehicle: { id: vehicle.id, registration_number: vehicle.registration_number },
+            category: { id: category.id, name: category.name },
+            supplier: { id: supplier.id, name: supplier.name },
+            description: String(line.description ?? ''),
+            amount: Number(line.amount ?? 0),
+            invoice: { id: invoiceId, number: String(body.number ?? '') },
+            invoice_missing: false,
+            cancelled: false,
+            cancellation_reason: null,
+            reviewed: false,
+          };
+          expenses = [...expenses, expense];
+          lines.push({
+            id: expense.id,
+            vehicle: expense.vehicle,
+            category: expense.category,
+            description: expense.description,
+            amount: expense.amount,
+          });
+        }
+      }
+      const created = {
+        id: invoiceId,
+        supplier: { id: supplier.id, name: supplier.name },
+        number: String(body.number ?? ''),
+        date: String(body.date ?? ''),
+        total: Number(body.total ?? 0),
+        file: { id: file.id, original_name: file.original_name },
+        lines,
+        warnings: [],
+        cancelled: false,
+        cancellation_reason: null,
+        reviewed: false,
+      };
+      invoices = [...invoices, created];
+      return json(res, 201, { invoice: created, warnings: [] });
     }
   }
 
