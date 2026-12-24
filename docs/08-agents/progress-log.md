@@ -26,3 +26,4 @@ One line per merged issue.
 | 2026-12-24 | #17 | Vehicle screens: search, filters, create, edit, tabs and help |
 | 2026-12-24 | #18 | Driver records API: name, contact, licence and no login |
 | 2026-12-24 | #20 | Vehicle documents and expiry on the vehicle page |
+| 2026-12-24 | #21 | Jobs and assignment rules API |

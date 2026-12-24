@@ -1,0 +1,24 @@
+# Jobs
+
+Job records and assignment rules. There are no job screens in this issue.
+
+| Method | Path | Who | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/jobs` | `jobs.manage` | List jobs, including cancelled ones |
+| `GET` | `/api/v1/jobs/{id}` | `jobs.manage` | Open one job |
+| `POST` | `/api/v1/jobs` | `jobs.manage` | Create a job |
+| `PATCH` | `/api/v1/jobs/{id}` | `jobs.manage` | Edit a job that is not cancelled |
+| `POST` | `/api/v1/jobs/{id}/cancel` | `jobs.manage` | Cancel with a reason. There is no delete route |
+
+- Fields: purpose, destination, planned start, planned end, vehicle and driver.
+- Planned start and end are dates with times. Times are stored in UTC. Business time is Asia/Colombo. The planned end must be after the planned start.
+- Public ids are ULIDs.
+- Only a transport manager can assign jobs. A clerk cannot.
+- Cancelled with a reason, never deleted. A cancelled job cannot be edited.
+- Every change is kept in the history.
+- A vehicle that is under repair, already booked, or has expired insurance or a revenue licence cannot be assigned.
+- A driver who is already booked, or whose licence is expired, cannot be assigned. A licence is valid through its expiry date.
+- If one job ends at the same time another starts, that is not a double-booking.
+- Overlap is also a database exclusion constraint, so two people cannot double-book a vehicle or a driver.
+- A vehicle with no current insurance or revenue licence, a disposed vehicle, a cancelled vehicle, or a cancelled driver can be assigned after the transport manager confirms the warning. The same person confirms. There is no second approver.
+- Missing warning confirmation returns `409` with the warning list. Send `confirm_warnings` to continue.
