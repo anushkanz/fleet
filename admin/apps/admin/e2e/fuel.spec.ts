@@ -45,7 +45,8 @@ test('a paper book line with litres and cost saves a fill and the fuel list show
     .getByRole('navigation', { name: 'Staff' })
     .getByRole('link', { name: 'Trips' })
     .click();
-  await page.getByLabel('Vehicle').selectOption({ label: registration });
+  await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Vehicle' }).selectOption({ label: registration });
   await expect(page.getByLabel('Start km line 1')).toHaveValue('12000');
   await page.getByLabel('Driver line 1').selectOption({ label: 'Nimal Perera' });
   await page.getByLabel('End km line 1').fill('12100');
@@ -75,7 +76,7 @@ test('a paper book line with litres and cost saves a fill and the fuel list show
 
   await page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'Fuel' }).click();
   await expect(page.getByRole('heading', { name: 'Fuel', exact: true })).toBeVisible();
-  await page.getByLabel('Vehicle').selectOption({ label: registration });
+  await page.getByRole('combobox', { name: 'Vehicle' }).selectOption({ label: registration });
   await page.getByRole('button', { name: 'Show fills' }).click();
   await expect(page.getByText('40.50').first()).toBeVisible();
   await expect(page.getByText('6.00')).toBeVisible();
@@ -100,12 +101,13 @@ test('a clerk can open the fuel list and cannot open vehicles', async ({ page })
   await expect(page.getByRole('heading', { name: 'Fuel', exact: true })).toBeVisible();
 });
 
-test('an administrator and a senior manager cannot open fuel', async ({ page }) => {
+test('an administrator cannot open fuel', async ({ page }) => {
   await signIn(page, 'admin@example.test');
   await page.goto('/fuel');
   await expect(page.getByRole('heading', { name: 'Fuel', exact: true })).toHaveCount(0);
+});
 
-  await page.getByRole('button', { name: 'Sign out' }).click();
+test('a senior manager cannot open fuel', async ({ page }) => {
   await signIn(page, 'senior@example.test');
   await page.goto('/fuel');
   await expect(page.getByRole('heading', { name: 'Fuel', exact: true })).toHaveCount(0);
