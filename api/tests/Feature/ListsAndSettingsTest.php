@@ -50,6 +50,26 @@ it('lets a super admin and an administrator manage every list', function (StaffR
         ->and(HistoryEntry::query()->where('record_type', 'list_item')->where('record_id', $id)->count())->toBe(4);
 })->with([StaffRole::SuperAdmin, StaffRole::Administrator])->with(ListName::cases());
 
+it('lets a transport manager read vehicle lists and stops them changing lists', function () {
+    listsActor(StaffRole::TransportManager);
+    $item = ListItem::query()->create(['list' => ListName::VehicleTypes, 'name' => 'Van', 'active' => true]);
+    ListItem::query()->create(['list' => ListName::VehicleGroups, 'name' => 'Colombo', 'active' => true]);
+    ListItem::query()->create(['list' => ListName::FuelTypes, 'name' => 'Diesel', 'active' => true]);
+    ListItem::query()->create(['list' => ListName::Suppliers, 'name' => 'City Fuel', 'active' => true]);
+
+    $this->getJson('/api/v1/lists/vehicle-types')->assertOk()->assertJsonPath('items.0.name', 'Van');
+    $this->getJson('/api/v1/lists/vehicle-groups')->assertOk();
+    $this->getJson('/api/v1/lists/fuel-types')->assertOk();
+    $this->getJson('/api/v1/lists/suppliers')->assertForbidden();
+    $this->postJson('/api/v1/lists/vehicle-types', ['name' => 'Minibus'])->assertForbidden();
+    $this->patchJson('/api/v1/lists/vehicle-types/'.$item->ulid, ['name' => 'Coach'])->assertForbidden();
+    $this->postJson('/api/v1/lists/vehicle-types/'.$item->ulid.'/switch-off')->assertForbidden();
+    $this->postJson('/api/v1/lists/vehicle-types/'.$item->ulid.'/switch-on')->assertForbidden();
+
+    expect($item->fresh()?->name)->toBe('Van')
+        ->and($item->fresh()?->active)->toBeTrue();
+});
+
 it('stops roles without list management from changing lists', function (StaffRole $role) {
     listsActor($role);
     $item = ListItem::query()->create(['list' => ListName::VehicleTypes, 'name' => 'Van', 'active' => true]);
@@ -62,7 +82,7 @@ it('stops roles without list management from changing lists', function (StaffRol
 
     expect($item->fresh()?->name)->toBe('Van')
         ->and($item->fresh()?->active)->toBeTrue();
-})->with([StaffRole::TransportManager, StaffRole::Clerk, StaffRole::SeniorManager]);
+})->with([StaffRole::Clerk, StaffRole::SeniorManager]);
 
 it('does not delete a list item', function () {
     listsActor(StaffRole::Administrator);

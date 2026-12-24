@@ -13,7 +13,7 @@ Editable lists and the settings the later modules use.
 
 | Method | Path | Who | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/api/v1/lists/{list}` | `lists.manage` | List items, including switched-off ones |
+| `GET` | `/api/v1/lists/{list}` | `lists.manage`, or `vehicles.manage` for vehicle types, groups and fuel types | List items, including switched-off ones |
 | `POST` | `/api/v1/lists/{list}` | `lists.manage` | Add an item |
 | `PATCH` | `/api/v1/lists/{list}/{id}` | `lists.manage` | Rename an item |
 | `POST` | `/api/v1/lists/{list}/{id}/switch-off` | `lists.manage` | Switch an item off. There is no delete route |

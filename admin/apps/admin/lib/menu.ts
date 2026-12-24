@@ -12,7 +12,7 @@ const items: { href: string; label: string; roles: StaffRole[] }[] = [
   { href: '/lists', label: 'Lists', roles: ['super_admin', 'administrator'] },
   { href: '/settings', label: 'Settings', roles: ['super_admin', 'administrator'] },
   { href: '/vehicles', label: 'Vehicles', roles: ['transport_manager'] },
-  { href: '/drivers', label: 'Drivers', roles: ['transport_manager'] },
+  { href: '/import', label: 'Import', roles: ['transport_manager'] },
   { href: '/jobs', label: 'Jobs', roles: ['transport_manager'] },
   { href: '/trips', label: 'Trips', roles: ['transport_manager', 'clerk'] },
   { href: '/fuel', label: 'Fuel', roles: ['transport_manager', 'clerk'] },

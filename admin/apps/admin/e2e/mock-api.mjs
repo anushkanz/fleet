@@ -22,6 +22,13 @@ const accounts = {
     roles: ['senior_manager'],
     twoStep: true,
   },
+  'manager@example.test': {
+    id: '01JMANAGER0000000000000000',
+    name: 'Terry Manager',
+    email: 'manager@example.test',
+    roles: ['transport_manager'],
+    twoStep: false,
+  },
 };
 
 let users = [
@@ -53,13 +60,44 @@ function json(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+function parseMultipart(raw, type) {
+  const match = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(type);
+  const boundary = match?.[1] ?? match?.[2];
+  const files = [];
+  const fields = {};
+  if (!boundary) return { multipart: true, files, fields };
+  const parts = raw.toString('latin1').split(`--${boundary}`);
+  for (const part of parts) {
+    const split = part.indexOf('\r\n\r\n');
+    if (split === -1) continue;
+    const header = part.slice(0, split);
+    let content = part.slice(split + 4);
+    if (content.endsWith('\r\n')) content = content.slice(0, -2);
+    const name = /name="([^"]+)"/.exec(header)?.[1];
+    const filename = /filename="([^"]+)"/.exec(header)?.[1];
+    if (!name) continue;
+    if (filename) {
+      files.push({ name, filename, content: Buffer.from(content, 'latin1') });
+    } else {
+      fields[name] = content;
+    }
+  }
+  return { multipart: true, files, fields, ...fields };
+}
+
 function readBody(req) {
   return new Promise((resolve) => {
     const chunks = [];
     req.on('data', (chunk) => chunks.push(chunk));
     req.on('end', () => {
-      const raw = Buffer.concat(chunks).toString('utf8');
-      resolve(raw ? JSON.parse(raw) : {});
+      const raw = Buffer.concat(chunks);
+      const type = String(req.headers['content-type'] ?? '');
+      if (type.includes('multipart/form-data')) {
+        resolve(parseMultipart(raw, type));
+        return;
+      }
+      const text = raw.toString('utf8');
+      resolve(text ? JSON.parse(text) : {});
     });
   });
 }
@@ -73,6 +111,16 @@ function canManageUsers(token) {
   return token === 'admin-token';
 }
 
+function canManageVehicles(token) {
+  return token === 'manager-token';
+}
+
+function tokenFor(user) {
+  if (user.roles.includes('transport_manager')) return 'manager-token';
+  if (user.roles.includes('clerk')) return 'clerk-token';
+  return 'admin-token';
+}
+
 function findUser(id) {
   return users.find((user) => user.id === id);
 }
@@ -82,13 +130,68 @@ function isAdministratorRole(role) {
 }
 
 const lists = {
-  'vehicle-types': [],
-  'vehicle-groups': [],
-  'fuel-types': [],
+  'vehicle-types': [
+    { id: '01JTYPEVAN000000000000000', list: 'vehicle-types', name: 'Van', active: true },
+  ],
+  'vehicle-groups': [
+    { id: '01JGROUPCOL00000000000000', list: 'vehicle-groups', name: 'Colombo', active: true },
+  ],
+  'fuel-types': [
+    { id: '01JFUELDIESEL000000000000', list: 'fuel-types', name: 'Diesel', active: true },
+  ],
   'expense-categories': [],
   suppliers: [],
   garages: [],
 };
+
+let vehicles = [];
+let files = [];
+let documents = [];
+let imports = [];
+let drivers = [
+  {
+    id: '01JDRIVER00000000000000001',
+    name: 'Nimal Perera',
+    contact_details: '077 000 0000',
+    licence_number: 'B1234567',
+    licence_classes: ['B'],
+    licence_expiry: '2027-06-30',
+    cancelled: false,
+    cancellation_reason: null,
+  },
+];
+let jobs = [];
+
+function expiryStatus(expiresOn) {
+  if (expiresOn < '2026-12-24') return 'expired';
+  if (expiresOn <= '2026-12-31') return 'expiring_7';
+  if (expiresOn <= '2027-01-07') return 'expiring_14';
+  if (expiresOn <= '2027-01-23') return 'expiring_30';
+  return 'ok';
+}
+
+function listItem(list, id) {
+  return lists[list].find((item) => item.id === id);
+}
+
+function vehiclePayload(body, current) {
+  const type = listItem('vehicle-types', body.vehicle_type) ?? current?.vehicle_type;
+  const group = listItem('vehicle-groups', body.vehicle_group) ?? current?.vehicle_group;
+  const fuel = listItem('fuel-types', body.fuel_type) ?? current?.fuel_type;
+  return {
+    id: current?.id ?? `01JVEH${String(vehicles.length).padStart(20, '0')}`,
+    registration_number: String(body.registration_number ?? current?.registration_number ?? ''),
+    vehicle_type: { id: type.id, name: type.name },
+    vehicle_group: { id: group.id, name: group.name },
+    fuel_type: { id: fuel.id, name: fuel.name },
+    ownership: String(body.ownership ?? current?.ownership ?? ''),
+    status: String(body.status ?? current?.status ?? 'available'),
+    tank_size: Number(body.tank_size ?? current?.tank_size ?? 0),
+    current_mileage: Number(body.current_mileage ?? current?.current_mileage ?? 0),
+    cancelled: current?.cancelled ?? false,
+    cancellation_reason: current?.cancellation_reason ?? null,
+  };
+}
 
 let settings = {
   reminder_days: [],
@@ -131,7 +234,7 @@ const server = http.createServer(async (req, res) => {
     }
     return json(res, 200, {
       status: 'authenticated',
-      token: 'clerk-token',
+      token: tokenFor(user),
       token_type: 'Bearer',
       user: { id: 1, name: user.name, email: user.email, roles: user.roles },
     });
@@ -261,7 +364,11 @@ const server = http.createServer(async (req, res) => {
     if (!token) {
       return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
     }
-    if (!canManageUsers(token)) {
+    const readingVehicleList =
+      req.method === 'GET' &&
+      /^\/lists\/(vehicle-types|vehicle-groups|fuel-types)$/.test(path) &&
+      canManageVehicles(token);
+    if (!canManageUsers(token) && !readingVehicleList) {
       return json(res, 403, {
         message: 'This action is unauthorized.',
         code: 'forbidden',
@@ -314,6 +421,376 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && listMatch[3] === 'switch-on') {
       item.active = true;
       return json(res, 200, { item });
+    }
+  }
+
+  if (path === '/files' || path.startsWith('/files/')) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canManageVehicles(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    if (req.method === 'POST' && path === '/files') {
+      const uploaded = Array.isArray(body.files) ? body.files[0] : null;
+      const file = {
+        id: `01JFILE${String(files.length).padStart(19, '0')}`,
+        original_name: uploaded?.filename ?? 'document.pdf',
+        mime: 'application/pdf',
+        size: uploaded?.content?.length ?? 12,
+      };
+      files = [...files, file];
+      return json(res, 201, { file });
+    }
+    const fileMatch = path.match(/^\/files\/([^/]+)(?:\/(link))?$/);
+    if (fileMatch) {
+      const file = files.find((entry) => entry.id === fileMatch[1]);
+      if (!file) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      if (req.method === 'GET' && !fileMatch[2]) {
+        return json(res, 200, { file });
+      }
+      if (req.method === 'POST' && fileMatch[2] === 'link') {
+        return json(res, 200, {
+          link: { url: 'https://example.test/file', expires_at: '2026-12-24T12:00:00Z' },
+        });
+      }
+    }
+  }
+
+  const documentsMatch = path.match(/^\/vehicles\/([^/]+)\/documents(?:\/([^/]+)\/renew)?$/);
+  if (documentsMatch) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canManageVehicles(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    const vehicle = vehicles.find((entry) => entry.id === documentsMatch[1]);
+    if (!vehicle) {
+      return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+    }
+    if (req.method === 'GET' && !documentsMatch[2]) {
+      return json(res, 200, {
+        documents: documents.filter((entry) => entry.vehicle_id === vehicle.id),
+      });
+    }
+    if (req.method === 'POST' && !documentsMatch[2]) {
+      const file = files.find((entry) => entry.id === body.file);
+      const created = {
+        id: `01JDOC${String(documents.length).padStart(20, '0')}`,
+        vehicle_id: vehicle.id,
+        type: String(body.type ?? ''),
+        number: String(body.number ?? ''),
+        starts_on: String(body.starts_on ?? ''),
+        expires_on: String(body.expires_on ?? ''),
+        file: { id: file?.id ?? '', original_name: file?.original_name ?? 'document.pdf' },
+        current: true,
+        expiry_status: expiryStatus(String(body.expires_on ?? '')),
+      };
+      documents = [...documents, created];
+      return json(res, 201, { document: created });
+    }
+    if (req.method === 'POST' && documentsMatch[2]) {
+      const current = documents.find((entry) => entry.id === documentsMatch[2]);
+      if (!current) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      current.current = false;
+      const file = files.find((entry) => entry.id === body.file);
+      const renewed = {
+        id: `01JDOC${String(documents.length).padStart(20, '0')}`,
+        vehicle_id: vehicle.id,
+        type: current.type,
+        number: String(body.number ?? ''),
+        starts_on: String(body.starts_on ?? ''),
+        expires_on: String(body.expires_on ?? ''),
+        file: { id: file?.id ?? '', original_name: file?.original_name ?? 'document.pdf' },
+        current: true,
+        expiry_status: expiryStatus(String(body.expires_on ?? '')),
+      };
+      documents = [...documents, renewed];
+      return json(res, 200, { document: renewed });
+    }
+  }
+
+  if (path === '/vehicles' || path.startsWith('/vehicles/')) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canManageVehicles(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+  }
+
+  if (req.method === 'GET' && path === '/vehicles') {
+    return json(res, 200, { vehicles });
+  }
+
+  if (req.method === 'POST' && path === '/vehicles') {
+    const created = vehiclePayload(body);
+    vehicles = [...vehicles, created];
+    return json(res, 201, { vehicle: created });
+  }
+
+  const vehicleMatch = path.match(/^\/vehicles\/([^/]+)(?:\/(cancel))?$/);
+  if (vehicleMatch) {
+    const vehicle = vehicles.find((entry) => entry.id === vehicleMatch[1]);
+    if (!vehicle) {
+      return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+    }
+    if (req.method === 'GET' && !vehicleMatch[2]) {
+      return json(res, 200, { vehicle });
+    }
+    if (req.method === 'PATCH' && !vehicleMatch[2]) {
+      if (vehicle.cancelled) {
+        return json(res, 409, {
+          message: 'This vehicle is cancelled.',
+          code: 'conflict',
+          errors: {},
+        });
+      }
+      Object.assign(vehicle, vehiclePayload(body, vehicle));
+      return json(res, 200, { vehicle });
+    }
+    if (req.method === 'POST' && vehicleMatch[2] === 'cancel') {
+      vehicle.cancelled = true;
+      vehicle.cancellation_reason = String(body.reason ?? '');
+      return json(res, 200, { vehicle });
+    }
+  }
+
+  if (
+    path === '/drivers' ||
+    path.startsWith('/drivers/') ||
+    path === '/jobs' ||
+    path.startsWith('/jobs/')
+  ) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canManageVehicles(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+  }
+
+  if (req.method === 'GET' && path === '/drivers') {
+    return json(res, 200, { drivers });
+  }
+
+  if (req.method === 'GET' && path === '/jobs') {
+    return json(res, 200, { jobs });
+  }
+
+  if (req.method === 'POST' && path === '/jobs') {
+    const vehicle = vehicles.find((entry) => entry.id === body.vehicle);
+    const driver = drivers.find((entry) => entry.id === body.driver);
+    if (!vehicle || !driver) {
+      return json(res, 422, {
+        message: 'The given data was invalid.',
+        code: 'validation_failed',
+        errors: { vehicle: ['Choose a vehicle that exists.'] },
+      });
+    }
+    if (vehicle.status === 'under_repair') {
+      return json(res, 409, {
+        message: 'This vehicle is under repair.',
+        code: 'conflict',
+        errors: {},
+      });
+    }
+    const created = {
+      id: `01JJOB${String(jobs.length).padStart(20, '0')}`,
+      purpose: String(body.purpose ?? ''),
+      destination: String(body.destination ?? ''),
+      planned_start: String(body.planned_start ?? ''),
+      planned_end: String(body.planned_end ?? ''),
+      vehicle: { id: vehicle.id, registration_number: vehicle.registration_number },
+      driver: { id: driver.id, name: driver.name },
+      warnings_confirmed: Boolean(body.confirm_warnings),
+      cancelled: false,
+      cancellation_reason: null,
+    };
+    jobs = [...jobs, created];
+    return json(res, 201, { job: created });
+  }
+
+  const jobMatch = path.match(/^\/jobs\/([^/]+)(?:\/(cancel))?$/);
+  if (jobMatch) {
+    const job = jobs.find((entry) => entry.id === jobMatch[1]);
+    if (!job) {
+      return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+    }
+    if (req.method === 'GET' && !jobMatch[2]) {
+      return json(res, 200, { job });
+    }
+    if (req.method === 'PATCH' && !jobMatch[2]) {
+      if (job.cancelled) {
+        return json(res, 409, { message: 'This job is cancelled.', code: 'conflict', errors: {} });
+      }
+      const vehicle = vehicles.find((entry) => entry.id === body.vehicle) ?? {
+        id: job.vehicle.id,
+        registration_number: job.vehicle.registration_number,
+      };
+      const driver = drivers.find((entry) => entry.id === body.driver) ?? {
+        id: job.driver.id,
+        name: job.driver.name,
+      };
+      Object.assign(job, {
+        purpose: String(body.purpose ?? job.purpose),
+        destination: String(body.destination ?? job.destination),
+        planned_start: String(body.planned_start ?? job.planned_start),
+        planned_end: String(body.planned_end ?? job.planned_end),
+        vehicle: { id: vehicle.id, registration_number: vehicle.registration_number },
+        driver: { id: driver.id, name: driver.name },
+      });
+      return json(res, 200, { job });
+    }
+    if (req.method === 'POST' && jobMatch[2] === 'cancel') {
+      job.cancelled = true;
+      job.cancellation_reason = String(body.reason ?? '');
+      return json(res, 200, { job });
+    }
+  }
+
+  if (path === '/imports' || path.startsWith('/imports/')) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canManageVehicles(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    if (req.method === 'GET' && path === '/imports') {
+      return json(res, 200, { imports });
+    }
+    const templateMatch = path.match(/^\/imports\/templates\/(vehicles|drivers|documents)$/);
+    if (req.method === 'GET' && templateMatch) {
+      const headers = {
+        vehicles:
+          'registration_number,vehicle_type,vehicle_group,fuel_type,ownership,status,tank_size,current_mileage\n',
+        drivers: 'name,contact_details,licence_number,licence_classes,licence_expiry\n',
+        documents: 'registration_number,type,number,starts_on,expires_on,file_name\n',
+      };
+      const format = url.searchParams.get('format') === 'xlsx' ? 'xlsx' : 'csv';
+      res.writeHead(200, {
+        'Content-Type':
+          format === 'xlsx'
+            ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            : 'text/csv; charset=UTF-8',
+        'Content-Disposition': `attachment; filename="${templateMatch[1]}.${format}"`,
+        'X-Request-Id': '01JABCDEFGHJKMNPQRSTVWXYZ0',
+      });
+      res.end(headers[templateMatch[1]]);
+      return;
+    }
+    const previewMatch = path.match(/^\/imports\/(vehicles|drivers|documents)\/preview$/);
+    const saveMatch = path.match(/^\/imports\/(vehicles|drivers|documents)$/);
+    if (req.method === 'POST' && (previewMatch || saveMatch)) {
+      const kind = (previewMatch ?? saveMatch)[1];
+      const uploaded = Array.isArray(body.files) ? body.files[0] : null;
+      const text = uploaded ? uploaded.content.toString('utf8') : '';
+      const lines = text.split(/\r?\n/).filter((line) => line.trim() !== '');
+      const problems = [];
+      if (lines.length < 2) {
+        problems.push({ row: 2, messages: ['The spreadsheet has no rows to import.'] });
+      } else if (kind === 'vehicles') {
+        const registration = lines[1].split(',')[0];
+        if (vehicles.some((vehicle) => vehicle.registration_number === registration)) {
+          problems.push({ row: 2, messages: ['This registration number is already used.'] });
+        }
+      }
+      if (previewMatch) {
+        return json(res, 200, {
+          kind,
+          can_save: problems.length === 0,
+          problems,
+          rows: problems.length === 0 ? [{ row: 2 }] : [],
+        });
+      }
+      if (problems.length > 0) {
+        return json(res, 422, {
+          message: 'Fix every problem before saving. Nothing was imported.',
+          code: 'validation_failed',
+          errors: { file: ['Fix every problem before saving. Nothing was imported.'] },
+        });
+      }
+      if (kind === 'vehicles') {
+        const cells = lines[1].split(',');
+        vehicles = [
+          ...vehicles,
+          vehiclePayload({
+            registration_number: cells[0],
+            vehicle_type: lists['vehicle-types'][0].id,
+            vehicle_group: lists['vehicle-groups'][0].id,
+            fuel_type: lists['fuel-types'][0].id,
+            ownership: cells[4],
+            status: cells[5] || 'available',
+            tank_size: cells[6],
+            current_mileage: cells[7],
+          }),
+        ];
+      }
+      if (kind === 'drivers') {
+        const cells = lines[1].split(',');
+        drivers = [
+          ...drivers,
+          {
+            id: `01JDRIVER${String(drivers.length).padStart(17, '0')}`,
+            name: cells[0],
+            contact_details: cells[1],
+            licence_number: cells[2],
+            licence_classes: String(cells[3] ?? 'B')
+              .replaceAll('"', '')
+              .split(',')
+              .map((item) => item.trim()),
+            licence_expiry: cells[4],
+            cancelled: false,
+            cancellation_reason: null,
+          },
+        ];
+      }
+      const created = {
+        id: `01JIMPORT${String(imports.length).padStart(17, '0')}`,
+        kind,
+        rows: 1,
+        undone: false,
+        undo_reason: null,
+        can_undo: true,
+      };
+      imports = [created, ...imports];
+      return json(res, 201, { import: created });
+    }
+    const undoMatch = path.match(/^\/imports\/([^/]+)\/undo$/);
+    if (req.method === 'POST' && undoMatch) {
+      const item = imports.find((entry) => entry.id === undoMatch[1]);
+      if (!item) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      item.undone = true;
+      item.can_undo = false;
+      item.undo_reason = String(body.reason ?? '');
+      return json(res, 200, { import: item });
     }
   }
 

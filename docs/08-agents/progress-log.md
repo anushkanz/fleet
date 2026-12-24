@@ -22,3 +22,11 @@ One line per merged issue.
 | 2026-12-24 | #13 | Help centre with JSON articles, search, and a ? button on each screen |
 | 2026-12-24 | #14 | Full-system tests against the real API and staff app |
 | 2026-12-24 | #15 | Deploy workflow and server scripts. Deploy stays off until the owner enables it |
+| 2026-12-24 | #16 | Vehicle records API: unique registration, status and cancel with a reason |
+| 2026-12-24 | #17 | Vehicle screens: search, filters, create, edit, tabs and help |
+| 2026-12-24 | #18 | Driver records API: name, contact, licence and no login |
+| 2026-12-24 | #20 | Vehicle documents and expiry on the vehicle page |
+| 2026-12-24 | #21 | Jobs and assignment rules API |
+| 2026-12-24 | #22 | Job calendar and assignment screens |
+| 2026-12-24 | #19 | No driver screens. Drivers stay API-only |
+| 2026-12-24 | #23 | Spreadsheet import for vehicles, drivers and documents |

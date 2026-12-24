@@ -4,6 +4,54 @@
  */
 
 export interface paths {
+    "/drivers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["driver.index"];
+        put?: never;
+        post: operations["driver.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/drivers/{driver}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["driver.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["driver.update"];
+        trace?: never;
+    };
+    "/drivers/{driver}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["driver.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/failed-jobs": {
         parameters: {
             query?: never;
@@ -126,6 +174,134 @@ export interface paths {
         get: operations["history.index"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["import.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/templates/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["import.template"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/{kind}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["import.preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["import.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/imports/{import}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["import.undo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["job.index"];
+        put?: never;
+        post: operations["job.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/{job}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["job.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["job.update"];
+        trace?: never;
+    };
+    "/jobs/{job}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["job.cancel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -388,6 +564,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["vehicle.index"];
+        put?: never;
+        post: operations["vehicle.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicle}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["vehicle.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["vehicle.update"];
+        trace?: never;
+    };
+    "/vehicles/{vehicle}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["vehicle.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicle}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["vehicleDocument.index"];
+        put?: never;
+        post: operations["vehicleDocument.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicle}/documents/{document}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["vehicleDocument.renew"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -402,6 +658,16 @@ export interface components {
          * @enum {string}
          */
         StaffRole: "super_admin" | "administrator" | "transport_manager" | "clerk" | "senior_manager";
+        /**
+         * VehicleDocumentType
+         * @enum {string}
+         */
+        VehicleDocumentType: "registration" | "insurance" | "revenue_licence" | "emission_test";
+        /**
+         * VehicleStatus
+         * @enum {string}
+         */
+        VehicleStatus: "available" | "in_use" | "under_repair" | "disposed";
     };
     responses: {
         /** @description Validation error */
@@ -464,6 +730,255 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "driver.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        drivers: {
+                            id: string | null;
+                            name: string;
+                            contact_details: string;
+                            licence_number: string;
+                            licence_classes: string[];
+                            licence_expiry: string;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "driver.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        driver: {
+                            id: string | null;
+                            name: string;
+                            contact_details: string;
+                            licence_number: string;
+                            licence_classes: string[];
+                            licence_expiry: string;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "driver.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The driver ulid */
+                driver: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        driver: {
+                            id: string;
+                            name: string;
+                            contact_details: string;
+                            licence_number: string;
+                            licence_classes: string;
+                            licence_expiry: string;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "driver.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The driver ulid */
+                driver: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        driver: {
+                            id: string | null;
+                            name: string;
+                            contact_details: string;
+                            licence_number: string;
+                            licence_classes: string[];
+                            licence_expiry: string;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "driver.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The driver ulid */
+                driver: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        driver: {
+                            id: string | null;
+                            name: string;
+                            contact_details: string;
+                            licence_number: string;
+                            licence_classes: string[];
+                            licence_expiry: string;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "failedJob.index": {
         parameters: {
             query?: never;
@@ -835,6 +1350,581 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "import.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        imports: {
+                            id: string | null;
+                            /** @enum {string} */
+                            kind: "vehicles" | "drivers" | "documents";
+                            rows: number;
+                            undone: boolean;
+                            undo_reason: string | null;
+                            can_undo: boolean;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "import.template": {
+        parameters: {
+            query?: {
+                format?: "csv" | "xlsx";
+            };
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Content-Disposition"?: "attachment; filename=\"vehicles.xlsx\"" | "attachment; filename=\"drivers.xlsx\"" | "attachment; filename=\"documents.xlsx\"";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "import.preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        kind: "vehicles" | "drivers" | "documents";
+                        can_save: boolean;
+                        problems: ({
+                            row: number;
+                            messages: [
+                                "Current mileage must be whole km.",
+                                string[] | [
+                                    "That vehicle group is switched off."
+                                ] | [
+                                    "Choose a vehicle group from the list."
+                                ],
+                                string[] | [
+                                    "That fuel type is switched off."
+                                ] | [
+                                    "Choose a fuel type from the list."
+                                ]
+                            ] | ("Enter the driver name." | "Enter the contact details." | "Enter the licence number." | "Enter at least one licence class." | "Enter the licence expiry as YYYY-MM-DD.")[] | ("Enter a registration number." | "No vehicle has this registration number." | "This vehicle is cancelled." | "Use registration, insurance, revenue_licence or emission_test." | "This document type is repeated for the same vehicle." | "Renew this document instead." | "Enter the document number." | "Enter the start date as YYYY-MM-DD." | "Enter the expiry date as YYYY-MM-DD." | "The expiry date cannot be before the start date." | "Enter the uploaded file name." | "This file name is repeated in the spreadsheet." | "Upload this file before importing." | "More than one unused file has this name.")[];
+                        } | {
+                            /** @constant */
+                            row: 2;
+                            messages: [
+                                "The spreadsheet has no rows to import."
+                            ];
+                        })[];
+                        rows: ({
+                            row: number | unknown;
+                        } & {
+                            [key: string]: unknown;
+                        })[];
+                    } | {
+                        /** @enum {string} */
+                        kind: "vehicles" | "drivers" | "documents";
+                        can_save: boolean;
+                        problems: [
+                            {
+                                /** @constant */
+                                row: 1;
+                                messages: [
+                                    "Use the vehicles template headings." | "Use the drivers template headings." | "Use the documents template headings."
+                                ];
+                            }
+                        ];
+                        rows: string[];
+                    } | {
+                        /** @enum {string} */
+                        kind: "vehicles" | "drivers" | "documents";
+                        can_save: boolean;
+                        problems: [
+                            {
+                                /** @constant */
+                                row: 1;
+                                messages: [
+                                    "The spreadsheet is empty."
+                                ];
+                            }
+                        ];
+                        rows: string[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "import.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        import: {
+                            id: string | null;
+                            /** @enum {string} */
+                            kind: "vehicles" | "drivers" | "documents";
+                            rows: number;
+                            undone: boolean;
+                            undo_reason: string | null;
+                            can_undo: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "import.undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The import ulid */
+                import: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        import: {
+                            id: string | null;
+                            /** @enum {string} */
+                            kind: "vehicles" | "drivers" | "documents";
+                            rows: number;
+                            undone: boolean;
+                            undo_reason: string | null;
+                            can_undo: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "job.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        jobs: {
+                            id: string | null;
+                            purpose: string;
+                            destination: string;
+                            planned_start: string;
+                            planned_end: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            warnings_confirmed: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "job.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        job: {
+                            id: string | null;
+                            purpose: string;
+                            destination: string;
+                            planned_start: string;
+                            planned_end: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            warnings_confirmed: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "job.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The job ulid */
+                job: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        job: {
+                            id: string | null;
+                            purpose: string;
+                            destination: string;
+                            planned_start: string;
+                            planned_end: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            warnings_confirmed: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "job.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The job ulid */
+                job: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        job: {
+                            id: string | null;
+                            purpose: string;
+                            destination: string;
+                            planned_start: string;
+                            planned_end: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            warnings_confirmed: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "job.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The job ulid */
+                job: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        job: {
+                            id: string | null;
+                            purpose: string;
+                            destination: string;
+                            planned_start: string;
+                            planned_end: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            warnings_confirmed: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
         };
     };
@@ -1764,6 +2854,546 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "vehicle.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        vehicles: {
+                            id: string | null;
+                            registration_number: string;
+                            vehicle_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            vehicle_group: {
+                                id: string | null;
+                                name: string;
+                            };
+                            fuel_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            ownership: string;
+                            /** @enum {string} */
+                            status: "available" | "in_use" | "under_repair" | "disposed";
+                            tank_size: number;
+                            current_mileage: number;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "vehicle.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    registration_number: string;
+                    vehicle_type: string;
+                    vehicle_group: string;
+                    fuel_type: string;
+                    ownership: string;
+                    status?: components["schemas"]["VehicleStatus"];
+                    tank_size: number;
+                    current_mileage: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        vehicle: {
+                            id: string | null;
+                            registration_number: string;
+                            vehicle_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            vehicle_group: {
+                                id: string | null;
+                                name: string;
+                            };
+                            fuel_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            ownership: string;
+                            /** @enum {string} */
+                            status: "available" | "in_use" | "under_repair" | "disposed";
+                            tank_size: number;
+                            current_mileage: number;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "vehicle.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The vehicle ulid */
+                vehicle: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        vehicle: {
+                            id: string | null;
+                            registration_number: string;
+                            vehicle_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            vehicle_group: {
+                                id: string | null;
+                                name: string;
+                            };
+                            fuel_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            ownership: string;
+                            /** @enum {string} */
+                            status: "available" | "in_use" | "under_repair" | "disposed";
+                            tank_size: number;
+                            current_mileage: number;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "vehicle.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The vehicle ulid */
+                vehicle: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    registration_number: string;
+                    vehicle_type: string;
+                    vehicle_group: string;
+                    fuel_type: string;
+                    ownership: string;
+                    status: components["schemas"]["VehicleStatus"];
+                    tank_size: number;
+                    current_mileage: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        vehicle: {
+                            id: string | null;
+                            registration_number: string;
+                            vehicle_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            vehicle_group: {
+                                id: string | null;
+                                name: string;
+                            };
+                            fuel_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            ownership: string;
+                            /** @enum {string} */
+                            status: "available" | "in_use" | "under_repair" | "disposed";
+                            tank_size: number;
+                            current_mileage: number;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "vehicle.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The vehicle ulid */
+                vehicle: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        vehicle: {
+                            id: string | null;
+                            registration_number: string;
+                            vehicle_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            vehicle_group: {
+                                id: string | null;
+                                name: string;
+                            };
+                            fuel_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            ownership: string;
+                            /** @enum {string} */
+                            status: "available" | "in_use" | "under_repair" | "disposed";
+                            tank_size: number;
+                            current_mileage: number;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "vehicleDocument.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The vehicle ulid */
+                vehicle: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        documents: {
+                            id: string | null;
+                            /** @enum {string} */
+                            type: "registration" | "insurance" | "revenue_licence" | "emission_test";
+                            number: string;
+                            starts_on: string;
+                            expires_on: string;
+                            file: {
+                                id: string | null;
+                                original_name: string;
+                            };
+                            current: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            /** @enum {string} */
+                            expiry_status: "ok" | "expiring_30" | "expiring_14" | "expiring_7" | "expired";
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "vehicleDocument.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The vehicle ulid */
+                vehicle: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    type: components["schemas"]["VehicleDocumentType"];
+                    number: string;
+                    /** Format: date-time */
+                    starts_on: string;
+                    /** Format: date-time */
+                    expires_on: string;
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        document: {
+                            id: string | null;
+                            /** @enum {string} */
+                            type: "registration" | "insurance" | "revenue_licence" | "emission_test";
+                            number: string;
+                            starts_on: string;
+                            expires_on: string;
+                            file: {
+                                id: string | null;
+                                original_name: string;
+                            };
+                            current: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            /** @enum {string} */
+                            expiry_status: "ok" | "expiring_30" | "expiring_14" | "expiring_7" | "expired";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "vehicleDocument.renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The vehicle ulid */
+                vehicle: string | null;
+                /** @description The document ulid */
+                document: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    number: string;
+                    /** Format: date-time */
+                    starts_on: string;
+                    /** Format: date-time */
+                    expires_on: string;
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        document: {
+                            id: string | null;
+                            /** @enum {string} */
+                            type: "registration" | "insurance" | "revenue_licence" | "emission_test";
+                            number: string;
+                            starts_on: string;
+                            expires_on: string;
+                            file: {
+                                id: string | null;
+                                original_name: string;
+                            };
+                            current: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            /** @enum {string} */
+                            expiry_status: "ok" | "expiring_30" | "expiring_14" | "expiring_7" | "expired";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
 }
