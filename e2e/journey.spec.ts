@@ -7,8 +7,8 @@ import { totp } from './totp';
 const root = path.resolve(import.meta.dirname, '..');
 const apiDir = path.join(root, 'api');
 const logPath = path.join(apiDir, 'storage/logs/laravel.log');
-const appUrl = process.env.E2E_APP_URL ?? 'http://127.0.0.1:3020';
-const apiUrl = process.env.E2E_API_URL ?? 'http://127.0.0.1:8020';
+const appUrl = process.env.E2E_APP_URL ?? 'http://127.0.0.1:3120';
+const apiUrl = process.env.E2E_API_URL ?? 'http://127.0.0.1:8120';
 
 function artisanEnv(): NodeJS.ProcessEnv {
   const appKey = readFileSync(path.join(root, 'e2e/.run/app_key'), 'utf8')
@@ -19,7 +19,7 @@ function artisanEnv(): NodeJS.ProcessEnv {
     ...process.env,
     APP_ENV: 'local',
     APP_KEY: appKey,
-    APP_URL: process.env.E2E_API_URL ?? 'http://127.0.0.1:8020',
+    APP_URL: process.env.E2E_API_URL ?? 'http://127.0.0.1:8120',
     STAFF_APP_URL: appUrl,
     DB_CONNECTION: 'pgsql',
     DB_HOST: '127.0.0.1',

@@ -33,6 +33,7 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - A clerk and a transport manager can list, create and correct trips.
 - A clerk can see vehicles, drivers and jobs that the transport manager created, and cannot edit them. Driver contact and licence details stay with `drivers.manage`.
 - Paper book entry is one line per trip. Each good line is saved on its own. A problem line stays on the screen. A photo of the page is kept as evidence on each trip saved from that page.
+- Unsaved paper book lines stay in the browser for that signed-in person until they are saved or the person signs out. If a save does not get through, it is sent again once with the same Idempotency-Key.
 - After a trip is saved, a notice stays until the transport manager opens that trip and chooses Review. Review clears the notice for the trip and its photo. After review, a clerk cannot correct that trip.
 - Trips are cancelled with a reason, never deleted.
 

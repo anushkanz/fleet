@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Local staff app, API and test ports are set in env so they do not clash with other projects. Local staff is 3100, local API 8100.
+- Unsaved paper book lines stay in the browser for the signed-in person until saved or sign-out. A dropped save is sent again once, without a duplicate trip. The line fields wait until those drafts are loaded so a save is not made with empty fields (#26).
 - Paper book entry: choose a vehicle, enter one trip per line, keep problem lines marked, attach the page photo as evidence, and let a transport manager review a saved trip. A clerk can read vehicles, driver names and jobs. The first trip start must match the vehicle current mileage or give a reason (#25).
 - Trips API: date, vehicle, driver, start and end mileage, details, official or private, and an optional job. End mileage cannot be lower than start. A start that differs from the last end mileage needs a reason. A retry uses an `Idempotency-Key` header. Correcting a trip rechecks the later trips. The vehicle current mileage follows the latest trip (#24).
 - CI squash-merges a green pull request into `develop` even when full-system tests are skipped (#85).

@@ -167,6 +167,7 @@ let drivers = [
 let jobs = [];
 let trips = [];
 const tripKeys = new Map();
+const droppedTripKeys = new Set();
 
 function expiryStatus(expiresOn) {
   if (expiresOn < '2026-12-24') return 'expired';
@@ -242,7 +243,12 @@ const server = http.createServer(async (req, res) => {
       status: 'authenticated',
       token: tokenFor(user),
       token_type: 'Bearer',
-      user: { id: 1, name: user.name, email: user.email, roles: user.roles },
+      user: {
+        id: user.email === 'manager@example.test' ? 3 : 1,
+        name: user.name,
+        email: user.email,
+        roles: user.roles,
+      },
     });
   }
 
@@ -732,6 +738,14 @@ const server = http.createServer(async (req, res) => {
       trips = [...trips, created];
       vehicle.current_mileage = created.end_mileage;
       if (key) tripKeys.set(key, created);
+      if (created.details === 'Connection drop' && key && !droppedTripKeys.has(key)) {
+        droppedTripKeys.add(key);
+        return json(res, 503, {
+          message: 'The system is not answering. Please try again.',
+          code: 'unreachable',
+          errors: {},
+        });
+      }
       return json(res, 201, { trip: created });
     }
     const tripMatch = path.match(/^\/trips\/([^/]+)(?:\/(cancel|review))?$/);
@@ -915,4 +929,5 @@ const server = http.createServer(async (req, res) => {
   json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
 });
 
-server.listen(8010, '127.0.0.1');
+const mockPort = Number(process.env.MOCK_API_PORT ?? '8110');
+server.listen(mockPort, '127.0.0.1');

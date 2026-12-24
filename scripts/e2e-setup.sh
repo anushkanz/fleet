@@ -4,8 +4,8 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 run="$root/e2e/.run"
-api_port="${E2E_API_PORT:-8020}"
-app_port="${E2E_APP_PORT:-3020}"
+api_port="${E2E_API_PORT:-8120}"
+app_port="${E2E_APP_PORT:-3120}"
 db_name="${E2E_DB:-fleet_e2e}"
 api_url="http://127.0.0.1:${api_port}"
 app_url="http://127.0.0.1:${app_port}"

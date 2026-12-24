@@ -44,6 +44,7 @@ export default async function TripsPage({
       )}
       <PaperBook
         key={vehicle?.id ?? 'none'}
+        userId={user.id}
         vehicle={vehicle}
         vehicles={vehicles}
         drivers={drivers}
