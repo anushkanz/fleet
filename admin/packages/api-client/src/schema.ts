@@ -388,6 +388,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["vehicle.index"];
+        put?: never;
+        post: operations["vehicle.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicle}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["vehicle.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["vehicle.update"];
+        trace?: never;
+    };
+    "/vehicles/{vehicle}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["vehicle.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -402,6 +450,11 @@ export interface components {
          * @enum {string}
          */
         StaffRole: "super_admin" | "administrator" | "transport_manager" | "clerk" | "senior_manager";
+        /**
+         * VehicleStatus
+         * @enum {string}
+         */
+        VehicleStatus: "available" | "in_use" | "under_repair" | "disposed";
     };
     responses: {
         /** @description Validation error */
@@ -1764,6 +1817,348 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "vehicle.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        vehicles: {
+                            id: string | null;
+                            registration_number: string;
+                            vehicle_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            vehicle_group: {
+                                id: string | null;
+                                name: string;
+                            };
+                            fuel_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            ownership: string;
+                            /** @enum {string} */
+                            status: "available" | "in_use" | "under_repair" | "disposed";
+                            tank_size: number;
+                            current_mileage: number;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "vehicle.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    registration_number: string;
+                    vehicle_type: string;
+                    vehicle_group: string;
+                    fuel_type: string;
+                    ownership: string;
+                    status?: components["schemas"]["VehicleStatus"];
+                    tank_size: number;
+                    current_mileage: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        vehicle: {
+                            id: string | null;
+                            registration_number: string;
+                            vehicle_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            vehicle_group: {
+                                id: string | null;
+                                name: string;
+                            };
+                            fuel_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            ownership: string;
+                            /** @enum {string} */
+                            status: "available" | "in_use" | "under_repair" | "disposed";
+                            tank_size: number;
+                            current_mileage: number;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "vehicle.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The vehicle ulid */
+                vehicle: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        vehicle: {
+                            id: string | null;
+                            registration_number: string;
+                            vehicle_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            vehicle_group: {
+                                id: string | null;
+                                name: string;
+                            };
+                            fuel_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            ownership: string;
+                            /** @enum {string} */
+                            status: "available" | "in_use" | "under_repair" | "disposed";
+                            tank_size: number;
+                            current_mileage: number;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "vehicle.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The vehicle ulid */
+                vehicle: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    registration_number: string;
+                    vehicle_type: string;
+                    vehicle_group: string;
+                    fuel_type: string;
+                    ownership: string;
+                    status: components["schemas"]["VehicleStatus"];
+                    tank_size: number;
+                    current_mileage: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        vehicle: {
+                            id: string | null;
+                            registration_number: string;
+                            vehicle_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            vehicle_group: {
+                                id: string | null;
+                                name: string;
+                            };
+                            fuel_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            ownership: string;
+                            /** @enum {string} */
+                            status: "available" | "in_use" | "under_repair" | "disposed";
+                            tank_size: number;
+                            current_mileage: number;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "vehicle.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The vehicle ulid */
+                vehicle: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        vehicle: {
+                            id: string | null;
+                            registration_number: string;
+                            vehicle_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            vehicle_group: {
+                                id: string | null;
+                                name: string;
+                            };
+                            fuel_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            ownership: string;
+                            /** @enum {string} */
+                            status: "available" | "in_use" | "under_repair" | "disposed";
+                            tank_size: number;
+                            current_mileage: number;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
 }

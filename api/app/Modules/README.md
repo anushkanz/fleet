@@ -1,6 +1,6 @@
 # Modules
 
-One folder per business area. A module holds its own models, actions, requests, resources, controllers and routes.
+One folder per business area. A module holds its own models, actions, requests, resources, controllers and routes. Current modules: Access, History, Lists, Files, Operations, Vehicles.
 
 - Controllers validate, authorise, call one Action and return a Resource.
 - Actions make the change, inside a database transaction.

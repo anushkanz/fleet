@@ -22,3 +22,4 @@ One line per merged issue.
 | 2026-12-24 | #13 | Help centre with JSON articles, search, and a ? button on each screen |
 | 2026-12-24 | #14 | Full-system tests against the real API and staff app |
 | 2026-12-24 | #15 | Deploy workflow and server scripts. Deploy stays off until the owner enables it |
+| 2026-12-24 | #16 | Vehicle records API: unique registration, status and cancel with a reason |

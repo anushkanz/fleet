@@ -11,6 +11,7 @@
 | [05-modules/files](05-modules/files.md) | Private file storage |
 | [05-modules/history](05-modules/history.md) | Change history |
 | [05-modules/lists](05-modules/lists.md) | Lists and settings |
+| [05-modules/vehicles](05-modules/vehicles.md) | Vehicle records |
 | [05-modules/staff-app](05-modules/staff-app.md) | Staff app |
 | [05-modules/help](05-modules/help.md) | Help articles and the help screens |
 | [06-testing](06-testing/strategy.md) | What is tested, where |
