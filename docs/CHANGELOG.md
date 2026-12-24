@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Driver records API: name, contact details, licence number, classes and expiry. Drivers have no login. Personal details need `drivers.manage`. Drivers are cancelled with a reason, never deleted (#18).
 - Vehicle screens: list with search and filters, create and edit, a vehicle page with tabs, and a help article (#17).
 - Vehicle records API: registration, type, group, fuel type, ownership, status, tank size and mileage. Registration is unique ignoring spaces, hyphens and case. Vehicles are cancelled with a reason, never deleted (#16).
 - Project plan, build loop and automated tests.
