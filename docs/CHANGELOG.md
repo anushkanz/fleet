@@ -20,3 +20,4 @@
 - Queues through Horizon, a scheduler heartbeat on the health check, and a failed job list for administrators (#12).
 - Help centre: JSON articles, search, a ? button on each screen, and a CI check that every screen has an article (#13).
 - Full-system tests: start the API and staff app without Docker, then sign in as a super admin, create a clerk, and let the clerk set a password and sign in (#14).
+- Deploy from `main`: GitHub builds a package, the server unpacks it, switches a link and reloads. Deploy stays off until `DEPLOY_ENABLED` is `true` (#15).

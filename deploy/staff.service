@@ -1,0 +1,19 @@
+# /etc/systemd/system/fleet-staff.service
+[Unit]
+Description=Fleet staff app
+After=network.target
+
+[Service]
+User=fleetdeploy
+Group=fleetdeploy
+WorkingDirectory=/var/www/fleet/current/staff/apps/admin
+Environment=NODE_ENV=production
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3000
+Environment=API_BASE_URL=http://127.0.0.1:8000
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
