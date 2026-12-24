@@ -96,6 +96,7 @@ class CreateVehicleDocument
             'expires_on' => $document->expires_on->toDateString(),
             'file' => $document->file->ulid,
             'current' => $document->current,
+            'cancelled' => $document->cancelled_at !== null,
         ];
     }
 }

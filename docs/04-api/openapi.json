@@ -1337,6 +1337,815 @@
                 }
             }
         },
+        "/imports": {
+            "get": {
+                "operationId": "import.index",
+                "tags": [
+                    "Import"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "imports": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "kind": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "vehicles",
+                                                            "drivers",
+                                                            "documents"
+                                                        ]
+                                                    },
+                                                    "rows": {
+                                                        "type": "integer",
+                                                        "minimum": 0
+                                                    },
+                                                    "undone": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "undo_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "can_undo": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "kind",
+                                                    "rows",
+                                                    "undone",
+                                                    "undo_reason",
+                                                    "can_undo"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "imports"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/imports/templates/{kind}": {
+            "get": {
+                "operationId": "import.template",
+                "tags": [
+                    "Import"
+                ],
+                "parameters": [
+                    {
+                        "name": "kind",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "format",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "csv",
+                                "xlsx"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "text/csv; charset=UTF-8": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Content-Disposition": {
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "attachment; filename=\"vehicles.xlsx\"",
+                                        "attachment; filename=\"drivers.xlsx\"",
+                                        "attachment; filename=\"documents.xlsx\""
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/imports/{kind}/preview": {
+            "post": {
+                "operationId": "import.preview",
+                "tags": [
+                    "Import"
+                ],
+                "parameters": [
+                    {
+                        "name": "kind",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "kind": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "vehicles",
+                                                        "drivers",
+                                                        "documents"
+                                                    ]
+                                                },
+                                                "can_save": {
+                                                    "type": "boolean"
+                                                },
+                                                "problems": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "row": {
+                                                                        "type": "number"
+                                                                    },
+                                                                    "messages": {
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "Enter a registration number.",
+                                                                                        "This registration number is repeated in the spreadsheet.",
+                                                                                        "This registration number is already used."
+                                                                                    ]
+                                                                                },
+                                                                                "prefixItems": [
+                                                                                    {
+                                                                                        "type": "string",
+                                                                                        "const": "Current mileage must be whole km."
+                                                                                    },
+                                                                                    {
+                                                                                        "anyOf": [
+                                                                                            {
+                                                                                                "type": "array",
+                                                                                                "items": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "minItems": 0,
+                                                                                                "maxItems": 0
+                                                                                            },
+                                                                                            {
+                                                                                                "type": "array",
+                                                                                                "prefixItems": [
+                                                                                                    {
+                                                                                                        "type": "string",
+                                                                                                        "const": "That vehicle group is switched off."
+                                                                                                    }
+                                                                                                ],
+                                                                                                "minItems": 1,
+                                                                                                "maxItems": 1
+                                                                                            },
+                                                                                            {
+                                                                                                "type": "array",
+                                                                                                "prefixItems": [
+                                                                                                    {
+                                                                                                        "type": "string",
+                                                                                                        "const": "Choose a vehicle group from the list."
+                                                                                                    }
+                                                                                                ],
+                                                                                                "minItems": 1,
+                                                                                                "maxItems": 1
+                                                                                            }
+                                                                                        ]
+                                                                                    },
+                                                                                    {
+                                                                                        "anyOf": [
+                                                                                            {
+                                                                                                "type": "array",
+                                                                                                "items": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "minItems": 0,
+                                                                                                "maxItems": 0
+                                                                                            },
+                                                                                            {
+                                                                                                "type": "array",
+                                                                                                "prefixItems": [
+                                                                                                    {
+                                                                                                        "type": "string",
+                                                                                                        "const": "That fuel type is switched off."
+                                                                                                    }
+                                                                                                ],
+                                                                                                "minItems": 1,
+                                                                                                "maxItems": 1
+                                                                                            },
+                                                                                            {
+                                                                                                "type": "array",
+                                                                                                "prefixItems": [
+                                                                                                    {
+                                                                                                        "type": "string",
+                                                                                                        "const": "Choose a fuel type from the list."
+                                                                                                    }
+                                                                                                ],
+                                                                                                "minItems": 1,
+                                                                                                "maxItems": 1
+                                                                                            }
+                                                                                        ]
+                                                                                    }
+                                                                                ],
+                                                                                "minItems": 3
+                                                                            },
+                                                                            {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "Enter the driver name.",
+                                                                                        "Enter the contact details.",
+                                                                                        "Enter the licence number.",
+                                                                                        "Enter at least one licence class.",
+                                                                                        "Enter the licence expiry as YYYY-MM-DD."
+                                                                                    ]
+                                                                                }
+                                                                            },
+                                                                            {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "Enter a registration number.",
+                                                                                        "No vehicle has this registration number.",
+                                                                                        "This vehicle is cancelled.",
+                                                                                        "Use registration, insurance, revenue_licence or emission_test.",
+                                                                                        "This document type is repeated for the same vehicle.",
+                                                                                        "Renew this document instead.",
+                                                                                        "Enter the document number.",
+                                                                                        "Enter the start date as YYYY-MM-DD.",
+                                                                                        "Enter the expiry date as YYYY-MM-DD.",
+                                                                                        "The expiry date cannot be before the start date.",
+                                                                                        "Enter the uploaded file name.",
+                                                                                        "This file name is repeated in the spreadsheet.",
+                                                                                        "Upload this file before importing.",
+                                                                                        "More than one unused file has this name."
+                                                                                    ]
+                                                                                }
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "row",
+                                                                    "messages"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "row": {
+                                                                        "type": "integer",
+                                                                        "const": 2
+                                                                    },
+                                                                    "messages": {
+                                                                        "type": "array",
+                                                                        "prefixItems": [
+                                                                            {
+                                                                                "type": "string",
+                                                                                "const": "The spreadsheet has no rows to import."
+                                                                            }
+                                                                        ],
+                                                                        "minItems": 1,
+                                                                        "maxItems": 1
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "row",
+                                                                    "messages"
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                "rows": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "row": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "number"
+                                                                    },
+                                                                    {}
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "row"
+                                                        ],
+                                                        "additionalProperties": {}
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "kind",
+                                                "can_save",
+                                                "problems",
+                                                "rows"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "kind": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "vehicles",
+                                                        "drivers",
+                                                        "documents"
+                                                    ]
+                                                },
+                                                "can_save": {
+                                                    "type": "boolean"
+                                                },
+                                                "problems": {
+                                                    "type": "array",
+                                                    "prefixItems": [
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "row": {
+                                                                    "type": "integer",
+                                                                    "const": 1
+                                                                },
+                                                                "messages": {
+                                                                    "type": "array",
+                                                                    "prefixItems": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "Use the vehicles template headings.",
+                                                                                "Use the drivers template headings.",
+                                                                                "Use the documents template headings."
+                                                                            ]
+                                                                        }
+                                                                    ],
+                                                                    "minItems": 1,
+                                                                    "maxItems": 1
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "row",
+                                                                "messages"
+                                                            ]
+                                                        }
+                                                    ],
+                                                    "minItems": 1,
+                                                    "maxItems": 1
+                                                },
+                                                "rows": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "minItems": 0,
+                                                    "maxItems": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "kind",
+                                                "can_save",
+                                                "problems",
+                                                "rows"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "kind": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "vehicles",
+                                                        "drivers",
+                                                        "documents"
+                                                    ]
+                                                },
+                                                "can_save": {
+                                                    "type": "boolean"
+                                                },
+                                                "problems": {
+                                                    "type": "array",
+                                                    "prefixItems": [
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "row": {
+                                                                    "type": "integer",
+                                                                    "const": 1
+                                                                },
+                                                                "messages": {
+                                                                    "type": "array",
+                                                                    "prefixItems": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "const": "The spreadsheet is empty."
+                                                                        }
+                                                                    ],
+                                                                    "minItems": 1,
+                                                                    "maxItems": 1
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "row",
+                                                                "messages"
+                                                            ]
+                                                        }
+                                                    ],
+                                                    "minItems": 1,
+                                                    "maxItems": 1
+                                                },
+                                                "rows": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "minItems": 0,
+                                                    "maxItems": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "kind",
+                                                "can_save",
+                                                "problems",
+                                                "rows"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/imports/{kind}": {
+            "post": {
+                "operationId": "import.store",
+                "tags": [
+                    "Import"
+                ],
+                "parameters": [
+                    {
+                        "name": "kind",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "import": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "kind": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "vehicles",
+                                                        "drivers",
+                                                        "documents"
+                                                    ]
+                                                },
+                                                "rows": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "undone": {
+                                                    "type": "boolean"
+                                                },
+                                                "undo_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "can_undo": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "kind",
+                                                "rows",
+                                                "undone",
+                                                "undo_reason",
+                                                "can_undo"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "import"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/imports/{import}/undo": {
+            "post": {
+                "operationId": "import.undo",
+                "tags": [
+                    "Import"
+                ],
+                "parameters": [
+                    {
+                        "name": "import",
+                        "in": "path",
+                        "required": true,
+                        "description": "The import ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "import": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "kind": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "vehicles",
+                                                        "drivers",
+                                                        "documents"
+                                                    ]
+                                                },
+                                                "rows": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "undone": {
+                                                    "type": "boolean"
+                                                },
+                                                "undo_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "can_undo": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "kind",
+                                                "rows",
+                                                "undone",
+                                                "undo_reason",
+                                                "can_undo"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "import"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/jobs": {
             "get": {
                 "operationId": "job.index",
@@ -5318,6 +6127,15 @@
                                                     "current": {
                                                         "type": "boolean"
                                                     },
+                                                    "cancelled": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "cancellation_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "expiry_status": {
                                                         "type": "string",
                                                         "enum": [
@@ -5337,6 +6155,8 @@
                                                     "expires_on",
                                                     "file",
                                                     "current",
+                                                    "cancelled",
+                                                    "cancellation_reason",
                                                     "expiry_status"
                                                 ]
                                             }
@@ -5491,6 +6311,15 @@
                                                 "current": {
                                                     "type": "boolean"
                                                 },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "expiry_status": {
                                                     "type": "string",
                                                     "enum": [
@@ -5510,6 +6339,8 @@
                                                 "expires_on",
                                                 "file",
                                                 "current",
+                                                "cancelled",
+                                                "cancellation_reason",
                                                 "expiry_status"
                                             ]
                                         }
@@ -5676,6 +6507,15 @@
                                                 "current": {
                                                     "type": "boolean"
                                                 },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "expiry_status": {
                                                     "type": "string",
                                                     "enum": [
@@ -5695,6 +6535,8 @@
                                                 "expires_on",
                                                 "file",
                                                 "current",
+                                                "cancelled",
+                                                "cancellation_reason",
                                                 "expiry_status"
                                             ]
                                         }

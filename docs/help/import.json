@@ -1,0 +1,7 @@
+{
+  "id": "import",
+  "title": "Import",
+  "summary": "Import vehicles, drivers and documents from a spreadsheet.",
+  "screens": ["/import"],
+  "body": "Open Import to add vehicles, drivers or documents from a spreadsheet. Only a transport manager can open this screen.\n\nDownload the vehicles, drivers or documents template as CSV or Excel. Fill one row for each record. Use the list names for vehicle type, group and fuel type. Separate driver licence classes with commas.\n\nDocuments still need a file. Upload the files first, then put each file name in the documents spreadsheet.\n\nChoose the spreadsheet and Preview. Every problem is listed by row. Nothing is saved until every row is valid. Then choose the same spreadsheet and Import. The import is all or nothing.\n\nA registration number that already exists stops the whole import. An existing driver licence number does not.\n\nUndo an import while it is unused. It is used after a later edit, a job, a trip, a renewed document, or any later change. Undo needs a reason and cancels the imported records. Records are never deleted."
+}

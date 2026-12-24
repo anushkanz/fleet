@@ -24,6 +24,7 @@ Vehicle records and the staff screens.
 - Every change is kept in the history.
 - Documents: registration, insurance, revenue licence and emission test. Each has a number, start date, expiry date and file.
 - Renewing keeps the old document as history. There is one current document of each type.
+- An unused document import can be undone. The document is cancelled with a reason and kept as history.
 - The API marks a current document as expired, expiring in 7 days, expiring in 14 days, expiring in 30 days, or ok. Dates are Asia/Colombo.
 - The staff app lists vehicles with search and filters for status, type and group. The vehicle page has Details and Documents tabs.
 - A transport manager can read vehicle types, groups and fuel types so the screens can offer those lists.
