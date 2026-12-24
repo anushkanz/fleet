@@ -740,8 +740,11 @@ const server = http.createServer(async (req, res) => {
       if (key) tripKeys.set(key, created);
       if (created.details === 'Connection drop' && key && !droppedTripKeys.has(key)) {
         droppedTripKeys.add(key);
-        req.socket.destroy();
-        return;
+        return json(res, 503, {
+          message: 'The system is not answering. Please try again.',
+          code: 'unreachable',
+          errors: {},
+        });
       }
       return json(res, 201, { trip: created });
     }

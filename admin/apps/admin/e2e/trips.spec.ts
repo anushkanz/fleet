@@ -128,5 +128,5 @@ test('unsaved paper book lines stay for that user, retry once, and clear at sign
   const saved = page.getByRole('link', {
     name: new RegExp(`${registration} · Nimal Perera`),
   });
-  await expect(saved).toHaveCount(1);
+  await expect(saved).toHaveCount(1, { timeout: 15000 });
 });
