@@ -5,8 +5,8 @@ Playwright runs against the real API and staff app. `scripts/e2e-setup.sh` start
 | | |
 | --- | --- |
 | Database | `fleet_e2e`, emptied at the start of a run |
-| API | http://127.0.0.1:8020 |
-| Staff app | http://127.0.0.1:3020 |
+| API | http://127.0.0.1:8120 |
+| Staff app | http://127.0.0.1:3120 |
 | Data | Made-up names and `@example.test` emails only |
 
 The journey:

@@ -929,4 +929,5 @@ const server = http.createServer(async (req, res) => {
   json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
 });
 
-server.listen(8010, '127.0.0.1');
+const mockPort = Number(process.env.MOCK_API_PORT ?? '8110');
+server.listen(mockPort, '127.0.0.1');

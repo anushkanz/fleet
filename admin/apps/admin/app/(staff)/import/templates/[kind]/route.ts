@@ -9,7 +9,7 @@ export async function GET(request: Request, context: { params: Promise<{ kind: s
 
   const { kind } = await context.params;
   const format = new URL(request.url).searchParams.get('format') === 'xlsx' ? 'xlsx' : 'csv';
-  const baseUrl = process.env.API_BASE_URL ?? 'http://127.0.0.1:8000';
+  const baseUrl = process.env.API_BASE_URL ?? 'http://127.0.0.1:8100';
   const response = await fetch(`${baseUrl}/api/v1/imports/templates/${kind}?format=${format}`, {
     headers: { Authorization: `Bearer ${token}` },
     cache: 'no-store',
