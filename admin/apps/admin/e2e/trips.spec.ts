@@ -36,7 +36,7 @@ test('a transport manager can enter a paper book line, attach a photo and review
     .getByRole('navigation', { name: 'Staff' })
     .getByRole('link', { name: 'Trips' })
     .click();
-  await expect(page.getByRole('heading', { name: 'Trips' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
   await page.getByLabel('Vehicle').selectOption({ label: registration });
   await expect(page.getByLabel('Start km line 1')).toHaveValue('12000');
   await page.getByLabel('Photo of the page').setInputFiles({
@@ -65,5 +65,5 @@ test('a clerk can open trips and cannot review', async ({ page }) => {
     .getByRole('navigation', { name: 'Staff' })
     .getByRole('link', { name: 'Trips' })
     .click();
-  await expect(page.getByRole('heading', { name: 'Trips' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
 });
