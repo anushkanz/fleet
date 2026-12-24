@@ -12,7 +12,7 @@ Driver profiles. Drivers have no login.
 
 - Fields: name, contact details, licence number, licence classes and licence expiry.
 - Contact details and licence classes are stored as entered. There is no separate login, email or password.
-- Licence expiry is a business date in Asia/Colombo.
+- Licence expiry is a business date in Asia/Colombo. A licence is valid through that date and expired only after it.
 - Personal details are visible only with `drivers.manage`. Every other role is refused.
 - Only a transport manager can change drivers.
 - Cancelled with a reason, never deleted. A cancelled driver cannot be edited.

@@ -96,7 +96,7 @@ jobs:
         run: |
           sudo systemctl start postgresql
           sudo -u postgres psql -c "CREATE ROLE fleet LOGIN PASSWORD 'fleet' CREATEDB" -c "CREATE DATABASE fleet_test OWNER fleet"
-          sudo apt-get update -q && sudo apt-get install -yq redis-server
+          sudo apt-get update -q && sudo apt-get install -yq redis-server postgresql-contrib
       - if: steps.part.outputs.exists
         working-directory: api
         run: composer install --no-interaction --prefer-dist --no-progress
@@ -197,7 +197,7 @@ jobs:
         run: |
           sudo systemctl start postgresql
           sudo -u postgres psql -c "CREATE ROLE fleet LOGIN PASSWORD 'fleet' CREATEDB" -c "CREATE DATABASE fleet_e2e OWNER fleet"
-          sudo apt-get update -q && sudo apt-get install -yq redis-server
+          sudo apt-get update -q && sudo apt-get install -yq redis-server postgresql-contrib
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: admin/package.json

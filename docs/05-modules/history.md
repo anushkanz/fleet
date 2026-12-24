@@ -8,4 +8,4 @@ Every business change is kept: who, when, old value, new value, reason and reque
 
 - There is no route to edit or delete history.
 - Dates in the filter are calendar days in Asia/Colombo.
-- User create, edit, deactivate, reactivate, invitation resend, two-step reset and super admin creation are recorded now. List, settings, file uploads, vehicle records, vehicle documents and driver records are recorded too. Later modules write to the same history.
+- User create, edit, deactivate, reactivate, invitation resend, two-step reset and super admin creation are recorded now. List, settings, file uploads, vehicle records, vehicle documents, driver records and jobs are recorded too. Later modules write to the same history.

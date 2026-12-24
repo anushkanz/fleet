@@ -26,6 +26,11 @@ class ApiErrors
             return self::make($e->status() ?? 403, 'forbidden', 'You do not have permission to do this.');
         }
 
+        if ($e instanceof ConfirmationRequiredException) {
+            return self::make(409, 'conflict', $e->getMessage(), ['warnings' => $e->warnings])
+                ->withHeaders($e->getHeaders());
+        }
+
         if ($e instanceof HttpExceptionInterface) {
             [$code, $message] = match ($e->getStatusCode()) {
                 403 => ['forbidden', 'You do not have permission to do this.'],
