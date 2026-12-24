@@ -7,6 +7,7 @@ use App\Modules\Access\Http\SignOutController;
 use App\Modules\Access\Http\TwoFactorChallengeController;
 use App\Modules\Access\Http\TwoFactorSetupController;
 use App\Modules\Access\Http\UserController;
+use App\Modules\Drivers\Http\DriverController;
 use App\Modules\Files\Http\FileController;
 use App\Modules\History\Http\HistoryController;
 use App\Modules\Lists\Enums\ListName;
@@ -53,4 +54,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('vehicles/{vehicle}', [VehicleController::class, 'show']);
     Route::patch('vehicles/{vehicle}', [VehicleController::class, 'update']);
     Route::post('vehicles/{vehicle}/cancel', [VehicleController::class, 'cancel']);
+    Route::get('drivers', [DriverController::class, 'index']);
+    Route::post('drivers', [DriverController::class, 'store']);
+    Route::get('drivers/{driver}', [DriverController::class, 'show']);
+    Route::patch('drivers/{driver}', [DriverController::class, 'update']);
+    Route::post('drivers/{driver}/cancel', [DriverController::class, 'cancel']);
 });

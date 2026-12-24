@@ -24,3 +24,4 @@ One line per merged issue.
 | 2026-12-24 | #15 | Deploy workflow and server scripts. Deploy stays off until the owner enables it |
 | 2026-12-24 | #16 | Vehicle records API: unique registration, status and cancel with a reason |
 | 2026-12-24 | #17 | Vehicle screens: search, filters, create, edit, tabs and help |
+| 2026-12-24 | #18 | Driver records API: name, contact, licence and no login |

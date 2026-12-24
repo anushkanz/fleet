@@ -1,0 +1,19 @@
+# Drivers
+
+Driver profiles. Drivers have no login.
+
+| Method | Path | Who | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/drivers` | `drivers.manage` | List drivers, including cancelled ones |
+| `GET` | `/api/v1/drivers/{id}` | `drivers.manage` | Open one driver |
+| `POST` | `/api/v1/drivers` | `drivers.manage` | Create a driver |
+| `PATCH` | `/api/v1/drivers/{id}` | `drivers.manage` | Edit a driver that is not cancelled |
+| `POST` | `/api/v1/drivers/{id}/cancel` | `drivers.manage` | Cancel with a reason. There is no delete route |
+
+- Fields: name, contact details, licence number, licence classes and licence expiry.
+- Contact details and licence classes are stored as entered. There is no separate login, email or password.
+- Licence expiry is a business date in Asia/Colombo.
+- Personal details are visible only with `drivers.manage`. Every other role is refused.
+- Only a transport manager can change drivers.
+- Cancelled with a reason, never deleted. A cancelled driver cannot be edited.
+- Every change is kept in the history.
