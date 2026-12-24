@@ -32,7 +32,7 @@ export function StaffShell({ user, children }: { user: StaffUser; children: Reac
           </button>
         </form>
       </aside>
-      <div className="p-4 md:p-8">{children}</div>
+      <div className="min-w-0 p-4 md:p-8">{children}</div>
     </div>
   );
 }

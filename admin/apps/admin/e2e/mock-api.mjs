@@ -122,6 +122,19 @@ const lists = {
 let vehicles = [];
 let files = [];
 let documents = [];
+let drivers = [
+  {
+    id: '01JDRIVER00000000000000001',
+    name: 'Nimal Perera',
+    contact_details: '077 000 0000',
+    licence_number: 'B1234567',
+    licence_classes: ['B'],
+    licence_expiry: '2027-06-30',
+    cancelled: false,
+    cancellation_reason: null,
+  },
+];
+let jobs = [];
 
 function expiryStatus(expiresOn) {
   if (expiresOn < '2026-12-24') return 'expired';
@@ -530,6 +543,103 @@ const server = http.createServer(async (req, res) => {
       vehicle.cancelled = true;
       vehicle.cancellation_reason = String(body.reason ?? '');
       return json(res, 200, { vehicle });
+    }
+  }
+
+  if (
+    path === '/drivers' ||
+    path.startsWith('/drivers/') ||
+    path === '/jobs' ||
+    path.startsWith('/jobs/')
+  ) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canManageVehicles(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+  }
+
+  if (req.method === 'GET' && path === '/drivers') {
+    return json(res, 200, { drivers });
+  }
+
+  if (req.method === 'GET' && path === '/jobs') {
+    return json(res, 200, { jobs });
+  }
+
+  if (req.method === 'POST' && path === '/jobs') {
+    const vehicle = vehicles.find((entry) => entry.id === body.vehicle);
+    const driver = drivers.find((entry) => entry.id === body.driver);
+    if (!vehicle || !driver) {
+      return json(res, 422, {
+        message: 'The given data was invalid.',
+        code: 'validation_failed',
+        errors: { vehicle: ['Choose a vehicle that exists.'] },
+      });
+    }
+    if (vehicle.status === 'under_repair') {
+      return json(res, 409, {
+        message: 'This vehicle is under repair.',
+        code: 'conflict',
+        errors: {},
+      });
+    }
+    const created = {
+      id: `01JJOB${String(jobs.length).padStart(20, '0')}`,
+      purpose: String(body.purpose ?? ''),
+      destination: String(body.destination ?? ''),
+      planned_start: String(body.planned_start ?? ''),
+      planned_end: String(body.planned_end ?? ''),
+      vehicle: { id: vehicle.id, registration_number: vehicle.registration_number },
+      driver: { id: driver.id, name: driver.name },
+      warnings_confirmed: Boolean(body.confirm_warnings),
+      cancelled: false,
+      cancellation_reason: null,
+    };
+    jobs = [...jobs, created];
+    return json(res, 201, { job: created });
+  }
+
+  const jobMatch = path.match(/^\/jobs\/([^/]+)(?:\/(cancel))?$/);
+  if (jobMatch) {
+    const job = jobs.find((entry) => entry.id === jobMatch[1]);
+    if (!job) {
+      return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+    }
+    if (req.method === 'GET' && !jobMatch[2]) {
+      return json(res, 200, { job });
+    }
+    if (req.method === 'PATCH' && !jobMatch[2]) {
+      if (job.cancelled) {
+        return json(res, 409, { message: 'This job is cancelled.', code: 'conflict', errors: {} });
+      }
+      const vehicle = vehicles.find((entry) => entry.id === body.vehicle) ?? {
+        id: job.vehicle.id,
+        registration_number: job.vehicle.registration_number,
+      };
+      const driver = drivers.find((entry) => entry.id === body.driver) ?? {
+        id: job.driver.id,
+        name: job.driver.name,
+      };
+      Object.assign(job, {
+        purpose: String(body.purpose ?? job.purpose),
+        destination: String(body.destination ?? job.destination),
+        planned_start: String(body.planned_start ?? job.planned_start),
+        planned_end: String(body.planned_end ?? job.planned_end),
+        vehicle: { id: vehicle.id, registration_number: vehicle.registration_number },
+        driver: { id: driver.id, name: driver.name },
+      });
+      return json(res, 200, { job });
+    }
+    if (req.method === 'POST' && jobMatch[2] === 'cancel') {
+      job.cancelled = true;
+      job.cancellation_reason = String(body.reason ?? '');
+      return json(res, 200, { job });
     }
   }
 

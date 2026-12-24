@@ -1,6 +1,6 @@
 # How we work: the build loop
 
-The owner asked to carry on. The loop is running. M0 has merged to `main`. The next issue is #21.
+The owner asked to carry on. The loop is running. M0 has merged to `main`. The next issue is #22.
 
 ```text
  1. Fix first   develop red, or an open pull request red?  -> fix it before anything else

@@ -1,6 +1,6 @@
 # Jobs
 
-Job records and assignment rules. There are no job screens in this issue.
+Job records, assignment rules and the staff screens.
 
 | Method | Path | Who | Purpose |
 | --- | --- | --- | --- |
@@ -22,3 +22,4 @@ Job records and assignment rules. There are no job screens in this issue.
 - Overlap is also a database exclusion constraint, so two people cannot double-book a vehicle or a driver.
 - A vehicle with no current insurance or revenue licence, a disposed vehicle, a cancelled vehicle, or a cancelled driver can be assigned after the transport manager confirms the warning. The same person confirms. There is no second approver.
 - Missing warning confirmation returns `409` with the warning list. Send `confirm_warnings` to continue.
+- The staff app shows a calendar by vehicle and by driver. The assign form lists why a vehicle or driver is blocked or needs a warning. Assign, change and cancel go through the API.
