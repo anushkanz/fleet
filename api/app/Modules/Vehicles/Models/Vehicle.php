@@ -21,6 +21,7 @@ use Illuminate\Support\Str;
  * @property VehicleStatus $status
  * @property int $tank_size
  * @property int $current_mileage
+ * @property int|null $weekly_quota_hundredths
  * @property Carbon|null $cancelled_at
  * @property string|null $cancellation_reason
  * @property-read ListItem $vehicleType
@@ -40,6 +41,7 @@ class Vehicle extends Model
         'status',
         'tank_size',
         'current_mileage',
+        'weekly_quota_hundredths',
         'cancelled_at',
         'cancellation_reason',
     ];
@@ -65,6 +67,7 @@ class Vehicle extends Model
             'status' => VehicleStatus::class,
             'tank_size' => 'integer',
             'current_mileage' => 'integer',
+            'weekly_quota_hundredths' => 'integer',
             'cancelled_at' => 'datetime',
         ];
     }

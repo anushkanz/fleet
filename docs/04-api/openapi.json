@@ -1218,6 +1218,948 @@
                 }
             }
         },
+        "/fuel": {
+            "get": {
+                "operationId": "fuelRecord.index",
+                "tags": [
+                    "FuelRecord"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "fuel": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "date": {
+                                                        "type": "string"
+                                                    },
+                                                    "vehicle": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "registration_number": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "registration_number"
+                                                        ]
+                                                    },
+                                                    "mileage": {
+                                                        "type": "integer"
+                                                    },
+                                                    "litres": {
+                                                        "type": "string"
+                                                    },
+                                                    "cost": {
+                                                        "type": "integer"
+                                                    },
+                                                    "full_tank": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "method": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "card",
+                                                            "coupon",
+                                                            "cash"
+                                                        ]
+                                                    },
+                                                    "card_last_four": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "km_per_litre": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "warnings": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "code": {
+                                                                            "type": "string",
+                                                                            "const": "tank_size"
+                                                                        },
+                                                                        "message": {
+                                                                            "type": "string",
+                                                                            "const": "Litres exceed the tank size."
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "code",
+                                                                        "message"
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "code": {
+                                                                            "type": "string",
+                                                                            "const": "unusual_use"
+                                                                        },
+                                                                        "message": {
+                                                                            "type": "string",
+                                                                            "const": "Km per litre is lower than an earlier full-tank fill."
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "code",
+                                                                        "message"
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "code": {
+                                                                            "type": "string",
+                                                                            "const": "weekly_quota"
+                                                                        },
+                                                                        "message": {
+                                                                            "type": "string",
+                                                                            "const": "This fill goes over the weekly quota."
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "code",
+                                                                        "message"
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    },
+                                                    "cancelled": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "cancellation_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "date",
+                                                    "vehicle",
+                                                    "mileage",
+                                                    "litres",
+                                                    "cost",
+                                                    "full_tank",
+                                                    "method",
+                                                    "card_last_four",
+                                                    "km_per_litre",
+                                                    "warnings",
+                                                    "cancelled",
+                                                    "cancellation_reason"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "fuel"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "fuelRecord.store",
+                "tags": [
+                    "FuelRecord"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "fuel": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "date": {
+                                                    "type": "string"
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number"
+                                                    ]
+                                                },
+                                                "mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "litres": {
+                                                    "type": "string"
+                                                },
+                                                "cost": {
+                                                    "type": "integer"
+                                                },
+                                                "full_tank": {
+                                                    "type": "boolean"
+                                                },
+                                                "method": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "card",
+                                                        "coupon",
+                                                        "cash"
+                                                    ]
+                                                },
+                                                "card_last_four": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "km_per_litre": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "warnings": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "tank_size"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "Litres exceed the tank size."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "unusual_use"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "Km per litre is lower than an earlier full-tank fill."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "weekly_quota"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "This fill goes over the weekly quota."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "date",
+                                                "vehicle",
+                                                "mileage",
+                                                "litres",
+                                                "cost",
+                                                "full_tank",
+                                                "method",
+                                                "card_last_four",
+                                                "km_per_litre",
+                                                "warnings",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "fuel"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/fuel/{fuel}": {
+            "get": {
+                "operationId": "fuelRecord.show",
+                "tags": [
+                    "FuelRecord"
+                ],
+                "parameters": [
+                    {
+                        "name": "fuel",
+                        "in": "path",
+                        "required": true,
+                        "description": "The fuel ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "fuel": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "date": {
+                                                    "type": "string"
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number"
+                                                    ]
+                                                },
+                                                "mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "litres": {
+                                                    "type": "string"
+                                                },
+                                                "cost": {
+                                                    "type": "integer"
+                                                },
+                                                "full_tank": {
+                                                    "type": "boolean"
+                                                },
+                                                "method": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "card",
+                                                        "coupon",
+                                                        "cash"
+                                                    ]
+                                                },
+                                                "card_last_four": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "km_per_litre": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "warnings": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "tank_size"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "Litres exceed the tank size."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "unusual_use"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "Km per litre is lower than an earlier full-tank fill."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "weekly_quota"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "This fill goes over the weekly quota."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "date",
+                                                "vehicle",
+                                                "mileage",
+                                                "litres",
+                                                "cost",
+                                                "full_tank",
+                                                "method",
+                                                "card_last_four",
+                                                "km_per_litre",
+                                                "warnings",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "fuel"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "fuelRecord.update",
+                "tags": [
+                    "FuelRecord"
+                ],
+                "parameters": [
+                    {
+                        "name": "fuel",
+                        "in": "path",
+                        "required": true,
+                        "description": "The fuel ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "fuel": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "date": {
+                                                    "type": "string"
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number"
+                                                    ]
+                                                },
+                                                "mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "litres": {
+                                                    "type": "string"
+                                                },
+                                                "cost": {
+                                                    "type": "integer"
+                                                },
+                                                "full_tank": {
+                                                    "type": "boolean"
+                                                },
+                                                "method": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "card",
+                                                        "coupon",
+                                                        "cash"
+                                                    ]
+                                                },
+                                                "card_last_four": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "km_per_litre": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "warnings": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "tank_size"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "Litres exceed the tank size."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "unusual_use"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "Km per litre is lower than an earlier full-tank fill."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "weekly_quota"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "This fill goes over the weekly quota."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "date",
+                                                "vehicle",
+                                                "mileage",
+                                                "litres",
+                                                "cost",
+                                                "full_tank",
+                                                "method",
+                                                "card_last_four",
+                                                "km_per_litre",
+                                                "warnings",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "fuel"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/fuel/{fuel}/cancel": {
+            "post": {
+                "operationId": "fuelRecord.cancel",
+                "tags": [
+                    "FuelRecord"
+                ],
+                "parameters": [
+                    {
+                        "name": "fuel",
+                        "in": "path",
+                        "required": true,
+                        "description": "The fuel ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "fuel": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "date": {
+                                                    "type": "string"
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number"
+                                                    ]
+                                                },
+                                                "mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "litres": {
+                                                    "type": "string"
+                                                },
+                                                "cost": {
+                                                    "type": "integer"
+                                                },
+                                                "full_tank": {
+                                                    "type": "boolean"
+                                                },
+                                                "method": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "card",
+                                                        "coupon",
+                                                        "cash"
+                                                    ]
+                                                },
+                                                "card_last_four": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "km_per_litre": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "warnings": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "tank_size"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "Litres exceed the tank size."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "unusual_use"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "Km per litre is lower than an earlier full-tank fill."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "code": {
+                                                                        "type": "string",
+                                                                        "const": "weekly_quota"
+                                                                    },
+                                                                    "message": {
+                                                                        "type": "string",
+                                                                        "const": "This fill goes over the weekly quota."
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "code",
+                                                                    "message"
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "date",
+                                                "vehicle",
+                                                "mileage",
+                                                "litres",
+                                                "cost",
+                                                "full_tank",
+                                                "method",
+                                                "card_last_four",
+                                                "km_per_litre",
+                                                "warnings",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "fuel"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/health": {
             "get": {
                 "operationId": "operations.health",
@@ -6705,6 +7647,12 @@
                                                     "current_mileage": {
                                                         "type": "integer"
                                                     },
+                                                    "weekly_quota_litres": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "cancelled": {
                                                         "type": "boolean"
                                                     },
@@ -6725,6 +7673,7 @@
                                                     "status",
                                                     "tank_size",
                                                     "current_mileage",
+                                                    "weekly_quota_litres",
                                                     "cancelled",
                                                     "cancellation_reason"
                                                 ]
@@ -6804,6 +7753,12 @@
                                     "current_mileage": {
                                         "type": "integer",
                                         "minimum": 0
+                                    },
+                                    "weekly_quota_litres": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
                                     }
                                 },
                                 "required": [
@@ -6911,6 +7866,12 @@
                                                 "current_mileage": {
                                                     "type": "integer"
                                                 },
+                                                "weekly_quota_litres": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "cancelled": {
                                                     "type": "boolean"
                                                 },
@@ -6931,6 +7892,7 @@
                                                 "status",
                                                 "tank_size",
                                                 "current_mileage",
+                                                "weekly_quota_litres",
                                                 "cancelled",
                                                 "cancellation_reason"
                                             ]
@@ -7086,6 +8048,12 @@
                                                 "current_mileage": {
                                                     "type": "integer"
                                                 },
+                                                "weekly_quota_litres": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "cancelled": {
                                                     "type": "boolean"
                                                 },
@@ -7106,6 +8074,7 @@
                                                 "status",
                                                 "tank_size",
                                                 "current_mileage",
+                                                "weekly_quota_litres",
                                                 "cancelled",
                                                 "cancellation_reason"
                                             ]
@@ -7201,6 +8170,12 @@
                                     "current_mileage": {
                                         "type": "integer",
                                         "minimum": 0
+                                    },
+                                    "weekly_quota_litres": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
                                     }
                                 },
                                 "required": [
@@ -7309,6 +8284,12 @@
                                                 "current_mileage": {
                                                     "type": "integer"
                                                 },
+                                                "weekly_quota_litres": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "cancelled": {
                                                     "type": "boolean"
                                                 },
@@ -7329,6 +8310,7 @@
                                                 "status",
                                                 "tank_size",
                                                 "current_mileage",
+                                                "weekly_quota_litres",
                                                 "cancelled",
                                                 "cancellation_reason"
                                             ]
@@ -7506,6 +8488,12 @@
                                                 "current_mileage": {
                                                     "type": "integer"
                                                 },
+                                                "weekly_quota_litres": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "cancelled": {
                                                     "type": "boolean"
                                                 },
@@ -7526,6 +8514,7 @@
                                                 "status",
                                                 "tank_size",
                                                 "current_mileage",
+                                                "weekly_quota_litres",
                                                 "cancelled",
                                                 "cancellation_reason"
                                             ]

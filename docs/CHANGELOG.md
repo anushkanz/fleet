@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fuel records API: date, mileage, litres, cost, full tank or not, and card, coupon or cash. Only the last four digits of a card are kept. Km per litre is calculated between full-tank fills. A fill that exceeds the tank, drops km per litre, or goes over a weekly quota is saved with a warning (#27).
 - Local staff app, API and test ports are set in env so they do not clash with other projects. Local staff is 3100, local API 8100.
 - Unsaved paper book lines stay in the browser for the signed-in person until saved or sign-out. A dropped save is sent again once, without a duplicate trip. The line fields wait until those drafts are loaded so a save is not made with empty fields (#26).
 - Paper book entry: choose a vehicle, enter one trip per line, keep problem lines marked, attach the page photo as evidence, and let a transport manager review a saved trip. A clerk can read vehicles, driver names and jobs. The first trip start must match the vehicle current mileage or give a reason (#25).

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Vehicles\Actions;
 
+use App\Modules\Fuel\Support\FuelLitres;
 use App\Modules\History\Actions\RecordHistory;
 use App\Modules\Lists\Enums\ListName;
 use App\Modules\Vehicles\Enums\VehicleStatus;
@@ -19,7 +20,7 @@ class CreateVehicle
     ) {}
 
     /**
-     * @param  array{registration_number: string, vehicle_type: string, vehicle_group: string, fuel_type: string, ownership: string, status?: string, tank_size: int, current_mileage: int}  $input
+     * @param  array{registration_number: string, vehicle_type: string, vehicle_group: string, fuel_type: string, ownership: string, status?: string, tank_size: int, current_mileage: int, weekly_quota_litres?: mixed}  $input
      */
     public function handle(array $input): Vehicle
     {
@@ -42,6 +43,7 @@ class CreateVehicle
                 'status' => VehicleStatus::from($input['status'] ?? VehicleStatus::Available->value),
                 'tank_size' => $input['tank_size'],
                 'current_mileage' => $input['current_mileage'],
+                'weekly_quota_hundredths' => $this->quotaHundredths($input['weekly_quota_litres'] ?? null),
             ]);
 
             $vehicle->load(['vehicleType', 'vehicleGroup', 'fuelType']);
@@ -78,7 +80,17 @@ class CreateVehicle
             'status' => $vehicle->status->value,
             'tank_size' => $vehicle->tank_size,
             'current_mileage' => $vehicle->current_mileage,
+            'weekly_quota_litres' => $vehicle->weekly_quota_hundredths === null ? null : FuelLitres::format($vehicle->weekly_quota_hundredths),
             'cancelled' => $vehicle->isCancelled(),
         ];
+    }
+
+    private function quotaHundredths(mixed $litres): ?int
+    {
+        if ($litres === null || $litres === '') {
+            return null;
+        }
+
+        return FuelLitres::hundredths($litres);
     }
 }

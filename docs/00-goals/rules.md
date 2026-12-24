@@ -47,6 +47,20 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - Planned start and end are dates with times. Times are stored in UTC. Business time is Asia/Colombo.
 - One office, one project. The transport manager assigns directly. Warning confirmation is not a second approval step.
 
+## Fuel
+
+- A clerk and a transport manager can list, create and correct fuel records. A clerk can correct a fuel record until it is reviewed.
+- A fuel fill stands alone. It is not tied to a trip.
+- The fuel date is a calendar date in Asia/Colombo. Mileage is whole km. Cost is whole cents in LKR. Litres may have up to two decimal places.
+- A fill records litres, cost, whether the tank was full, and the method: card, coupon or cash.
+- A card payment must include the last four digits. Only those four digits are kept.
+- A coupon payment stores the method only.
+- Km per litre after two full-tank fills is `(second mileage − first mileage) ÷ every litre added after the first full tank, including part fills`.
+- If litres exceed the tank size, the fill is saved and a warning is shown.
+- Unusual use is any drop in km per litre against that vehicle's earlier full-tank fills. The fill is saved and a warning is shown.
+- A transport manager may set an optional weekly quota on a vehicle. The week is Monday to Sunday in Asia/Colombo. Going over the quota warns and does not stop the fill.
+- Fuel records are cancelled with a reason, never deleted.
+
 ## Money
 
 - Every expense needs an invoice. Without one the payment still goes through, but it shows as **Invoice missing** and the transport manager is reminded every day until it is added.
