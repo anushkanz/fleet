@@ -484,6 +484,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vehicles/{vehicle}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["vehicleDocument.index"];
+        put?: never;
+        post: operations["vehicleDocument.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicle}/documents/{document}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["vehicleDocument.renew"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -498,6 +530,11 @@ export interface components {
          * @enum {string}
          */
         StaffRole: "super_admin" | "administrator" | "transport_manager" | "clerk" | "senior_manager";
+        /**
+         * VehicleDocumentType
+         * @enum {string}
+         */
+        VehicleDocumentType: "registration" | "insurance" | "revenue_licence" | "emission_test";
         /**
          * VehicleStatus
          * @enum {string}
@@ -2434,6 +2471,198 @@ export interface operations {
                             current_mileage: number;
                             cancelled: boolean;
                             cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "vehicleDocument.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The vehicle ulid */
+                vehicle: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        documents: {
+                            id: string | null;
+                            /** @enum {string} */
+                            type: "registration" | "insurance" | "revenue_licence" | "emission_test";
+                            number: string;
+                            starts_on: string;
+                            expires_on: string;
+                            file: {
+                                id: string | null;
+                                original_name: string;
+                            };
+                            current: boolean;
+                            /** @enum {string} */
+                            expiry_status: "ok" | "expiring_30" | "expiring_14" | "expiring_7" | "expired";
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "vehicleDocument.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The vehicle ulid */
+                vehicle: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    type: components["schemas"]["VehicleDocumentType"];
+                    number: string;
+                    /** Format: date-time */
+                    starts_on: string;
+                    /** Format: date-time */
+                    expires_on: string;
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        document: {
+                            id: string | null;
+                            /** @enum {string} */
+                            type: "registration" | "insurance" | "revenue_licence" | "emission_test";
+                            number: string;
+                            starts_on: string;
+                            expires_on: string;
+                            file: {
+                                id: string | null;
+                                original_name: string;
+                            };
+                            current: boolean;
+                            /** @enum {string} */
+                            expiry_status: "ok" | "expiring_30" | "expiring_14" | "expiring_7" | "expired";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "vehicleDocument.renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The vehicle ulid */
+                vehicle: string | null;
+                /** @description The document ulid */
+                document: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    number: string;
+                    /** Format: date-time */
+                    starts_on: string;
+                    /** Format: date-time */
+                    expires_on: string;
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        document: {
+                            id: string | null;
+                            /** @enum {string} */
+                            type: "registration" | "insurance" | "revenue_licence" | "emission_test";
+                            number: string;
+                            starts_on: string;
+                            expires_on: string;
+                            file: {
+                                id: string | null;
+                                original_name: string;
+                            };
+                            current: boolean;
+                            /** @enum {string} */
+                            expiry_status: "ok" | "expiring_30" | "expiring_14" | "expiring_7" | "expired";
                         };
                     };
                 };

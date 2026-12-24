@@ -65,8 +65,14 @@ function readBody(req) {
     const chunks = [];
     req.on('data', (chunk) => chunks.push(chunk));
     req.on('end', () => {
-      const raw = Buffer.concat(chunks).toString('utf8');
-      resolve(raw ? JSON.parse(raw) : {});
+      const raw = Buffer.concat(chunks);
+      const type = String(req.headers['content-type'] ?? '');
+      if (type.includes('multipart/form-data')) {
+        resolve({ multipart: true });
+        return;
+      }
+      const text = raw.toString('utf8');
+      resolve(text ? JSON.parse(text) : {});
     });
   });
 }
@@ -114,6 +120,16 @@ const lists = {
 };
 
 let vehicles = [];
+let files = [];
+let documents = [];
+
+function expiryStatus(expiresOn) {
+  if (expiresOn < '2026-12-24') return 'expired';
+  if (expiresOn <= '2026-12-31') return 'expiring_7';
+  if (expiresOn <= '2027-01-07') return 'expiring_14';
+  if (expiresOn <= '2027-01-23') return 'expiring_30';
+  return 'ok';
+}
 
 function listItem(list, id) {
   return lists[list].find((item) => item.id === id);
@@ -366,6 +382,104 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && listMatch[3] === 'switch-on') {
       item.active = true;
       return json(res, 200, { item });
+    }
+  }
+
+  if (path === '/files' || path.startsWith('/files/')) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canManageVehicles(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    if (req.method === 'POST' && path === '/files') {
+      const file = {
+        id: `01JFILE${String(files.length).padStart(19, '0')}`,
+        original_name: 'document.pdf',
+        mime: 'application/pdf',
+        size: 12,
+      };
+      files = [...files, file];
+      return json(res, 201, { file });
+    }
+    const fileMatch = path.match(/^\/files\/([^/]+)(?:\/(link))?$/);
+    if (fileMatch) {
+      const file = files.find((entry) => entry.id === fileMatch[1]);
+      if (!file) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      if (req.method === 'GET' && !fileMatch[2]) {
+        return json(res, 200, { file });
+      }
+      if (req.method === 'POST' && fileMatch[2] === 'link') {
+        return json(res, 200, {
+          link: { url: 'https://example.test/file', expires_at: '2026-12-24T12:00:00Z' },
+        });
+      }
+    }
+  }
+
+  const documentsMatch = path.match(/^\/vehicles\/([^/]+)\/documents(?:\/([^/]+)\/renew)?$/);
+  if (documentsMatch) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canManageVehicles(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    const vehicle = vehicles.find((entry) => entry.id === documentsMatch[1]);
+    if (!vehicle) {
+      return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+    }
+    if (req.method === 'GET' && !documentsMatch[2]) {
+      return json(res, 200, {
+        documents: documents.filter((entry) => entry.vehicle_id === vehicle.id),
+      });
+    }
+    if (req.method === 'POST' && !documentsMatch[2]) {
+      const file = files.find((entry) => entry.id === body.file);
+      const created = {
+        id: `01JDOC${String(documents.length).padStart(20, '0')}`,
+        vehicle_id: vehicle.id,
+        type: String(body.type ?? ''),
+        number: String(body.number ?? ''),
+        starts_on: String(body.starts_on ?? ''),
+        expires_on: String(body.expires_on ?? ''),
+        file: { id: file?.id ?? '', original_name: file?.original_name ?? 'document.pdf' },
+        current: true,
+        expiry_status: expiryStatus(String(body.expires_on ?? '')),
+      };
+      documents = [...documents, created];
+      return json(res, 201, { document: created });
+    }
+    if (req.method === 'POST' && documentsMatch[2]) {
+      const current = documents.find((entry) => entry.id === documentsMatch[2]);
+      if (!current) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      current.current = false;
+      const file = files.find((entry) => entry.id === body.file);
+      const renewed = {
+        id: `01JDOC${String(documents.length).padStart(20, '0')}`,
+        vehicle_id: vehicle.id,
+        type: current.type,
+        number: String(body.number ?? ''),
+        starts_on: String(body.starts_on ?? ''),
+        expires_on: String(body.expires_on ?? ''),
+        file: { id: file?.id ?? '', original_name: file?.original_name ?? 'document.pdf' },
+        current: true,
+        expiry_status: expiryStatus(String(body.expires_on ?? '')),
+      };
+      documents = [...documents, renewed];
+      return json(res, 200, { document: renewed });
     }
   }
 

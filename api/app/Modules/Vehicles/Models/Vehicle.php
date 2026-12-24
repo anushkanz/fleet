@@ -6,6 +6,7 @@ use App\Modules\Lists\Models\ListItem;
 use App\Modules\Vehicles\Enums\VehicleStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -89,5 +90,11 @@ class Vehicle extends Model
     public function fuelType(): BelongsTo
     {
         return $this->belongsTo(ListItem::class, 'fuel_type_id');
+    }
+
+    /** @return HasMany<VehicleDocument, $this> */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(VehicleDocument::class);
     }
 }

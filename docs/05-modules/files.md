@@ -12,5 +12,5 @@ Private file storage for documents, invoices and expenses.
 - The type is checked from the file contents, not from the name.
 - There is no delete route. Files stay with the record they belong to.
 - A super admin and an administrator cannot upload or open files. They do not change trips, expenses or documents.
-- The staff app has a shared upload field. Later screens use it. The browser never talks to storage.
+- The staff app has a shared upload field. Vehicle documents use it. The browser never talks to storage.
 - Every upload is kept in the history.

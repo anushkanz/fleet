@@ -9,6 +9,9 @@ Vehicle records and the staff screens.
 | `POST` | `/api/v1/vehicles` | `vehicles.manage` | Create a vehicle |
 | `PATCH` | `/api/v1/vehicles/{id}` | `vehicles.manage` | Edit a vehicle that is not cancelled |
 | `POST` | `/api/v1/vehicles/{id}/cancel` | `vehicles.manage` | Cancel with a reason. There is no delete route |
+| `GET` | `/api/v1/vehicles/{id}/documents` | `documents.manage` | List current and previous documents |
+| `POST` | `/api/v1/vehicles/{id}/documents` | `documents.manage` | Add the first current document of a type |
+| `POST` | `/api/v1/vehicles/{id}/documents/{document}/renew` | `documents.manage` | Renew a current document and keep the old one |
 
 - Fields: registration number, type, group, fuel type, ownership, status, tank size and current mileage.
 - Type, group and fuel type are active items from the lists. A vehicle may keep a list item that was switched off later.
@@ -19,5 +22,8 @@ Vehicle records and the staff screens.
 - Cancelled with a reason, never deleted. A cancelled vehicle cannot be edited.
 - Only a transport manager can change vehicles. A clerk cannot.
 - Every change is kept in the history.
-- The staff app lists vehicles with search and filters for status, type and group. The vehicle page has Details and Documents tabs. Documents is filled by a later issue.
+- Documents: registration, insurance, revenue licence and emission test. Each has a number, start date, expiry date and file.
+- Renewing keeps the old document as history. There is one current document of each type.
+- The API marks a current document as expired, expiring in 7 days, expiring in 14 days, expiring in 30 days, or ok. Dates are Asia/Colombo.
+- The staff app lists vehicles with search and filters for status, type and group. The vehicle page has Details and Documents tabs.
 - A transport manager can read vehicle types, groups and fuel types so the screens can offer those lists.
