@@ -11,7 +11,6 @@ async function signInManager(page: import('@playwright/test').Page) {
 test('a transport manager can assign, change and cancel a job from the calendar', async ({
   page,
 }, testInfo) => {
-  test.setTimeout(90_000);
   const registration = `WP JOB ${testInfo.project.name}`;
 
   await signInManager(page);
@@ -86,7 +85,7 @@ test('a transport manager can assign, change and cancel a job from the calendar'
 
   await page.getByRole('link', { name: 'Back to jobs' }).click();
   await page.getByRole('link', { name: 'By vehicle' }).click();
-  await expect(page.getByText(registration)).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: registration, exact: true })).toBeVisible();
 });
 
 test('a clerk cannot open the jobs screen', async ({ page }) => {

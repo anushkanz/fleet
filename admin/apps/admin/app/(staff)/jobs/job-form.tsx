@@ -24,7 +24,7 @@ export function JobForm({
   const [state, formAction, pending] = useActionState(action, null);
 
   return (
-    <form action={formAction} className="grid max-w-md gap-4">
+    <form action={formAction} className="grid max-w-md min-w-0 gap-4">
       {state && (
         <Notice look={state.warnings.length > 0 ? 'warning' : 'danger'}>
           <p>{state.message}</p>
@@ -64,7 +64,7 @@ export function JobForm({
           name="vehicle"
           required
           defaultValue={job?.vehicle.id ?? vehicles[0]?.id}
-          className="min-h-11 rounded-control border border-line bg-surface px-3"
+          className="min-h-11 w-full max-w-full rounded-control border border-line bg-surface px-3"
         >
           {vehicles.map((vehicle) => (
             <option key={vehicle.id} value={vehicle.id}>
@@ -74,7 +74,7 @@ export function JobForm({
         </select>
       </div>
       {vehicles.some((vehicle) => vehicle.notes.length > 0) && (
-        <ul className="grid gap-1 text-sm text-muted">
+        <ul className="grid min-w-0 gap-1 text-sm break-words text-muted">
           {vehicles
             .filter((vehicle) => vehicle.notes.some((note) => note.startsWith('This ')))
             .map((vehicle) => (
@@ -93,7 +93,7 @@ export function JobForm({
           name="driver"
           required
           defaultValue={job?.driver.id ?? drivers[0]?.id}
-          className="min-h-11 rounded-control border border-line bg-surface px-3"
+          className="min-h-11 w-full max-w-full rounded-control border border-line bg-surface px-3"
         >
           {drivers.map((driver) => (
             <option key={driver.id} value={driver.id}>

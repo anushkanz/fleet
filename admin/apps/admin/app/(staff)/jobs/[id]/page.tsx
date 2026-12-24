@@ -41,7 +41,7 @@ export default async function JobPage({
   const choices = await loadAssignmentChoices(api);
 
   return (
-    <main className="grid gap-6">
+    <main className="grid min-w-0 gap-6">
       <ScreenHeading title={job.purpose} screen="/jobs/{id}" />
       {done && doneMessages[done] && <Notice look="success">{doneMessages[done]}</Notice>}
       <dl className="grid gap-2 text-sm">

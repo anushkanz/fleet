@@ -45,7 +45,7 @@ export default async function JobsPage({
       : vehicles.map((vehicle) => ({ id: vehicle.id, label: vehicle.registration_number }));
 
   return (
-    <main className="grid gap-6">
+    <main className="grid min-w-0 gap-6">
       <ScreenHeading
         title="Jobs"
         screen="/jobs"
@@ -90,7 +90,7 @@ export default async function JobsPage({
       {rows.length === 0 ? (
         <p className="text-muted">{by === 'driver' ? 'No drivers yet.' : 'No vehicles yet.'}</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="min-w-0 overflow-x-auto">
           <table className="min-w-full border-collapse text-sm">
             <thead>
               <tr>

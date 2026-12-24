@@ -16,7 +16,7 @@ export default async function NewJobPage() {
   const choices = await loadAssignmentChoices(api);
 
   return (
-    <main className="grid gap-6">
+    <main className="grid min-w-0 gap-6">
       <ScreenHeading title="Assign job" screen="/jobs/new" />
       {choices.vehicles.length === 0 || choices.drivers.length === 0 ? (
         <p className="text-muted">Add a vehicle and a driver before assigning a job.</p>
