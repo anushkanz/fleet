@@ -1,6 +1,6 @@
 # Vehicles
 
-Vehicle records. Screens come in a later issue.
+Vehicle records and the staff screens.
 
 | Method | Path | Who | Purpose |
 | --- | --- | --- | --- |
@@ -19,3 +19,5 @@ Vehicle records. Screens come in a later issue.
 - Cancelled with a reason, never deleted. A cancelled vehicle cannot be edited.
 - Only a transport manager can change vehicles. A clerk cannot.
 - Every change is kept in the history.
+- The staff app lists vehicles with search and filters for status, type and group. The vehicle page has Details and Documents tabs. Documents is filled by a later issue.
+- A transport manager can read vehicle types, groups and fuel types so the screens can offer those lists.

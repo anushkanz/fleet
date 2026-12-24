@@ -36,6 +36,8 @@ it('does not let a clerk open users, or a senior manager change records', () => 
   expect(canOpen('clerk', '/lists')).toBe(false);
   expect(canOpen('clerk', '/settings')).toBe(false);
   expect(canOpen('transport_manager', '/lists')).toBe(false);
+  expect(canOpen('transport_manager', '/vehicles/new')).toBe(true);
+  expect(canOpen('clerk', '/vehicles')).toBe(false);
   expect(canOpen('senior_manager', '/settings')).toBe(false);
 });
 
