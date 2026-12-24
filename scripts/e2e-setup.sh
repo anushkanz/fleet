@@ -78,9 +78,9 @@ if [[ -f "$root/api/.env" ]]; then
 fi
 
 if [[ ! -f "$run/app_key" ]]; then
-  (cd "$root/api" && php artisan key:generate --show) >"$run/app_key"
+  (cd "$root/api" && php artisan --no-ansi key:generate --show) >"$run/app_key"
 fi
-app_key="$(tr -d '\n' <"$run/app_key")"
+app_key="$(python3 -c 'import pathlib,re,sys; print(re.sub(r"\x1b\[[0-9;]*m", "", pathlib.Path(sys.argv[1]).read_text()).strip())' "$run/app_key")"
 
 cat >"$root/api/.env" <<EOF
 APP_NAME=Fleet
@@ -153,8 +153,8 @@ redis-cli -n 8 FLUSHDB >/dev/null
 
 (
   cd "$root/api"
-  php artisan migrate:fresh --seed --force --no-interaction
-  php artisan fleet:scheduler-heartbeat
+  php artisan --no-ansi migrate:fresh --seed --force --no-interaction
+  php artisan --no-ansi fleet:scheduler-heartbeat
 )
 
 mkdir -p "$root/api/storage/logs"

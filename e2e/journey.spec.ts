@@ -11,7 +11,9 @@ const appUrl = process.env.E2E_APP_URL ?? 'http://127.0.0.1:3020';
 const apiUrl = process.env.E2E_API_URL ?? 'http://127.0.0.1:8020';
 
 function artisanEnv(): NodeJS.ProcessEnv {
-  const appKey = readFileSync(path.join(root, 'e2e/.run/app_key'), 'utf8').trim();
+  const appKey = readFileSync(path.join(root, 'e2e/.run/app_key'), 'utf8')
+    .replace(/\u001b\[[0-9;]*m/g, '')
+    .trim();
 
   return {
     ...process.env,
@@ -39,12 +41,13 @@ function artisanEnv(): NodeJS.ProcessEnv {
 function createSuperAdmin(email: string): string {
   const output = execFileSync(
     'php',
-    ['artisan', 'fleet:create-super-admin', email, '--name=E2E Super Admin', '--generate'],
+    ['artisan', '--no-ansi', 'fleet:create-super-admin', email, '--name=E2E Super Admin', '--generate'],
     { cwd: apiDir, env: artisanEnv(), encoding: 'utf8' },
   );
-  const match = output.match(/Password \(shown once, store it in your password manager\): (\S+)/);
+  const plain = output.replace(/\u001b\[[0-9;]*m/g, '');
+  const match = plain.match(/Password \(shown once, store it in your password manager\): (\S+)/);
   if (!match) {
-    throw new Error(`The super admin password was not printed.\n${output}`);
+    throw new Error(`The super admin password was not printed.\n${plain}`);
   }
   return match[1]!;
 }
