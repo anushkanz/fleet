@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Modules\Trips\Http;
+
+use App\Models\User;
+use App\Modules\Access\Enums\StaffPermission;
+use App\Modules\Trips\Actions\SaveTrip;
+use App\Modules\Trips\Enums\MismatchReason;
+use App\Modules\Trips\Enums\TripUse;
+use App\Modules\Trips\Models\Trip;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+class TripController
+{
+    public function index(Request $request): JsonResponse
+    {
+        $this->authorizeTrips($request);
+
+        $trips = Trip::query()->with(['vehicle', 'driver', 'job'])->orderBy('trip_date')->orderBy('id')->get();
+
+        return response()->json([
+            'trips' => $trips->map(fn (Trip $trip): array => $this->payload($trip))->values(),
+        ]);
+    }
+
+    public function show(Request $request, Trip $trip): JsonResponse
+    {
+        $this->authorizeTrips($request);
+
+        $trip->load(['vehicle', 'driver', 'job']);
+
+        return response()->json(['trip' => $this->payload($trip)]);
+    }
+
+    public function store(Request $request, SaveTrip $action): JsonResponse
+    {
+        $this->authorizeTrips($request);
+
+        $user = $request->user();
+        abort_unless($user instanceof User, 401);
+
+        [$trip, $created] = $action->create($this->validated($request), $user, $this->idempotencyKey($request));
+
+        if (! $created) {
+            return response()->json(['trip' => $this->payload($trip)]);
+        }
+
+        return response()->json(['trip' => $this->payload($trip)], 201);
+    }
+
+    public function update(Request $request, Trip $trip, SaveTrip $action): JsonResponse
+    {
+        $this->authorizeTrips($request);
+
+        return response()->json(['trip' => $this->payload($action->update($trip, $this->validated($request)))]);
+    }
+
+    public function cancel(Request $request, Trip $trip, SaveTrip $action): JsonResponse
+    {
+        $this->authorizeTrips($request);
+
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:255'],
+        ]);
+
+        return response()->json(['trip' => $this->payload($action->cancel($trip, $validated['reason']))]);
+    }
+
+    private function authorizeTrips(Request $request): void
+    {
+        $user = $request->user();
+
+        abort_unless(
+            $user?->can(StaffPermission::TripsManage->value) || $user?->can(StaffPermission::TripsEnter->value),
+            403,
+        );
+    }
+
+    private function idempotencyKey(Request $request): string
+    {
+        $key = $request->header('Idempotency-Key');
+
+        if (! is_string($key) || trim($key) === '' || strlen($key) > 255) {
+            throw ValidationException::withMessages([
+                'Idempotency-Key' => ['Send an Idempotency-Key header so a retry is not stored twice.'],
+            ]);
+        }
+
+        return $key;
+    }
+
+    /**
+     * @return array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null}
+     */
+    private function validated(Request $request): array
+    {
+        /** @var array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null} $validated */
+        $validated = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d'],
+            'vehicle' => ['required', 'string'],
+            'driver' => ['required', 'string'],
+            'start_mileage' => ['required', 'integer', 'min:0'],
+            'end_mileage' => ['required', 'integer', 'min:0'],
+            'details' => ['required', 'string', 'max:255'],
+            'use' => ['required', Rule::enum(TripUse::class)],
+            'job' => ['sometimes', 'nullable', 'string'],
+            'mismatch_reason' => ['sometimes', 'nullable', Rule::enum(MismatchReason::class)],
+        ]);
+
+        $validated['start_mileage'] = (int) $validated['start_mileage'];
+        $validated['end_mileage'] = (int) $validated['end_mileage'];
+
+        return $validated;
+    }
+
+    /** @return array<string, mixed> */
+    private function payload(Trip $trip): array
+    {
+        return [
+            'id' => $trip->ulid,
+            'date' => $trip->trip_date->toDateString(),
+            'vehicle' => [
+                'id' => $trip->vehicle->ulid,
+                'registration_number' => $trip->vehicle->registration_number,
+            ],
+            'driver' => [
+                'id' => $trip->driver->ulid,
+                'name' => $trip->driver->name,
+            ],
+            'start_mileage' => $trip->start_mileage,
+            'end_mileage' => $trip->end_mileage,
+            'details' => $trip->details,
+            'use' => $trip->use->value,
+            'job' => $trip->job === null ? null : [
+                'id' => $trip->job->ulid,
+                'purpose' => $trip->job->purpose,
+            ],
+            'mismatch_reason' => $trip->mismatch_reason?->value,
+            'cancelled' => $trip->isCancelled(),
+            'cancellation_reason' => $trip->cancellation_reason,
+        ];
+    }
+}

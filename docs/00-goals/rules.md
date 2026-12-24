@@ -23,7 +23,15 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 
 - End mileage is never lower than start mileage.
 - Start mileage should equal the vehicle's last end mileage. If not, a reason is required.
+- The last end mileage is the end mileage of the vehicle's previous trip. The first trip on a vehicle may start at any whole km, with no mismatch reason.
+- The only mismatch reasons are missing page, replaced meter, or other.
+- After a trip is saved or corrected, the vehicle current mileage becomes the end mileage of the vehicle's latest trip.
 - A trip can exist without a job. Private use is marked.
+- The trip date is a calendar date in Asia/Colombo.
+- A job on a trip does not have to use the same vehicle and driver.
+- This API saves one trip at a time. A retry uses an `Idempotency-Key` header. The same key returns the first saved trip.
+- A clerk and a transport manager can list, create and correct trips.
+- Trips are cancelled with a reason, never deleted.
 
 ## Assignment
 

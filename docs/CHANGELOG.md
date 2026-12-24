@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Trips API: date, vehicle, driver, start and end mileage, details, official or private, and an optional job. End mileage cannot be lower than start. A start that differs from the last end mileage needs a reason. A retry uses an `Idempotency-Key` header. Correcting a trip rechecks the later trips. The vehicle current mileage follows the latest trip (#24).
 - CI squash-merges a green pull request into `develop` even when full-system tests are skipped (#85).
 - Import: CSV and Excel templates for vehicles, drivers and documents, preview by row, all-or-nothing save, and undo while unused (#23).
 - No driver screens: Drivers stay API-only. The placeholder Drivers menu and help article are removed (#19).
