@@ -49,6 +49,13 @@ export type TripLine = {
   use: TripUse;
   job: string;
   mismatch_reason: string;
+  litres: string;
+  cost: string;
+  fuel_mileage: string;
+  method: string;
+  full_tank: string;
+  card_last_four: string;
+  tripSaved: boolean;
   problem: string | null;
   idempotencyKey: string;
 };
@@ -73,6 +80,32 @@ export function lineIsComplete(line: TripLine): boolean {
     line.end_mileage !== '' &&
     line.details.trim() !== ''
   );
+}
+
+export function emptyTripLineFields(): Pick<
+  TripLine,
+  'litres' | 'cost' | 'fuel_mileage' | 'method' | 'full_tank' | 'card_last_four' | 'tripSaved'
+> {
+  return {
+    litres: '',
+    cost: '',
+    fuel_mileage: '',
+    method: '',
+    full_tank: '',
+    card_last_four: '',
+    tripSaved: false,
+  };
+}
+
+export function lineHasFuelFill(line: TripLine): boolean {
+  return line.litres.trim() !== '' && line.cost.trim() !== '';
+}
+
+export function lineFuelIsComplete(line: TripLine): boolean {
+  if (!lineHasFuelFill(line)) return true;
+  if (line.fuel_mileage === '' || line.method === '' || line.full_tank === '') return false;
+  if (line.method === 'card' && !/^\d{4}$/.test(line.card_last_four)) return false;
+  return true;
 }
 
 export function needsMismatchReason(start: string, expected: number | null): boolean {

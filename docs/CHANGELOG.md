@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fuel screens: paper book lines have litres and cost, and can save a fuel fill with the trip. The Fuel screen and the vehicle page list fills per vehicle with km per litre (#28).
 - Fuel records API: date, mileage, litres, cost, full tank or not, and card, coupon or cash. Only the last four digits of a card are kept. Km per litre is calculated between full-tank fills. A fill that exceeds the tank, drops km per litre, or goes over a weekly quota is saved with a warning (#27).
 - Local staff app, API and test ports are set in env so they do not clash with other projects. Local staff is 3100, local API 8100.
 - Unsaved paper book lines stay in the browser for the signed-in person until saved or sign-out. A dropped save is sent again once, without a duplicate trip. The line fields wait until those drafts are loaded so a save is not made with empty fields (#26).

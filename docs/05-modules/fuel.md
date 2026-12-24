@@ -22,3 +22,4 @@ Fuel fills and km per litre.
 - A clerk and a transport manager can list, create and correct fills. A super admin, an administrator and a senior manager cannot.
 - Cancelled with a reason, never deleted. A cancelled fill cannot be edited and is left out of km per litre, unusual use and the weekly quota.
 - Every change is kept in the history.
+- The staff app `/fuel` screen lists fills for a chosen vehicle, with km per litre and any warnings. Cost is shown in LKR. A paper book line that has both litres and cost also saves a fill, using the line date, the vehicle, and a separate fuel mileage. Method, full tank and card last four are chosen on the line. A transport manager also sees the vehicle fills on the vehicle page.

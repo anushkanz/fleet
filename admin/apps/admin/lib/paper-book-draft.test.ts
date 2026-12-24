@@ -6,7 +6,7 @@ import {
   writePaperBookDraft,
   type DraftStorage,
 } from './paper-book-draft';
-import type { TripLine } from './trips';
+import { emptyTripLineFields, type TripLine } from './trips';
 
 function memoryStorage(initial: Record<string, string> = {}): DraftStorage {
   const data = new Map(Object.entries(initial));
@@ -39,6 +39,7 @@ const line = (details: string): TripLine => ({
   use: 'official',
   job: '',
   mismatch_reason: '',
+  ...emptyTripLineFields(),
   problem: null,
   idempotencyKey: 'same-key',
 });
@@ -70,4 +71,36 @@ it('clears only that user at sign-out', () => {
 it('ignores a broken draft', () => {
   const storage = memoryStorage({ [paperBookDraftKey(1, 'van')]: '{not json' });
   expect(readPaperBookDraft(storage, 1, 'van')).toBeNull();
+});
+
+it('fills empty fuel fields on an older draft', () => {
+  const storage = memoryStorage({
+    [paperBookDraftKey(1, 'van')]: JSON.stringify({
+      lines: [
+        {
+          key: 'line-1',
+          date: '2026-12-25',
+          driver: '01JDRIVER00000000000000001',
+          start_mileage: '12000',
+          end_mileage: '12040',
+          details: 'Old draft',
+          use: 'official',
+          job: '',
+          mismatch_reason: '',
+          problem: null,
+          idempotencyKey: 'same-key',
+        },
+      ],
+    }),
+  });
+  expect(readPaperBookDraft(storage, 1, 'van')?.[0]).toMatchObject({
+    details: 'Old draft',
+    litres: '',
+    cost: '',
+    fuel_mileage: '',
+    method: '',
+    full_tank: '',
+    card_last_four: '',
+    tripSaved: false,
+  });
 });
