@@ -26,4 +26,4 @@ Trip records, mileage rules and the paper book screens.
 - A super admin, an administrator and a senior manager cannot change trips.
 - Cancelled with a reason, never deleted. A cancelled trip cannot be edited.
 - Every change is kept in the history.
-- The staff app `/trips` screen is paper book entry: choose a vehicle, enter one line per trip, keep problem lines marked, and attach the page photo. Unsaved lines stay in the browser for that user until saved or sign-out. A dropped save is sent again once with the same `Idempotency-Key`. `/trips/{id}` shows the trip and lets a transport manager review it.
+- The staff app `/trips` screen is paper book entry: choose a vehicle, enter one line per trip, keep problem lines marked, and attach the page photo. Unsaved lines stay in the browser for that user until saved or sign-out. The line fields appear after those drafts are loaded. A dropped save is sent again once with the same `Idempotency-Key`. `/trips/{id}` shows the trip and lets a transport manager review it.

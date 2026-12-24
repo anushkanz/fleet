@@ -209,7 +209,9 @@ export function PaperBook({
         </Button>
       </form>
 
-      {vehicle && (
+      {vehicle && !draftReady && <p className="text-sm text-muted">Loading unsaved lines…</p>}
+
+      {vehicle && draftReady && (
         <>
           <p className="text-sm text-muted">
             Start mileage fills with {filledStart} km
