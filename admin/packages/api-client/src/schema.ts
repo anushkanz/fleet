@@ -148,6 +148,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/fuel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["fuelRecord.index"];
+        put?: never;
+        post: operations["fuelRecord.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fuel/{fuel}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["fuelRecord.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["fuelRecord.update"];
+        trace?: never;
+    };
+    "/fuel/{fuel}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["fuelRecord.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1333,6 +1381,300 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    "fuelRecord.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        fuel: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            mileage: number;
+                            litres: string;
+                            cost: number;
+                            full_tank: boolean;
+                            /** @enum {string} */
+                            method: "card" | "coupon" | "cash";
+                            card_last_four: string | null;
+                            km_per_litre: string | null;
+                            warnings: ({
+                                /** @constant */
+                                code: "tank_size";
+                                /** @constant */
+                                message: "Litres exceed the tank size.";
+                            } | {
+                                /** @constant */
+                                code: "unusual_use";
+                                /** @constant */
+                                message: "Km per litre is lower than an earlier full-tank fill.";
+                            } | {
+                                /** @constant */
+                                code: "weekly_quota";
+                                /** @constant */
+                                message: "This fill goes over the weekly quota.";
+                            })[];
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "fuelRecord.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        fuel: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            mileage: number;
+                            litres: string;
+                            cost: number;
+                            full_tank: boolean;
+                            /** @enum {string} */
+                            method: "card" | "coupon" | "cash";
+                            card_last_four: string | null;
+                            km_per_litre: string | null;
+                            warnings: ({
+                                /** @constant */
+                                code: "tank_size";
+                                /** @constant */
+                                message: "Litres exceed the tank size.";
+                            } | {
+                                /** @constant */
+                                code: "unusual_use";
+                                /** @constant */
+                                message: "Km per litre is lower than an earlier full-tank fill.";
+                            } | {
+                                /** @constant */
+                                code: "weekly_quota";
+                                /** @constant */
+                                message: "This fill goes over the weekly quota.";
+                            })[];
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "fuelRecord.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The fuel ulid */
+                fuel: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        fuel: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            mileage: number;
+                            litres: string;
+                            cost: number;
+                            full_tank: boolean;
+                            /** @enum {string} */
+                            method: "card" | "coupon" | "cash";
+                            card_last_four: string | null;
+                            km_per_litre: string | null;
+                            warnings: ({
+                                /** @constant */
+                                code: "tank_size";
+                                /** @constant */
+                                message: "Litres exceed the tank size.";
+                            } | {
+                                /** @constant */
+                                code: "unusual_use";
+                                /** @constant */
+                                message: "Km per litre is lower than an earlier full-tank fill.";
+                            } | {
+                                /** @constant */
+                                code: "weekly_quota";
+                                /** @constant */
+                                message: "This fill goes over the weekly quota.";
+                            })[];
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "fuelRecord.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The fuel ulid */
+                fuel: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        fuel: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            mileage: number;
+                            litres: string;
+                            cost: number;
+                            full_tank: boolean;
+                            /** @enum {string} */
+                            method: "card" | "coupon" | "cash";
+                            card_last_four: string | null;
+                            km_per_litre: string | null;
+                            warnings: ({
+                                /** @constant */
+                                code: "tank_size";
+                                /** @constant */
+                                message: "Litres exceed the tank size.";
+                            } | {
+                                /** @constant */
+                                code: "unusual_use";
+                                /** @constant */
+                                message: "Km per litre is lower than an earlier full-tank fill.";
+                            } | {
+                                /** @constant */
+                                code: "weekly_quota";
+                                /** @constant */
+                                message: "This fill goes over the weekly quota.";
+                            })[];
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "fuelRecord.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The fuel ulid */
+                fuel: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        fuel: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            mileage: number;
+                            litres: string;
+                            cost: number;
+                            full_tank: boolean;
+                            /** @enum {string} */
+                            method: "card" | "coupon" | "cash";
+                            card_last_four: string | null;
+                            km_per_litre: string | null;
+                            warnings: ({
+                                /** @constant */
+                                code: "tank_size";
+                                /** @constant */
+                                message: "Litres exceed the tank size.";
+                            } | {
+                                /** @constant */
+                                code: "unusual_use";
+                                /** @constant */
+                                message: "Km per litre is lower than an earlier full-tank fill.";
+                            } | {
+                                /** @constant */
+                                code: "weekly_quota";
+                                /** @constant */
+                                message: "This fill goes over the weekly quota.";
+                            })[];
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "operations.health": {
@@ -3370,6 +3712,7 @@ export interface operations {
                             status: "available" | "in_use" | "under_repair" | "disposed";
                             tank_size: number;
                             current_mileage: number;
+                            weekly_quota_litres: string | null;
                             cancelled: boolean;
                             cancellation_reason: string | null;
                         }[];
@@ -3412,6 +3755,7 @@ export interface operations {
                     status?: components["schemas"]["VehicleStatus"];
                     tank_size: number;
                     current_mileage: number;
+                    weekly_quota_litres?: number | null;
                 };
             };
         };
@@ -3442,6 +3786,7 @@ export interface operations {
                             status: "available" | "in_use" | "under_repair" | "disposed";
                             tank_size: number;
                             current_mileage: number;
+                            weekly_quota_litres: string | null;
                             cancelled: boolean;
                             cancellation_reason: string | null;
                         };
@@ -3505,6 +3850,7 @@ export interface operations {
                             status: "available" | "in_use" | "under_repair" | "disposed";
                             tank_size: number;
                             current_mileage: number;
+                            weekly_quota_litres: string | null;
                             cancelled: boolean;
                             cancellation_reason: string | null;
                         };
@@ -3551,6 +3897,7 @@ export interface operations {
                     status: components["schemas"]["VehicleStatus"];
                     tank_size: number;
                     current_mileage: number;
+                    weekly_quota_litres?: number | null;
                 };
             };
         };
@@ -3581,6 +3928,7 @@ export interface operations {
                             status: "available" | "in_use" | "under_repair" | "disposed";
                             tank_size: number;
                             current_mileage: number;
+                            weekly_quota_litres: string | null;
                             cancelled: boolean;
                             cancellation_reason: string | null;
                         };
@@ -3651,6 +3999,7 @@ export interface operations {
                             status: "available" | "in_use" | "under_repair" | "disposed";
                             tank_size: number;
                             current_mileage: number;
+                            weekly_quota_litres: string | null;
                             cancelled: boolean;
                             cancellation_reason: string | null;
                         };

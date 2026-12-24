@@ -13,10 +13,10 @@ Vehicle records and the staff screens.
 | `POST` | `/api/v1/vehicles/{id}/documents` | `documents.manage` | Add the first current document of a type |
 | `POST` | `/api/v1/vehicles/{id}/documents/{document}/renew` | `documents.manage` | Renew a current document and keep the old one |
 
-- Fields: registration number, type, group, fuel type, ownership, status, tank size and current mileage.
+- Fields: registration number, type, group, fuel type, ownership, status, tank size, current mileage, and an optional weekly fuel quota.
 - Type, group and fuel type are active items from the lists. A vehicle may keep a list item that was switched off later.
 - Ownership is stored as entered. Hire dates and donor details come in a later issue.
-- Tank size is whole litres. Mileage is whole km.
+- Tank size is whole litres. Mileage is whole km. A weekly fuel quota is optional and may have up to two decimal places. Only a transport manager can set it.
 - After a trip is saved, corrected or cancelled, current mileage becomes the end mileage of the vehicle's latest remaining trip.
 - Registration numbers are unique, ignoring spaces, hyphens and case. The number as entered is kept for display.
 - Status is `available`, `in_use`, `under_repair` or `disposed`. A new vehicle starts as available.
