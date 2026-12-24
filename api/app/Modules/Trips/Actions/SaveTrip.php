@@ -4,6 +4,7 @@ namespace App\Modules\Trips\Actions;
 
 use App\Models\User;
 use App\Modules\Drivers\Models\Driver;
+use App\Modules\Files\Models\StoredFile;
 use App\Modules\History\Actions\RecordHistory;
 use App\Modules\Jobs\Models\Job;
 use App\Modules\Trips\Enums\MismatchReason;
@@ -26,7 +27,7 @@ class SaveTrip
     ) {}
 
     /**
-     * @param  array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null}  $input
+     * @param  array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null, photo?: string|null}  $input
      * @return array{0: Trip, 1: bool}
      */
     public function create(array $input, User $user, string $idempotencyKey): array
@@ -43,13 +44,15 @@ class SaveTrip
                 return [$this->replay($existing, $hash), false];
             }
 
-            [$vehicle, $driver, $job] = $this->resolve($input);
+            [$vehicle, $driver, $job, $photo] = $this->resolve($input);
             $this->lockVehicles([$vehicle]);
+            $vehicle = Vehicle::query()->whereKey($vehicle->id)->firstOrFail();
 
-            $trip = $this->write(new Trip, $input, $vehicle, $driver, $job);
+            $trip = $this->write(new Trip, $input, $vehicle, $driver, $job, $photo);
+            $this->assertFirstStart($vehicle, $trip);
             $this->assertChain($vehicle);
             $this->syncMileage($vehicle);
-            $trip->load(['vehicle', 'driver', 'job']);
+            $trip->load(['vehicle', 'driver', 'job', 'photo']);
             $this->history->handle('trip', (string) $trip->ulid, 'created', null, $this->snapshot($trip));
 
             try {
@@ -77,45 +80,53 @@ class SaveTrip
     }
 
     /**
-     * @param  array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null}  $input
+     * @param  array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null, photo?: string|null}  $input
      */
-    public function update(Trip $trip, array $input): Trip
+    public function update(Trip $trip, array $input, User $user): Trip
     {
-        return DB::transaction(function () use ($trip, $input): Trip {
+        return DB::transaction(function () use ($trip, $input, $user): Trip {
             $trip = Trip::query()->whereKey($trip->id)->lockForUpdate()->firstOrFail();
-            $trip->load(['vehicle', 'driver', 'job']);
+            $trip->load(['vehicle', 'driver', 'job', 'photo']);
 
             if ($trip->isCancelled()) {
                 throw new ConflictHttpException('This trip is cancelled.');
             }
 
+            if ($trip->isReviewed() && ! $user->can('trips.manage')) {
+                throw new ConflictHttpException('This trip is reviewed.');
+            }
+
             $previousVehicle = $trip->vehicle;
-            [$vehicle, $driver, $job] = $this->resolve($input);
+            [$vehicle, $driver, $job, $photo] = $this->resolve($input);
             $this->lockVehicles([$previousVehicle, $vehicle]);
 
             $old = $this->snapshot($trip);
-            $trip = $this->write($trip, $input, $vehicle, $driver, $job);
+            $trip = $this->write($trip, $input, $vehicle, $driver, $job, $photo);
             $this->assertChain($previousVehicle);
             if ($previousVehicle->id !== $vehicle->id) {
                 $this->assertChain($vehicle);
                 $this->syncMileage($previousVehicle);
             }
             $this->syncMileage($vehicle);
-            $trip->load(['vehicle', 'driver', 'job']);
+            $trip->load(['vehicle', 'driver', 'job', 'photo']);
             $this->history->handle('trip', (string) $trip->ulid, 'updated', $old, $this->snapshot($trip));
 
             return $trip;
         });
     }
 
-    public function cancel(Trip $trip, string $reason): Trip
+    public function cancel(Trip $trip, string $reason, User $user): Trip
     {
-        return DB::transaction(function () use ($trip, $reason): Trip {
+        return DB::transaction(function () use ($trip, $reason, $user): Trip {
             $trip = Trip::query()->whereKey($trip->id)->lockForUpdate()->firstOrFail();
-            $trip->load(['vehicle', 'driver', 'job']);
+            $trip->load(['vehicle', 'driver', 'job', 'photo']);
 
             if ($trip->isCancelled()) {
                 throw new ConflictHttpException('This trip is already cancelled.');
+            }
+
+            if ($trip->isReviewed() && ! $user->can('trips.manage')) {
+                throw new ConflictHttpException('This trip is reviewed.');
             }
 
             $vehicle = $trip->vehicle;
@@ -128,7 +139,7 @@ class SaveTrip
             ])->save();
             $this->assertChain($vehicle);
             $this->syncMileage($vehicle);
-            $trip->load(['vehicle', 'driver', 'job']);
+            $trip->load(['vehicle', 'driver', 'job', 'photo']);
             $this->history->handle('trip', (string) $trip->ulid, 'cancelled', $old, $this->snapshot($trip), $reason);
 
             return $trip;
@@ -148,12 +159,14 @@ class SaveTrip
             'use' => $trip->use->value,
             'job' => $trip->job?->ulid,
             'mismatch_reason' => $trip->mismatch_reason?->value,
+            'photo' => $trip->photo?->ulid,
+            'reviewed' => $trip->isReviewed(),
             'cancelled' => $trip->isCancelled(),
         ];
     }
 
     /**
-     * @param  array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null}  $input
+     * @param  array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null, photo?: string|null}  $input
      */
     private function requestHash(array $input): string
     {
@@ -167,6 +180,7 @@ class SaveTrip
             'use' => $input['use'],
             'job' => $input['job'] ?? null,
             'mismatch_reason' => $input['mismatch_reason'] ?? null,
+            'photo' => $input['photo'] ?? null,
         ];
 
         return hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
@@ -178,14 +192,14 @@ class SaveTrip
             throw new ConflictHttpException('This Idempotency-Key was already used with a different trip.');
         }
 
-        $trip = $existing->trip()->with(['vehicle', 'driver', 'job'])->firstOrFail();
+        $trip = $existing->trip()->with(['vehicle', 'driver', 'job', 'photo'])->firstOrFail();
 
         return $trip;
     }
 
     /**
-     * @param  array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null}  $input
-     * @return array{0: Vehicle, 1: Driver, 2: Job|null}
+     * @param  array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null, photo?: string|null}  $input
+     * @return array{0: Vehicle, 1: Driver, 2: Job|null, 3: StoredFile|null}
      */
     private function resolve(array $input): array
     {
@@ -214,7 +228,15 @@ class SaveTrip
             }
         }
 
-        return [$vehicle, $driver, $job];
+        $photo = null;
+        if (($input['photo'] ?? null) !== null && $input['photo'] !== '') {
+            $photo = StoredFile::query()->where('ulid', $input['photo'])->first();
+            if (! $photo instanceof StoredFile) {
+                throw ValidationException::withMessages(['photo' => ['Choose a photo that was uploaded.']]);
+            }
+        }
+
+        return [$vehicle, $driver, $job, $photo];
     }
 
     /** @param  list<Vehicle>  $vehicles */
@@ -228,9 +250,9 @@ class SaveTrip
     }
 
     /**
-     * @param  array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null}  $input
+     * @param  array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null, photo?: string|null}  $input
      */
-    private function write(Trip $trip, array $input, Vehicle $vehicle, Driver $driver, ?Job $job): Trip
+    private function write(Trip $trip, array $input, Vehicle $vehicle, Driver $driver, ?Job $job, ?StoredFile $photo): Trip
     {
         $trip->fill([
             'trip_date' => $input['date'],
@@ -244,9 +266,34 @@ class SaveTrip
             'mismatch_reason' => isset($input['mismatch_reason'])
                 ? MismatchReason::from($input['mismatch_reason'])
                 : null,
-        ])->save();
+        ]);
+
+        if (! $trip->exists || array_key_exists('photo', $input)) {
+            $trip->photo_id = $photo?->id;
+        }
+
+        $trip->save();
 
         return $trip;
+    }
+
+    private function assertFirstStart(Vehicle $vehicle, Trip $trip): void
+    {
+        $hasEarlier = Trip::query()
+            ->where('vehicle_id', $vehicle->id)
+            ->whereNull('cancelled_at')
+            ->whereKeyNot($trip->id)
+            ->exists();
+
+        if ($hasEarlier) {
+            return;
+        }
+
+        if ($trip->start_mileage !== $vehicle->current_mileage && $trip->mismatch_reason === null) {
+            throw ValidationException::withMessages([
+                'start_mileage' => ['Start mileage must equal the vehicle current mileage, or give a mismatch reason.'],
+            ]);
+        }
     }
 
     private function assertChain(Vehicle $vehicle): void

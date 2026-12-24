@@ -484,6 +484,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/trips/{trip}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["trip.review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/two-step": {
         parameters: {
             query?: never;
@@ -793,16 +809,21 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        drivers: {
+                        drivers: ({
                             id: string | null;
                             name: string;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
                             contact_details: string;
                             licence_number: string;
                             licence_classes: string[];
                             licence_expiry: string;
+                        } | {
+                            id: string | null;
+                            name: string;
                             cancelled: boolean;
                             cancellation_reason: string | null;
-                        }[];
+                        })[];
                     };
                 };
             };
@@ -842,10 +863,15 @@ export interface operations {
                         driver: {
                             id: string | null;
                             name: string;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
                             contact_details: string;
                             licence_number: string;
                             licence_classes: string[];
                             licence_expiry: string;
+                        } | {
+                            id: string | null;
+                            name: string;
                             cancelled: boolean;
                             cancellation_reason: string | null;
                         };
@@ -891,10 +917,15 @@ export interface operations {
                         driver: {
                             id: string;
                             name: string;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
                             contact_details: string;
                             licence_number: string;
-                            licence_classes: string;
+                            licence_classes: string[];
                             licence_expiry: string;
+                        } | {
+                            id: string;
+                            name: string;
                             cancelled: boolean;
                             cancellation_reason: string | null;
                         };
@@ -941,10 +972,15 @@ export interface operations {
                         driver: {
                             id: string | null;
                             name: string;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
                             contact_details: string;
                             licence_number: string;
                             licence_classes: string[];
                             licence_expiry: string;
+                        } | {
+                            id: string | null;
+                            name: string;
                             cancelled: boolean;
                             cancellation_reason: string | null;
                         };
@@ -997,10 +1033,15 @@ export interface operations {
                         driver: {
                             id: string | null;
                             name: string;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
                             contact_details: string;
                             licence_number: string;
                             licence_classes: string[];
                             licence_expiry: string;
+                        } | {
+                            id: string | null;
+                            name: string;
                             cancelled: boolean;
                             cancellation_reason: string | null;
                         };
@@ -2500,6 +2541,12 @@ export interface operations {
                             } | null;
                             /** @enum {string|null} */
                             mismatch_reason: "missing_page" | "replaced_meter" | "other" | null;
+                            photo: {
+                                id: string | null;
+                                original_name: string;
+                            } | null;
+                            reviewed: boolean;
+                            needs_review: boolean;
                             cancelled: boolean;
                             cancellation_reason: string | null;
                         }[];
@@ -2546,6 +2593,12 @@ export interface operations {
                             } | null;
                             /** @enum {string|null} */
                             mismatch_reason: "missing_page" | "replaced_meter" | "other" | null;
+                            photo: {
+                                id: string | null;
+                                original_name: string;
+                            } | null;
+                            reviewed: boolean;
+                            needs_review: boolean;
                             cancelled: boolean;
                             cancellation_reason: string | null;
                         };
@@ -2580,6 +2633,12 @@ export interface operations {
                             } | null;
                             /** @enum {string|null} */
                             mismatch_reason: "missing_page" | "replaced_meter" | "other" | null;
+                            photo: {
+                                id: string | null;
+                                original_name: string;
+                            } | null;
+                            reviewed: boolean;
+                            needs_review: boolean;
                             cancelled: boolean;
                             cancellation_reason: string | null;
                         };
@@ -2629,6 +2688,12 @@ export interface operations {
                             } | null;
                             /** @enum {string|null} */
                             mismatch_reason: "missing_page" | "replaced_meter" | "other" | null;
+                            photo: {
+                                id: string | null;
+                                original_name: string;
+                            } | null;
+                            reviewed: boolean;
+                            needs_review: boolean;
                             cancelled: boolean;
                             cancellation_reason: string | null;
                         };
@@ -2679,6 +2744,12 @@ export interface operations {
                             } | null;
                             /** @enum {string|null} */
                             mismatch_reason: "missing_page" | "replaced_meter" | "other" | null;
+                            photo: {
+                                id: string | null;
+                                original_name: string;
+                            } | null;
+                            reviewed: boolean;
+                            needs_review: boolean;
                             cancelled: boolean;
                             cancellation_reason: string | null;
                         };
@@ -2735,6 +2806,12 @@ export interface operations {
                             } | null;
                             /** @enum {string|null} */
                             mismatch_reason: "missing_page" | "replaced_meter" | "other" | null;
+                            photo: {
+                                id: string | null;
+                                original_name: string;
+                            } | null;
+                            reviewed: boolean;
+                            needs_review: boolean;
                             cancelled: boolean;
                             cancellation_reason: string | null;
                         };
@@ -2744,6 +2821,77 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "trip.review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The trip ulid */
+                trip: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        trip: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            start_mileage: number;
+                            end_mileage: number;
+                            details: string;
+                            /** @enum {string} */
+                            use: "official" | "private";
+                            job: {
+                                id: string | null;
+                                purpose: string;
+                            } | null;
+                            /** @enum {string|null} */
+                            mismatch_reason: "missing_page" | "replaced_meter" | "other" | null;
+                            photo: {
+                                id: string | null;
+                                original_name: string;
+                            } | null;
+                            reviewed: boolean;
+                            needs_review: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "access.twoFactorChallenge": {

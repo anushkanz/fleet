@@ -4,8 +4,8 @@ Job records, assignment rules and the staff screens.
 
 | Method | Path | Who | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/api/v1/jobs` | `jobs.manage` | List jobs, including cancelled ones |
-| `GET` | `/api/v1/jobs/{id}` | `jobs.manage` | Open one job |
+| `GET` | `/api/v1/jobs` | `jobs.manage`, `trips.manage` or `trips.enter` | List jobs, including cancelled ones |
+| `GET` | `/api/v1/jobs/{id}` | `jobs.manage`, `trips.manage` or `trips.enter` | Open one job |
 | `POST` | `/api/v1/jobs` | `jobs.manage` | Create a job |
 | `PATCH` | `/api/v1/jobs/{id}` | `jobs.manage` | Edit a job that is not cancelled |
 | `POST` | `/api/v1/jobs/{id}/cancel` | `jobs.manage` | Cancel with a reason. There is no delete route |
@@ -13,7 +13,7 @@ Job records, assignment rules and the staff screens.
 - Fields: purpose, destination, planned start, planned end, vehicle and driver.
 - Planned start and end are dates with times. Times are stored in UTC. Business time is Asia/Colombo. The planned end must be after the planned start.
 - Public ids are ULIDs.
-- Only a transport manager can assign jobs. A clerk cannot.
+- Only a transport manager can assign jobs. A clerk can read jobs for trip entry and cannot change them.
 - Cancelled with a reason, never deleted. A cancelled job cannot be edited.
 - Every change is kept in the history.
 - A vehicle that is under repair, already booked, or has expired insurance or a revenue licence cannot be assigned.

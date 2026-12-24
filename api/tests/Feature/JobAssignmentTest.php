@@ -277,9 +277,25 @@ it('stops every role except the transport manager from using job routes', functi
 })->with([
     StaffRole::SuperAdmin,
     StaffRole::Administrator,
-    StaffRole::Clerk,
     StaffRole::SeniorManager,
 ]);
+
+it('lets a clerk read jobs and stops them assigning jobs', function () {
+    jobsActor(StaffRole::TransportManager);
+    $pair = jobsReadyPair();
+    $id = $this->postJson('/api/v1/jobs', jobPayload($pair))->json('job.id');
+
+    jobsActor(StaffRole::Clerk);
+
+    $this->getJson('/api/v1/jobs')->assertOk()->assertJsonPath('jobs.0.id', $id);
+    $this->getJson('/api/v1/jobs/'.$id)->assertOk()->assertJsonPath('job.id', $id);
+    $this->postJson('/api/v1/jobs', jobPayload($pair, [
+        'planned_start' => '2026-12-26T08:00:00+05:30',
+        'planned_end' => '2026-12-26T12:00:00+05:30',
+    ]))->assertForbidden();
+    $this->patchJson('/api/v1/jobs/'.$id, jobPayload($pair))->assertForbidden();
+    $this->postJson('/api/v1/jobs/'.$id.'/cancel', ['reason' => 'No'])->assertForbidden();
+});
 
 it('asks a signed-out visitor to sign in for jobs', function () {
     $this->getJson('/api/v1/jobs')->assertUnauthorized();

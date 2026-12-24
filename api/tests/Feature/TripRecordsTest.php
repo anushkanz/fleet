@@ -130,6 +130,9 @@ it('lets a transport manager create, list, correct and cancel a trip', function 
         ->assertJsonPath('trip.details', 'Office run')
         ->assertJsonPath('trip.use', 'official')
         ->assertJsonPath('trip.job', null)
+        ->assertJsonPath('trip.photo', null)
+        ->assertJsonPath('trip.reviewed', false)
+        ->assertJsonPath('trip.needs_review', true)
         ->assertJsonPath('trip.cancelled', false);
 
     $id = $created->json('trip.id');
@@ -184,6 +187,7 @@ it('stops every role except a clerk and a transport manager from using trip rout
     $this->getJson('/api/v1/trips/'.$id)->assertForbidden();
     $this->patchJson('/api/v1/trips/'.$id, tripPayload($pair))->assertForbidden();
     $this->postJson('/api/v1/trips/'.$id.'/cancel', ['reason' => 'No'])->assertForbidden();
+    $this->postJson('/api/v1/trips/'.$id.'/review')->assertForbidden();
 })->with([
     StaffRole::SuperAdmin,
     StaffRole::Administrator,
@@ -204,11 +208,19 @@ it('refuses end mileage lower than start mileage', function () {
         ->assertJsonPath('errors.end_mileage.0', 'End mileage cannot be lower than start mileage.');
 });
 
-it('lets the first trip start at any whole km and then requires a matching start or a reason', function () {
+it('requires the first trip to start at the vehicle current mileage or give a reason', function () {
     tripsActor(StaffRole::TransportManager);
     $pair = tripsReadyPair();
 
-    postTrip(tripPayload($pair, ['start_mileage' => 9000, 'end_mileage' => 9040]))->assertCreated();
+    postTrip(tripPayload($pair, ['start_mileage' => 9000, 'end_mileage' => 9040]))
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.start_mileage.0', 'Start mileage must equal the vehicle current mileage, or give a mismatch reason.');
+
+    postTrip(tripPayload($pair, [
+        'start_mileage' => 9000,
+        'end_mileage' => 9040,
+        'mismatch_reason' => 'replaced_meter',
+    ]))->assertCreated()->assertJsonPath('trip.mismatch_reason', 'replaced_meter');
 
     postTrip(tripPayload($pair, [
         'date' => '2026-12-25',
@@ -312,4 +324,61 @@ it('keeps the database from storing end mileage below start mileage', function (
     $trip = Trip::query()->firstOrFail();
 
     expect(fn () => $trip->forceFill(['end_mileage' => 1])->save())->toThrow(QueryException::class);
+});
+
+it('keeps a page photo as evidence on the trip', function () {
+    tripsActor(StaffRole::TransportManager);
+    $pair = tripsReadyPair();
+    $photo = $this->post('/api/v1/files', ['file' => tripsPdf()], ['Accept' => 'application/json'])
+        ->assertCreated()
+        ->json('file.id');
+
+    postTrip(tripPayload($pair, ['photo' => $photo]))
+        ->assertCreated()
+        ->assertJsonPath('trip.photo.id', $photo)
+        ->assertJsonPath('trip.photo.original_name', 'cover.pdf');
+});
+
+it('lets a transport manager review a trip and then stops a clerk correcting it', function () {
+    tripsActor(StaffRole::TransportManager);
+    $pair = tripsReadyPair();
+    $id = postTrip(tripPayload($pair))->json('trip.id');
+
+    tripsActor(StaffRole::Clerk);
+    $this->postJson('/api/v1/trips/'.$id.'/review')->assertForbidden();
+    $this->patchJson('/api/v1/trips/'.$id, tripPayload($pair, ['details' => 'Clerk still correcting']))
+        ->assertOk();
+
+    tripsActor(StaffRole::TransportManager);
+    $this->postJson('/api/v1/trips/'.$id.'/review')
+        ->assertOk()
+        ->assertJsonPath('trip.reviewed', true)
+        ->assertJsonPath('trip.needs_review', false);
+
+    $this->postJson('/api/v1/trips/'.$id.'/review')->assertStatus(409);
+
+    $this->patchJson('/api/v1/trips/'.$id, tripPayload($pair, ['details' => 'Manager correction']))
+        ->assertOk()
+        ->assertJsonPath('trip.details', 'Manager correction');
+
+    tripsActor(StaffRole::Clerk);
+    $this->patchJson('/api/v1/trips/'.$id, tripPayload($pair, ['details' => 'Too late']))
+        ->assertStatus(409);
+    $this->postJson('/api/v1/trips/'.$id.'/cancel', ['reason' => 'Too late'])->assertStatus(409);
+
+    expect(HistoryEntry::query()->where('record_type', 'trip')->pluck('action')->all())
+        ->toBe(['created', 'updated', 'reviewed', 'updated']);
+});
+
+it('lets a clerk attach a photo they uploaded', function () {
+    tripsActor(StaffRole::TransportManager);
+    $pair = tripsReadyPair();
+    tripsActor(StaffRole::Clerk);
+    $photo = $this->post('/api/v1/files', ['file' => tripsPdf()], ['Accept' => 'application/json'])
+        ->assertCreated()
+        ->json('file.id');
+
+    postTrip(tripPayload($pair, ['photo' => $photo]))
+        ->assertCreated()
+        ->assertJsonPath('trip.photo.id', $photo);
 });

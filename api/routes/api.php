@@ -76,6 +76,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('trips/{trip}', [TripController::class, 'show']);
     Route::patch('trips/{trip}', [TripController::class, 'update']);
     Route::post('trips/{trip}/cancel', [TripController::class, 'cancel']);
+    Route::post('trips/{trip}/review', [TripController::class, 'review']);
     Route::get('imports', [ImportController::class, 'index']);
     Route::get('imports/templates/{kind}', [ImportController::class, 'template']);
     Route::post('imports/{kind}/preview', [ImportController::class, 'preview']);
