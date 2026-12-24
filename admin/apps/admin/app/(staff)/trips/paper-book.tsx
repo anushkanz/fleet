@@ -2,10 +2,16 @@
 
 import { Button, Notice } from '@fleet/ui';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { uploadFileAction } from '@/app/actions/files';
 import { saveTripLineAction } from '@/app/actions/trips';
 import type { Job } from '@/lib/jobs';
+import {
+  browserDraftStorage,
+  readPaperBookDraft,
+  writePaperBookDraft,
+} from '@/lib/paper-book-draft';
+import { sendTripLineOnceMore } from '@/lib/save-trip-line';
 import {
   jobChoices,
   lastEndMileage,
@@ -18,6 +24,10 @@ import {
   type TripLine,
 } from '@/lib/trips';
 import type { Vehicle } from '@/lib/vehicles';
+
+function emptySubscribe() {
+  return () => {};
+}
 
 function newLine(start: number, date: string): TripLine {
   return {
@@ -36,6 +46,7 @@ function newLine(start: number, date: string): TripLine {
 }
 
 export function PaperBook({
+  userId,
   vehicle,
   vehicles,
   drivers,
@@ -43,6 +54,7 @@ export function PaperBook({
   trips,
   today,
 }: {
+  userId: number;
   vehicle: Vehicle | null;
   vehicles: Vehicle[];
   drivers: TripDriver[];
@@ -56,7 +68,26 @@ export function PaperBook({
   const [photoName, setPhotoName] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [lines, setLines] = useState<TripLine[]>(() => [newLine(filledStart, today)]);
+  const [draftReady, setDraftReady] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);
+  const isBrowser = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+
+  if (isBrowser && !draftReady) {
+    setDraftReady(true);
+    if (vehicle) {
+      const stored = readPaperBookDraft(browserDraftStorage(), userId, vehicle.id);
+      if (stored) setLines(stored);
+    }
+  }
+
+  useEffect(() => {
+    if (!draftReady || !vehicle) return;
+    writePaperBookDraft(browserDraftStorage(), userId, vehicle.id, lines);
+  }, [draftReady, lines, userId, vehicle]);
   const openJobs = useMemo(() => jobChoices(jobs), [jobs]);
   const openDrivers = drivers.filter((driver) => !driver.cancelled);
 
@@ -115,19 +146,21 @@ export function PaperBook({
     }
 
     setSaving(line.key);
-    const result = await saveTripLineAction({
-      date: line.date,
-      vehicle: vehicle.id,
-      driver: line.driver,
-      start_mileage: Number(line.start_mileage),
-      end_mileage: Number(line.end_mileage),
-      details: line.details.trim(),
-      use: line.use,
-      job: line.job,
-      mismatch_reason: line.mismatch_reason,
-      photo: photoId ?? undefined,
-      idempotencyKey: line.idempotencyKey,
-    });
+    const result = await sendTripLineOnceMore(() =>
+      saveTripLineAction({
+        date: line.date,
+        vehicle: vehicle.id,
+        driver: line.driver,
+        start_mileage: Number(line.start_mileage),
+        end_mileage: Number(line.end_mileage),
+        details: line.details.trim(),
+        use: line.use,
+        job: line.job,
+        mismatch_reason: line.mismatch_reason,
+        photo: photoId ?? undefined,
+        idempotencyKey: line.idempotencyKey,
+      }),
+    );
     setSaving(null);
 
     if (!result.ok) {

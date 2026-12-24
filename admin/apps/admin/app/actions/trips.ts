@@ -7,7 +7,8 @@ import { staffApi } from '@/lib/api';
 import type { Trip } from '@/lib/trips';
 
 export type TripLineResult =
-  { ok: true; trip: Trip } | { ok: false; message: string; errors: Record<string, string[]> };
+  | { ok: true; trip: Trip }
+  | { ok: false; retryable: boolean; message: string; errors: Record<string, string[]> };
 
 function firstError(errors: Record<string, string[]>): string {
   const first = Object.values(errors)[0]?.[0];
@@ -52,6 +53,7 @@ export async function saveTripLineAction(input: {
     if (error instanceof ApiError) {
       return {
         ok: false,
+        retryable: error.code === 'unreachable' || error.status === 503,
         message: firstError(error.errors) || error.message,
         errors: error.errors,
       };

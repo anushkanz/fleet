@@ -70,3 +70,58 @@ test('a clerk can open trips and cannot review', async ({ page }) => {
     .click();
   await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
 });
+
+test('unsaved paper book lines stay for that user, retry once, and clear at sign-out', async ({
+  page,
+}, testInfo) => {
+  const registration = `WP KEEP ${testInfo.project.name}`;
+
+  await signIn(page, 'manager@example.test');
+  await page
+    .getByRole('navigation', { name: 'Staff' })
+    .getByRole('link', { name: 'Vehicles' })
+    .click();
+  await page.getByRole('link', { name: 'Create vehicle' }).click();
+  await page.getByLabel('Registration number').fill(registration);
+  await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Van' });
+  await page.getByLabel('Group').selectOption({ label: 'Colombo' });
+  await page.getByLabel('Fuel type').selectOption({ label: 'Diesel' });
+  await page.getByLabel('Ownership').fill('Organisation');
+  await page.getByLabel('Tank size').fill('70');
+  await page.getByLabel('Current mileage').fill('9000');
+  await page.getByRole('button', { name: 'Create vehicle' }).click();
+  await expect(page.getByText('Vehicle created.')).toBeVisible();
+
+  await page
+    .getByRole('navigation', { name: 'Staff' })
+    .getByRole('link', { name: 'Trips' })
+    .click();
+  await page.getByLabel('Vehicle').selectOption({ label: registration });
+  await page.getByLabel('Driver line 1').selectOption({ label: 'Nimal Perera' });
+  await page.getByLabel('End km line 1').fill('9040');
+  await page.getByLabel('Details line 1').fill('Manager draft');
+  await page.reload();
+  await page.getByLabel('Vehicle').selectOption({ label: registration });
+  await expect(page.getByLabel('Details line 1')).toHaveValue('Manager draft');
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Fleet' })).toBeVisible();
+  expect(await page.evaluate(() => window.localStorage.length)).toBe(0);
+
+  await signIn(page, 'clerk@example.test');
+  await page
+    .getByRole('navigation', { name: 'Staff' })
+    .getByRole('link', { name: 'Trips' })
+    .click();
+  await page.getByLabel('Vehicle').selectOption({ label: registration });
+  await expect(page.getByLabel('Details line 1')).toHaveValue('');
+
+  await page.getByLabel('Driver line 1').selectOption({ label: 'Nimal Perera' });
+  await page.getByLabel('End km line 1').fill('9040');
+  await page.getByLabel('Details line 1').fill('Connection drop');
+  await page.getByRole('button', { name: 'Save line' }).click();
+  const saved = page.getByRole('link', {
+    name: new RegExp(`${registration} · Nimal Perera`),
+  });
+  await expect(saved).toHaveCount(1);
+});

@@ -11,7 +11,7 @@
 
 - The browser never calls the API. Pages and actions on the Next.js server do.
 - Every address sends `X-Robots-Tag: noindex` and pages carry the robots meta tag.
-- `localStorage` and `sessionStorage` are blocked by ESLint.
+- `localStorage` and `sessionStorage` are blocked by ESLint, except the paper book helper that keeps unsaved trip lines for the signed-in user. The session token never goes there.
 - `next build` makes a `standalone` folder, which is what the server runs.
 
 ## Sign-in and layout
@@ -45,7 +45,7 @@
 - Vehicles is offered to a transport manager. The list can be searched and filtered. The vehicle page shows details and documents, including expiry.
 - Import is offered to a transport manager. Templates download as CSV or Excel. Preview lists every problem by row. An unused import can be undone.
 - Jobs is offered to a transport manager. The calendar can be shown by vehicle or by driver. Blocked vehicles and drivers show why. Warnings must be confirmed.
-- Trips is offered to a transport manager and a clerk. The screen chooses a vehicle, fills the last end mileage, saves each good line on its own, and keeps the page photo as evidence. A transport manager reviews a saved trip on its page.
+- Trips is offered to a transport manager and a clerk. The screen chooses a vehicle, fills the last end mileage, saves each good line on its own, and keeps the page photo as evidence. Unsaved lines stay in the browser for that user until saved or sign-out. A dropped save is sent again once. A transport manager reviews a saved trip on its page.
 - There is no Drivers screen. Drivers stay API-only and are chosen on the job and trip screens.
 - The layout works on a phone and a desktop.
 - File upload uses the shared field in `@fleet/ui`. Later screens attach files through the staff server.

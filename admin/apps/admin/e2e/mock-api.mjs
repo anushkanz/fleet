@@ -167,6 +167,7 @@ let drivers = [
 let jobs = [];
 let trips = [];
 const tripKeys = new Map();
+const droppedTripKeys = new Set();
 
 function expiryStatus(expiresOn) {
   if (expiresOn < '2026-12-24') return 'expired';
@@ -242,7 +243,12 @@ const server = http.createServer(async (req, res) => {
       status: 'authenticated',
       token: tokenFor(user),
       token_type: 'Bearer',
-      user: { id: 1, name: user.name, email: user.email, roles: user.roles },
+      user: {
+        id: user.email === 'manager@example.test' ? 3 : 1,
+        name: user.name,
+        email: user.email,
+        roles: user.roles,
+      },
     });
   }
 
@@ -732,6 +738,11 @@ const server = http.createServer(async (req, res) => {
       trips = [...trips, created];
       vehicle.current_mileage = created.end_mileage;
       if (key) tripKeys.set(key, created);
+      if (created.details === 'Connection drop' && key && !droppedTripKeys.has(key)) {
+        droppedTripKeys.add(key);
+        req.socket.destroy();
+        return;
+      }
       return json(res, 201, { trip: created });
     }
     const tripMatch = path.match(/^\/trips\/([^/]+)(?:\/(cancel|review))?$/);

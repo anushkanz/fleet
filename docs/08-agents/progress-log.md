@@ -33,3 +33,4 @@ One line per merged issue.
 | 2026-12-24 | #85 | CI squash-merges a green pull request when full-system tests are skipped |
 | 2026-12-25 | #24 | Trips and mileage rules API |
 | 2026-12-25 | #25 | Paper book entry screen |
+| 2026-12-25 | #26 | Keep unsaved paper book lines when the connection drops |

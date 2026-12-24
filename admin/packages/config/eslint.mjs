@@ -7,7 +7,7 @@ const config = [
   { ignores: ['.next/**', 'next-env.d.ts', 'src/schema.ts'] },
   {
     rules: {
-      // The session token and unsaved work must never reach storage that any script can read by accident.
+      // The session token must never reach storage that any script can read. Unsaved paper book lines use one allowed helper.
       'no-restricted-globals': [
         'error',
         { name: 'localStorage', message: 'Use the httpOnly cookie on the server.' },
