@@ -6,6 +6,7 @@ import { colomboToday, type Job } from '@/lib/jobs';
 import { canOpen } from '@/lib/menu';
 import { readUser } from '@/lib/session';
 import { type Trip, type TripDriver } from '@/lib/trips';
+import type { ListItem } from '@/lib/lists';
 import type { Vehicle } from '@/lib/vehicles';
 import { ScreenHeading } from '../../screen-heading';
 import { PaperBook } from './paper-book';
@@ -22,11 +23,12 @@ export default async function TripsPage({
 
   const { vehicle: vehicleId } = await searchParams;
   const api = await staffApi();
-  const [{ vehicles }, { drivers }, { jobs }, { trips }] = await Promise.all([
+  const [{ vehicles }, { drivers }, { jobs }, { trips }, { items: suppliers }] = await Promise.all([
     api<{ vehicles: Vehicle[] }>('GET', '/vehicles'),
     api<{ drivers: TripDriver[] }>('GET', '/drivers'),
     api<{ jobs: Job[] }>('GET', '/jobs'),
     api<{ trips: Trip[] }>('GET', '/trips'),
+    api<{ items: ListItem[] }>('GET', '/lists/suppliers'),
   ]);
   const vehicle = vehicles.find((entry) => entry.id === vehicleId) ?? null;
   const waiting = trips.filter((trip) => trip.needs_review);
@@ -51,6 +53,7 @@ export default async function TripsPage({
         drivers={drivers}
         jobs={jobs}
         trips={trips}
+        suppliers={suppliers}
         today={colomboToday()}
       />
       <PrintForm vehicles={vehicles} today={colomboToday()} />

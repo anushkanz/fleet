@@ -8,6 +8,7 @@ import { saveFuelFillAction } from '@/app/actions/fuel';
 import { saveTripLineAction } from '@/app/actions/trips';
 import { costCentsFromRupees, fuelMethods, warningText } from '@/lib/fuel';
 import type { Job } from '@/lib/jobs';
+import type { ListItem } from '@/lib/lists';
 import {
   browserDraftStorage,
   readPaperBookDraft,
@@ -58,6 +59,7 @@ export function PaperBook({
   drivers,
   jobs,
   trips,
+  suppliers,
   today,
 }: {
   userId: number;
@@ -66,6 +68,7 @@ export function PaperBook({
   drivers: TripDriver[];
   jobs: Job[];
   trips: Trip[];
+  suppliers: ListItem[];
   today: string;
 }) {
   const router = useRouter();
@@ -225,6 +228,8 @@ export function PaperBook({
         full_tank: line.full_tank === 'yes',
         method: line.method,
         card_last_four: line.card_last_four,
+        supplier: line.supplier,
+        supplier_name: line.supplier_name,
       };
       const fuel = await saveFuelFillAction(fuelInput);
       if (!fuel.ok) {
@@ -333,6 +338,8 @@ export function PaperBook({
                     'Method',
                     'Full tank',
                     'Card last four',
+                    'Supplier',
+                    'New supplier',
                     'Mismatch',
                     'Save',
                   ].map((heading) => (
@@ -506,6 +513,33 @@ export function PaperBook({
                           updateLine(index, { card_last_four: event.target.value })
                         }
                         className="min-h-11 w-20 rounded-control border border-line bg-surface px-2"
+                      />
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <select
+                        aria-label={`Supplier line ${index + 1}`}
+                        value={line.supplier}
+                        onChange={(event) => updateLine(index, { supplier: event.target.value })}
+                        className="min-h-11 min-w-36 rounded-control border border-line bg-surface px-2"
+                      >
+                        <option value="">Choose a supplier</option>
+                        {suppliers
+                          .filter((entry) => entry.active)
+                          .map((entry) => (
+                            <option key={entry.id} value={entry.id}>
+                              {entry.name}
+                            </option>
+                          ))}
+                      </select>
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <input
+                        aria-label={`New supplier line ${index + 1}`}
+                        value={line.supplier_name}
+                        onChange={(event) =>
+                          updateLine(index, { supplier_name: event.target.value })
+                        }
+                        className="min-h-11 min-w-36 rounded-control border border-line bg-surface px-2"
                       />
                     </td>
                     <td className="border border-line p-2 align-top">

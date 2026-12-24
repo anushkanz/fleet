@@ -27,6 +27,14 @@ function fuelActor(StaffRole $role): User
     return $user;
 }
 
+function fuelSupplier(): string
+{
+    return ListItem::query()->firstOrCreate(
+        ['list' => ListName::Suppliers, 'name' => 'City Fuel'],
+        ['active' => true],
+    )->ulid;
+}
+
 function fuelVehicle(string $registration = 'WP CAB-1234', array $overrides = []): string
 {
     $type = ListItem::query()->firstOrCreate(
@@ -68,6 +76,7 @@ function fuelPayload(string $vehicle, array $overrides = []): array
         'cost' => 125000,
         'full_tank' => true,
         'method' => 'cash',
+        'supplier' => fuelSupplier(),
         ...$overrides,
     ];
 }

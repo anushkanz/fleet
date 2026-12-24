@@ -33,7 +33,7 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - A clerk and a transport manager can list, create and correct trips.
 - A clerk can see vehicles, drivers and jobs that the transport manager created, and cannot edit them. Driver contact and licence details stay with `drivers.manage`.
 - Paper book entry is one line per trip. Each good line is saved on its own. A problem line stays on the screen. A photo of the page is kept as evidence on each trip saved from that page.
-- A paper book line may also hold litres, cost, fuel mileage, method, full tank or not, and the last four digits of a card when paid by card. When litres and cost are both filled, Save line also saves a standalone fuel fill. The fill is not tied to the trip. If litres and cost are both empty, or only one of them is filled, Save line saves the trip only and does not save a fuel fill.
+- A paper book line may also hold litres, cost, fuel mileage, method, full tank or not, the last four digits of a card when paid by card, and a supplier or a new supplier name. When litres and cost are both filled, Save line also saves a standalone fuel fill. The fill is not tied to the trip. If litres and cost are both empty, or only one of them is filled, Save line saves the trip only and does not save a fuel fill.
 - Unsaved paper book lines stay in the browser for that signed-in person until they are saved or the person signs out. If a save does not get through, it is sent again once with the same Idempotency-Key.
 - After a trip is saved, a notice stays until the transport manager opens that trip and chooses Review. Review clears the notice for the trip and its photo. After review, a clerk cannot correct that trip.
 - Trips are cancelled with a reason, never deleted.
@@ -76,6 +76,9 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - Invoices and expenses are cancelled with a reason, never deleted.
 - A clerk can correct an invoice or expense until it is reviewed.
 - Fuel is paid by card, coupon or cash. A coupon's cost counts when it is used.
+- A fuel fill creates one expense, never two. The expense uses a category named Fuel, created if it is missing. The description is the method and litres, for example Cash 40.50 L. The clerk or transport manager chooses or adds the supplier when the fill is saved. The expense starts as Invoice missing.
+- Changing a fuel record changes its expense until that expense is reviewed. After review, a later fuel correction leaves the expense unchanged.
+- When a fuel fill is cancelled, its expense is cancelled with the same reason.
 - The transport manager reviews expenses now. Reviewing is a separate permission, so a higher manager can take it over or be a second step later.
 - After a month is closed, a change needs a reason and is shown to senior managers.
 

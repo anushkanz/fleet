@@ -104,6 +104,7 @@ it('lets a transport manager print trips and fuel for one vehicle and date range
         'cost' => 125050,
         'full_tank' => true,
         'method' => 'cash',
+        'supplier_name' => 'City Fuel',
     ])->assertCreated();
 
     $response = $this->get('/api/v1/trips/print?vehicle='.$pair['vehicle'].'&from=2026-12-24&to=2026-12-24');
@@ -157,6 +158,7 @@ it('marks a cancelled fuel fill on the printed page', function () {
         'cost' => 125050,
         'full_tank' => true,
         'method' => 'cash',
+        'supplier_name' => 'City Fuel',
     ])->json('fuel.id');
 
     $this->postJson('/api/v1/fuel/'.$fill.'/cancel', ['reason' => 'Entered twice'])->assertOk();

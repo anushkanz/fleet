@@ -1853,6 +1853,10 @@ export interface operations {
                             /** @enum {string} */
                             method: "card" | "coupon" | "cash";
                             card_last_four: string | null;
+                            supplier: {
+                                id: string | null;
+                                name: string;
+                            } | null;
                             km_per_litre: string | null;
                             warnings: ({
                                 /** @constant */
@@ -1908,6 +1912,10 @@ export interface operations {
                             /** @enum {string} */
                             method: "card" | "coupon" | "cash";
                             card_last_four: string | null;
+                            supplier: {
+                                id: string | null;
+                                name: string;
+                            } | null;
                             km_per_litre: string | null;
                             warnings: ({
                                 /** @constant */
@@ -1966,6 +1974,10 @@ export interface operations {
                             /** @enum {string} */
                             method: "card" | "coupon" | "cash";
                             card_last_four: string | null;
+                            supplier: {
+                                id: string | null;
+                                name: string;
+                            } | null;
                             km_per_litre: string | null;
                             warnings: ({
                                 /** @constant */
@@ -2025,6 +2037,10 @@ export interface operations {
                             /** @enum {string} */
                             method: "card" | "coupon" | "cash";
                             card_last_four: string | null;
+                            supplier: {
+                                id: string | null;
+                                name: string;
+                            } | null;
                             km_per_litre: string | null;
                             warnings: ({
                                 /** @constant */
@@ -2090,6 +2106,10 @@ export interface operations {
                             /** @enum {string} */
                             method: "card" | "coupon" | "cash";
                             card_last_four: string | null;
+                            supplier: {
+                                id: string | null;
+                                name: string;
+                            } | null;
                             km_per_litre: string | null;
                             warnings: ({
                                 /** @constant */

@@ -21,7 +21,7 @@ class FuelRecordController
     {
         $this->authorizeFuel($request);
 
-        $records = FuelRecord::query()->with('vehicle')->orderBy('fuel_date')->orderBy('id')->get();
+        $records = FuelRecord::query()->with(['vehicle', 'supplier'])->orderBy('fuel_date')->orderBy('id')->get();
 
         return response()->json([
             'fuel' => $records->map(fn (FuelRecord $record): array => $this->payload($record))->values(),
@@ -31,7 +31,7 @@ class FuelRecordController
     public function show(Request $request, FuelRecord $fuel): JsonResponse
     {
         $this->authorizeFuel($request);
-        $fuel->load('vehicle');
+        $fuel->load(['vehicle', 'supplier']);
 
         return response()->json(['fuel' => $this->payload($fuel)]);
     }
@@ -72,11 +72,11 @@ class FuelRecordController
     }
 
     /**
-     * @return array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null}
+     * @return array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null, supplier?: string|null, supplier_name?: string|null}
      */
     private function validated(Request $request): array
     {
-        /** @var array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null} $validated */
+        /** @var array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null, supplier?: string|null, supplier_name?: string|null} $validated */
         $validated = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
             'vehicle' => ['required', 'string'],
@@ -86,6 +86,8 @@ class FuelRecordController
             'full_tank' => ['required', 'boolean'],
             'method' => ['required', Rule::enum(FuelMethod::class)],
             'card_last_four' => ['nullable', 'string', 'regex:/^\d{4}$/'],
+            'supplier' => ['nullable', 'string'],
+            'supplier_name' => ['nullable', 'string', 'max:255'],
         ]);
 
         $validated['mileage'] = (int) $validated['mileage'];
@@ -127,6 +129,10 @@ class FuelRecordController
             'full_tank' => $record->full_tank,
             'method' => $record->method->value,
             'card_last_four' => $record->card_last_four,
+            'supplier' => $record->supplier === null ? null : [
+                'id' => $record->supplier->ulid,
+                'name' => $record->supplier->name,
+            ],
             'km_per_litre' => $figures['km_per_litre'],
             'warnings' => $figures['warnings'],
             'cancelled' => $record->isCancelled(),

@@ -105,6 +105,7 @@ it('asks for fuel mileage, method, full tank and card last four when a fill is e
         fuel_mileage: '12040',
         method: 'cash',
         full_tank: 'yes',
+        supplier_name: 'Lane Fuel',
       }),
     ),
   ).toBe(true);
@@ -128,6 +129,7 @@ it('asks for fuel mileage, method, full tank and card last four when a fill is e
         method: 'card',
         full_tank: 'no',
         card_last_four: '4242',
+        supplier: '01JSUPCITY000000000000000',
       }),
     ),
   ).toBe(true);

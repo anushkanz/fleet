@@ -3,6 +3,7 @@
 namespace App\Modules\Fuel\Models;
 
 use App\Modules\Fuel\Enums\FuelMethod;
+use App\Modules\Lists\Models\ListItem;
 use App\Modules\Vehicles\Models\Vehicle;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,9 +20,11 @@ use Illuminate\Support\Str;
  * @property bool $full_tank
  * @property FuelMethod $method
  * @property string|null $card_last_four
+ * @property int|null $supplier_id
  * @property Carbon|null $cancelled_at
  * @property string|null $cancellation_reason
  * @property-read Vehicle $vehicle
+ * @property-read ListItem|null $supplier
  */
 class FuelRecord extends Model
 {
@@ -35,6 +38,7 @@ class FuelRecord extends Model
         'full_tank',
         'method',
         'card_last_four',
+        'supplier_id',
         'cancelled_at',
         'cancellation_reason',
     ];
@@ -76,5 +80,11 @@ class FuelRecord extends Model
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
+    }
+
+    /** @return BelongsTo<ListItem, $this> */
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(ListItem::class, 'supplier_id');
     }
 }

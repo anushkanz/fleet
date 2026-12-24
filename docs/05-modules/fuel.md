@@ -10,7 +10,8 @@ Fuel fills and km per litre.
 | `PATCH` | `/api/v1/fuel/{id}` | `fuel.manage` or `fuel.enter` | Correct a fill that is not cancelled |
 | `POST` | `/api/v1/fuel/{id}/cancel` | `fuel.manage` or `fuel.enter` | Cancel with a reason. There is no delete route |
 
-- Fields: date, vehicle, mileage, litres, cost, full tank or not, method (`card`, `coupon` or `cash`), and the last four digits of a card when the method is card.
+- Fields: date, vehicle, mileage, litres, cost, full tank or not, method (`card`, `coupon` or `cash`), the last four digits of a card when the method is card, and a supplier. The supplier may be an existing list item or a new name, which is added if it is missing.
+- A fill creates one expense, never two. The expense uses a category named Fuel, created if missing. The description is the method and litres, for example Cash 40.50 L. The expense starts as Invoice missing. Changing the fill changes the expense until it is reviewed. After review, a later fuel correction leaves the expense unchanged. Cancelling the fill cancels the expense with the same reason.
 - The date is a calendar date in Asia/Colombo. Mileage is whole km. Cost is whole cents in LKR. Litres may have up to two decimal places.
 - A fill stands alone. It is not tied to a trip.
 - A card payment must include the last four digits. Only those four digits are kept.
@@ -22,4 +23,4 @@ Fuel fills and km per litre.
 - A clerk and a transport manager can list, create and correct fills. A super admin, an administrator and a senior manager cannot.
 - Cancelled with a reason, never deleted. A cancelled fill cannot be edited and is left out of km per litre, unusual use and the weekly quota.
 - Every change is kept in the history.
-- The staff app `/fuel` screen lists fills for a chosen vehicle, with km per litre and any warnings. Cost is shown in LKR. A paper book line that has both litres and cost also saves a fill, using the line date, the vehicle, and a separate fuel mileage. Method, full tank and card last four are chosen on the line. A transport manager also sees the vehicle fills on the vehicle page.
+- The staff app `/fuel` screen lists fills for a chosen vehicle, with km per litre and any warnings. Cost is shown in LKR. A paper book line that has both litres and cost also saves a fill, using the line date, the vehicle, and a separate fuel mileage. Method, full tank, card last four and supplier are chosen on the line. A new supplier name can be typed on the line. A transport manager also sees the vehicle fills on the vehicle page.
