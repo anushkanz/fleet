@@ -14,6 +14,7 @@
 | [05-modules/staff-app](05-modules/staff-app.md) | Staff app |
 | [05-modules/help](05-modules/help.md) | Help articles and the help screens |
 | [06-testing](06-testing/strategy.md) | What is tested, where |
+| [06-testing/e2e](06-testing/e2e.md) | Full-system tests against the real API and staff app |
 | [07-operations](07-operations/deploy.md) | Server setup and deployment |
 | [07-operations/github-setup](07-operations/github-setup.md) | GitHub settings the build loop needs |
 | [07-operations/local-setup](07-operations/local-setup.md) | Run it on your own Mac |

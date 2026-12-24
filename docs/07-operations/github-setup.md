@@ -59,4 +59,4 @@ These are not needed to start the loop:
 
 ## After this page
 
-The owner asked to carry on. The loop is running. Issues #1 to #12 have merged, so the next issue is #13.
+The owner asked to carry on. The loop is running. Issues #1 to #13 have merged, so the next issue is #14.
