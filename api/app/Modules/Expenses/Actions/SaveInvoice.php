@@ -31,7 +31,7 @@ class SaveInvoice
             $invoice = $this->write(new Invoice, $input);
             $this->syncLines($invoice, $input, $user);
             $this->assertAddsUp($invoice);
-            $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier']);
+            $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
             $this->history->handle('invoice', (string) $invoice->ulid, 'created', null, $this->snapshot($invoice));
 
             return [$invoice, $this->warnings($invoice)];
@@ -46,14 +46,14 @@ class SaveInvoice
     {
         return DB::transaction(function () use ($invoice, $input, $user): array {
             $invoice = Invoice::query()->whereKey($invoice->id)->lockForUpdate()->firstOrFail();
-            $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier']);
+            $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
             $this->assertEditable($invoice, $user);
 
             $old = $this->snapshot($invoice);
             $invoice = $this->write($invoice, $input);
             $this->syncLines($invoice, $input, $user);
             $this->assertAddsUp($invoice);
-            $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier']);
+            $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
             $this->history->handle('invoice', (string) $invoice->ulid, 'updated', $old, $this->snapshot($invoice));
 
             return [$invoice, $this->warnings($invoice)];
@@ -64,7 +64,7 @@ class SaveInvoice
     {
         return DB::transaction(function () use ($invoice, $reason, $user): Invoice {
             $invoice = Invoice::query()->whereKey($invoice->id)->lockForUpdate()->firstOrFail();
-            $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier']);
+            $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
             $this->assertEditable($invoice, $user);
 
             if ($invoice->isCancelled()) {
@@ -83,7 +83,7 @@ class SaveInvoice
                 }
             }
 
-            $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier']);
+            $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
             $this->history->handle('invoice', (string) $invoice->ulid, 'cancelled', $old, $this->snapshot($invoice), $reason);
 
             return $invoice;
@@ -252,7 +252,7 @@ class SaveInvoice
             throw new ConflictHttpException('This invoice is cancelled.');
         }
 
-        if ($invoice->isReviewed() && ! ExpenseAccess::canManage($user)) {
+        if ($invoice->hasReviewedExpense() && ! ExpenseAccess::canManage($user)) {
             throw new ConflictHttpException('This invoice has been reviewed.');
         }
     }

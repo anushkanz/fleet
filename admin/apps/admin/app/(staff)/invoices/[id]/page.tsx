@@ -38,6 +38,9 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           <li key={line.id}>
             {line.vehicle.registration_number} · {line.category.name} · {line.description} ·{' '}
             {formatCostLkr(line.amount)}
+            {line.needs_review ? ' · Needs review' : ''}
+            {line.needs_second_review ? ' · Needs second review' : ''}
+            {line.reviewed && !line.needs_second_review ? ' · Reviewed' : ''}
           </li>
         ))}
       </ul>

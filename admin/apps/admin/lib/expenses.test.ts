@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { missingInvoices, type Expense } from './expenses';
+import { expensesPath, invoicesPath, missingInvoices, type Expense } from './expenses';
 
 const expense = (overrides: Partial<Expense>): Expense => ({
   id: '01JEXP00000000000000000000',
@@ -31,4 +31,11 @@ it('lists expenses that are missing an invoice and are not cancelled', () => {
   });
 
   expect(missingInvoices([missing, attached, cancelled])).toEqual([missing]);
+});
+
+it('builds the same-person filter paths for expenses and invoices', () => {
+  expect(expensesPath(false)).toBe('/expenses');
+  expect(expensesPath(true)).toBe('/expenses?same_person=1');
+  expect(invoicesPath(false)).toBe('/invoices');
+  expect(invoicesPath(true)).toBe('/invoices?same_person=1');
 });

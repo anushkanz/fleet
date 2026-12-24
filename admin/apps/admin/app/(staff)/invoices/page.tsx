@@ -11,15 +11,19 @@ import { ScreenHeading } from '../../screen-heading';
 export default async function InvoicesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ done?: string }>;
+  searchParams: Promise<{ done?: string; same_person?: string }>;
 }) {
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/invoices')) notFound();
 
-  const { done } = await searchParams;
+  const { done, same_person: samePersonParam } = await searchParams;
+  const samePerson = samePersonParam === '1';
   const api = await staffApi();
-  const { invoices } = await api<{ invoices: Invoice[] }>('GET', '/invoices');
+  const { invoices } = await api<{ invoices: Invoice[] }>(
+    'GET',
+    samePerson ? '/invoices?same_person=1' : '/invoices',
+  );
   const canEnter = user.role === 'clerk';
 
   return (
@@ -36,8 +40,19 @@ export default async function InvoicesPage({
           </Link>
         </p>
       )}
+      <p>
+        {samePerson ? (
+          <Link href="/invoices" className="text-accent underline">
+            Show all invoices
+          </Link>
+        ) : (
+          <Link href="/invoices?same_person=1" className="text-accent underline">
+            Entered and reviewed by the same person
+          </Link>
+        )}
+      </p>
       {invoices.length === 0 ? (
-        <p className="text-muted">No invoices yet.</p>
+        <p className="text-muted">{samePerson ? 'No matching invoices.' : 'No invoices yet.'}</p>
       ) : (
         <ul className="grid gap-2">
           {invoices.map((invoice) => (

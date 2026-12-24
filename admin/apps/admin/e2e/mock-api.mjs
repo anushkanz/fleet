@@ -127,6 +127,32 @@ function canViewInvoices(token) {
   return canEnterMoney(token) || token === 'senior-token';
 }
 
+function personFor(token) {
+  if (token === 'manager-token') {
+    return { id: '01JMANAGER0000000000000000', name: 'Terry Manager' };
+  }
+  if (token === 'clerk-token') {
+    return { id: '01JCLERK000000000000000000', name: 'Casey Clerk' };
+  }
+  return null;
+}
+
+function withExpenseReview(expense, token) {
+  const entered = personFor(token);
+  return {
+    ...expense,
+    needs_review: !expense.cancelled && !expense.reviewed,
+    needs_second_review: false,
+    second_reviewed: false,
+    entered_by: expense.entered_by ?? entered,
+    reviewed_by: expense.reviewed_by ?? null,
+    second_reviewed_by: null,
+    same_person: Boolean(
+      expense.entered_by && expense.reviewed_by && expense.entered_by.id === expense.reviewed_by.id,
+    ),
+  };
+}
+
 function canOpenFiles(token) {
   return canEnterTrips(token) || token === 'senior-token';
 }
@@ -1057,10 +1083,16 @@ const server = http.createServer(async (req, res) => {
       });
     }
     if (req.method === 'GET' && path === '/invoices') {
-      return json(res, 200, { invoices });
+      const samePerson = url.searchParams.get('same_person') === '1';
+      return json(res, 200, {
+        invoices: samePerson ? invoices.filter((invoice) => invoice.same_person) : invoices,
+      });
     }
     if (req.method === 'GET' && path === '/expenses') {
-      return json(res, 200, { expenses });
+      const samePerson = url.searchParams.get('same_person') === '1';
+      return json(res, 200, {
+        expenses: samePerson ? expenses.filter((expense) => expense.same_person) : expenses,
+      });
     }
     const invoiceMatch = path.match(/^\/invoices\/([^/]+)$/);
     if (req.method === 'GET' && invoiceMatch) {
@@ -1069,6 +1101,47 @@ const server = http.createServer(async (req, res) => {
         return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
       }
       return json(res, 200, { invoice });
+    }
+    const expenseMatch = path.match(/^\/expenses\/([^/]+)$/);
+    if (req.method === 'GET' && expenseMatch) {
+      const expense = expenses.find((entry) => entry.id === expenseMatch[1]);
+      if (!expense) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      return json(res, 200, { expense });
+    }
+    const reviewMatch = path.match(/^\/expenses\/([^/]+)\/review$/);
+    if (req.method === 'POST' && reviewMatch) {
+      if (token !== 'manager-token') {
+        return json(res, 403, {
+          message: 'This action is unauthorized.',
+          code: 'forbidden',
+          errors: {},
+        });
+      }
+      const expense = expenses.find((entry) => entry.id === reviewMatch[1]);
+      if (!expense) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      expense.reviewed = true;
+      expense.needs_review = false;
+      expense.reviewed_by = personFor(token);
+      expense.same_person = Boolean(
+        expense.entered_by &&
+        expense.reviewed_by &&
+        expense.entered_by.id === expense.reviewed_by.id,
+      );
+      for (const invoice of invoices) {
+        invoice.lines = invoice.lines.map((line) =>
+          line.id === expense.id ? { ...line, reviewed: true, needs_review: false } : line,
+        );
+        invoice.same_person = invoice.lines.some((line) => {
+          const match = expenses.find((entry) => entry.id === line.id);
+          return Boolean(match?.same_person);
+        });
+        invoice.reviewed = invoice.lines.every((line) => line.reviewed);
+      }
+      return json(res, 200, { expense });
     }
     if (req.method === 'POST' && path === '/expenses') {
       const vehicle = vehicles.find((entry) => entry.id === body.vehicle);
@@ -1081,20 +1154,23 @@ const server = http.createServer(async (req, res) => {
           errors: { vehicle: ['Choose a vehicle.'] },
         });
       }
-      const created = {
-        id: `01JEXP${String(expenses.length).padStart(20, '0')}`,
-        date: String(body.date ?? ''),
-        vehicle: { id: vehicle.id, registration_number: vehicle.registration_number },
-        category: { id: category.id, name: category.name },
-        supplier: { id: supplier.id, name: supplier.name },
-        description: String(body.description ?? ''),
-        amount: Number(body.amount ?? 0),
-        invoice: null,
-        invoice_missing: true,
-        cancelled: false,
-        cancellation_reason: null,
-        reviewed: false,
-      };
+      const created = withExpenseReview(
+        {
+          id: `01JEXP${String(expenses.length).padStart(20, '0')}`,
+          date: String(body.date ?? ''),
+          vehicle: { id: vehicle.id, registration_number: vehicle.registration_number },
+          category: { id: category.id, name: category.name },
+          supplier: { id: supplier.id, name: supplier.name },
+          description: String(body.description ?? ''),
+          amount: Number(body.amount ?? 0),
+          invoice: null,
+          invoice_missing: true,
+          cancelled: false,
+          cancellation_reason: null,
+          reviewed: false,
+        },
+        token,
+      );
       expenses = [...expenses, created];
       return json(res, 201, { expense: created });
     }
@@ -1120,7 +1196,11 @@ const server = http.createServer(async (req, res) => {
               errors: { expenses: ['Choose an expense that exists.'] },
             });
           }
-          expense.invoice = { id: invoiceId, number: String(body.number ?? '') };
+          expense.invoice = {
+            id: invoiceId,
+            number: String(body.number ?? ''),
+            file: { id: file.id, original_name: file.original_name },
+          };
           expense.invoice_missing = false;
           lines.push({
             id: expense.id,
@@ -1128,6 +1208,10 @@ const server = http.createServer(async (req, res) => {
             category: expense.category,
             description: expense.description,
             amount: expense.amount,
+            reviewed: Boolean(expense.reviewed),
+            needs_review: !expense.reviewed,
+            needs_second_review: false,
+            same_person: Boolean(expense.same_person),
           });
         }
       } else {
@@ -1141,20 +1225,27 @@ const server = http.createServer(async (req, res) => {
               errors: { vehicle: ['Choose a vehicle.'] },
             });
           }
-          const expense = {
-            id: `01JEXP${String(expenses.length).padStart(20, '0')}`,
-            date: String(body.date ?? ''),
-            vehicle: { id: vehicle.id, registration_number: vehicle.registration_number },
-            category: { id: category.id, name: category.name },
-            supplier: { id: supplier.id, name: supplier.name },
-            description: String(line.description ?? ''),
-            amount: Number(line.amount ?? 0),
-            invoice: { id: invoiceId, number: String(body.number ?? '') },
-            invoice_missing: false,
-            cancelled: false,
-            cancellation_reason: null,
-            reviewed: false,
-          };
+          const expense = withExpenseReview(
+            {
+              id: `01JEXP${String(expenses.length).padStart(20, '0')}`,
+              date: String(body.date ?? ''),
+              vehicle: { id: vehicle.id, registration_number: vehicle.registration_number },
+              category: { id: category.id, name: category.name },
+              supplier: { id: supplier.id, name: supplier.name },
+              description: String(line.description ?? ''),
+              amount: Number(line.amount ?? 0),
+              invoice: {
+                id: invoiceId,
+                number: String(body.number ?? ''),
+                file: { id: file.id, original_name: file.original_name },
+              },
+              invoice_missing: false,
+              cancelled: false,
+              cancellation_reason: null,
+              reviewed: false,
+            },
+            token,
+          );
           expenses = [...expenses, expense];
           lines.push({
             id: expense.id,
@@ -1162,6 +1253,10 @@ const server = http.createServer(async (req, res) => {
             category: expense.category,
             description: expense.description,
             amount: expense.amount,
+            reviewed: false,
+            needs_review: true,
+            needs_second_review: false,
+            same_person: false,
           });
         }
       }
@@ -1177,6 +1272,7 @@ const server = http.createServer(async (req, res) => {
         cancelled: false,
         cancellation_reason: null,
         reviewed: false,
+        same_person: false,
       };
       invoices = [...invoices, created];
       return json(res, 201, { invoice: created, warnings: [] });

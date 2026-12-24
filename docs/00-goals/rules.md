@@ -75,11 +75,15 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - A clerk and a transport manager can read expense categories and suppliers.
 - Invoices and expenses are cancelled with a reason, never deleted.
 - A clerk can correct an invoice or expense until it is reviewed.
+- Review is on each expense. An expense that is still Invoice missing can be reviewed. The reviewer sees the invoice beside the entry.
+- When the second review step is on, it applies to new expenses only, and the transport manager does both reviews.
+- The same person can enter, first-review and second-review an expense. The Expenses screen and the Invoices screen can filter records entered and reviewed by the same person.
+- A clerk cannot correct an invoice after any of its expenses has been reviewed.
 - Fuel is paid by card, coupon or cash. A coupon's cost counts when it is used.
 - A fuel fill creates one expense, never two. The expense uses a category named Fuel, created if it is missing. The description is the method and litres, for example Cash 40.50 L. The clerk or transport manager chooses or adds the supplier when the fill is saved. The expense starts as Invoice missing.
 - Changing a fuel record changes its expense until that expense is reviewed. After review, a later fuel correction leaves the expense unchanged.
 - When a fuel fill is cancelled, its expense is cancelled with the same reason.
-- The transport manager reviews expenses now. Reviewing is a separate permission, so a higher manager can take it over or be a second step later.
+- The transport manager reviews expenses now. Reviewing is a separate permission, so a higher manager can take it over later.
 - After a month is closed, a change needs a reason and is shown to senior managers.
 
 ## Import

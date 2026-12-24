@@ -39,6 +39,7 @@
 | Trip | `/trips/{id}` | Open a saved trip, correct it until review, and let a transport manager review it |
 | Fuel | `/fuel` | List fuel fills for a vehicle, with km per litre |
 | Expenses | `/expenses` | Enter an expense and attach a missing invoice |
+| Expense | `/expenses/{id}` | Open an expense, see the invoice beside it, and let a transport manager review it |
 | Invoices | `/invoices` | List invoices |
 | Enter invoice | `/invoices/new` | Enter an invoice with split lines and a file |
 | Invoice | `/invoices/{id}` | Open an invoice, its lines and the attached file |
@@ -52,7 +53,7 @@
 - Jobs is offered to a transport manager. The calendar can be shown by vehicle or by driver. Blocked vehicles and drivers show why. Warnings must be confirmed.
 - Trips is offered to a transport manager and a clerk. The screen chooses a vehicle, fills the last end mileage, saves each good line on its own, and keeps the page photo as evidence. Unsaved lines stay in the browser for that user until saved or sign-out. A dropped save is sent again once. A transport manager reviews a saved trip on its page.
 - Fuel is offered to a transport manager and a clerk. The screen lists fills for a chosen vehicle, with km per litre.
-- Expenses is offered to a transport manager and a clerk. The screen enters an expense and attaches a missing invoice.
+- Expenses is offered to a transport manager and a clerk. The screen enters an expense and attaches a missing invoice. The expense page shows the invoice beside the entry. A transport manager reviews each expense there. Both the Expenses and Invoices lists can filter records entered and reviewed by the same person.
 - Invoices is offered to a clerk and a senior manager. A clerk enters an invoice with split lines and a file. A senior manager can open invoices.
 - There is no Drivers screen. Drivers stay API-only and are chosen on the job and trip screens.
 - The layout works on a phone and a desktop.

@@ -20,6 +20,7 @@ it('loads every help article from docs/help', () => {
   expect(articleForScreen('/trips')?.id).toBe('trips');
   expect(articleForScreen('/trips/{id}')?.id).toBe('trips');
   expect(articleForScreen('/fuel')?.id).toBe('fuel');
+  expect(articleForScreen('/expenses/{id}')?.id).toBe('expenses');
 });
 
 it('searches titles, summaries and bodies', () => {

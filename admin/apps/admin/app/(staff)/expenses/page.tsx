@@ -1,7 +1,8 @@
+import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
 import { staffApi } from '@/lib/api';
-import { missingInvoices, type Expense } from '@/lib/expenses';
+import { expensesPath, missingInvoices, type Expense } from '@/lib/expenses';
 import { formatCostLkr } from '@/lib/fuel';
 import { colomboToday } from '@/lib/jobs';
 import type { ListItem } from '@/lib/lists';
@@ -15,20 +16,21 @@ import { MissingInvoiceForm } from './missing-invoice-form';
 export default async function ExpensesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ done?: string }>;
+  searchParams: Promise<{ done?: string; same_person?: string }>;
 }) {
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/expenses')) notFound();
 
-  const { done } = await searchParams;
+  const { done, same_person: samePersonParam } = await searchParams;
+  const samePerson = samePersonParam === '1';
   const api = await staffApi();
   const [{ vehicles }, { items: categories }, { items: suppliers }, { expenses }] =
     await Promise.all([
       api<{ vehicles: Vehicle[] }>('GET', '/vehicles'),
       api<{ items: ListItem[] }>('GET', '/lists/expense-categories'),
       api<{ items: ListItem[] }>('GET', '/lists/suppliers'),
-      api<{ expenses: Expense[] }>('GET', '/expenses'),
+      api<{ expenses: Expense[] }>('GET', expensesPath(samePerson)),
     ]);
 
   return (
@@ -58,15 +60,30 @@ export default async function ExpensesPage({
       </section>
       <section className="grid gap-3">
         <h2 className="text-lg font-medium">Saved expenses</h2>
+        <p>
+          {samePerson ? (
+            <Link href="/expenses" className="text-accent underline">
+              Show all expenses
+            </Link>
+          ) : (
+            <Link href="/expenses?same_person=1" className="text-accent underline">
+              Entered and reviewed by the same person
+            </Link>
+          )}
+        </p>
         {expenses.length === 0 ? (
-          <p className="text-muted">No expenses yet.</p>
+          <p className="text-muted">{samePerson ? 'No matching expenses.' : 'No expenses yet.'}</p>
         ) : (
           <ul className="grid gap-2">
             {expenses.map((expense) => (
               <li key={expense.id}>
-                {expense.date} · {expense.vehicle.registration_number} · {expense.description} ·{' '}
-                {formatCostLkr(expense.amount)}
+                <Link href={`/expenses/${expense.id}`} className="text-accent underline">
+                  {expense.date} · {expense.vehicle.registration_number} · {expense.description} ·{' '}
+                  {formatCostLkr(expense.amount)}
+                </Link>
                 {expense.invoice_missing ? ' · Invoice missing' : ''}
+                {expense.needs_review ? ' · Needs review' : ''}
+                {expense.needs_second_review ? ' · Needs second review' : ''}
                 {expense.cancelled ? ' · Cancelled' : ''}
               </li>
             ))}

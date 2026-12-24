@@ -128,3 +128,16 @@ export async function attachInvoiceAction(
   revalidatePath('/expenses');
   redirect('/expenses?done=invoice');
 }
+
+export async function reviewExpenseAction(id: string): Promise<string | null> {
+  try {
+    const api = await staffApi();
+    await api('POST', `/expenses/${id}/review`);
+  } catch (error) {
+    if (error instanceof ApiError) return error.message;
+    throw error;
+  }
+  revalidatePath('/expenses');
+  revalidatePath(`/expenses/${id}`);
+  redirect(`/expenses/${id}?done=reviewed`);
+}

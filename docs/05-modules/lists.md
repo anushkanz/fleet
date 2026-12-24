@@ -22,6 +22,6 @@ Editable lists and the settings the later modules use.
 | `PUT` | `/api/v1/settings` | `settings.manage` | Save those settings |
 
 - Used list items are switched off, not deleted.
-- Settings start empty until an administrator saves them. The second review step starts off.
+- Settings start empty until an administrator saves them. The second review step starts off. When it is turned on, it applies to expenses saved after that change.
 - Daily email time is Asia/Colombo.
 - Every change is kept in the history.

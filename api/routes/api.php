@@ -91,6 +91,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('expenses/{expense}', [ExpenseController::class, 'show']);
     Route::patch('expenses/{expense}', [ExpenseController::class, 'update']);
     Route::post('expenses/{expense}/cancel', [ExpenseController::class, 'cancel']);
+    Route::post('expenses/{expense}/review', [ExpenseController::class, 'review']);
     Route::get('fuel', [FuelRecordController::class, 'index']);
     Route::post('fuel', [FuelRecordController::class, 'store']);
     Route::get('fuel/{fuel}', [FuelRecordController::class, 'show']);

@@ -9,6 +9,7 @@ use App\Modules\Expenses\Support\ExpenseAccess;
 use App\Modules\Expenses\Support\ExpenseLookups;
 use App\Modules\History\Actions\RecordHistory;
 use App\Modules\Lists\Enums\ListName;
+use App\Modules\Lists\Models\Setting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
@@ -25,12 +26,16 @@ class SaveExpense
      */
     public function create(array $input, User $user, bool $recordHistory = true, bool $checkTotal = true): Expense
     {
-        $write = function () use ($input, $recordHistory, $checkTotal): Expense {
+        $write = function () use ($input, $user, $recordHistory, $checkTotal): Expense {
             $expense = $this->write(new Expense, $input);
+            $expense->forceFill([
+                'entered_by_user_id' => $user->id,
+                'needs_second_review' => Setting::current()->second_review,
+            ])->save();
             if ($checkTotal) {
                 $this->assertInvoiceTotal($expense);
             }
-            $expense->load(['vehicle', 'category', 'supplier', 'invoice']);
+            $expense->load(['vehicle', 'category', 'supplier', 'invoice', 'enteredBy', 'reviewedBy', 'secondReviewedBy']);
             if ($recordHistory) {
                 $this->history->handle('expense', (string) $expense->ulid, 'created', null, $this->snapshot($expense));
             }
@@ -48,7 +53,7 @@ class SaveExpense
     {
         $write = function () use ($expense, $input, $user, $recordHistory, $checkTotal): Expense {
             $expense = Expense::query()->whereKey($expense->id)->lockForUpdate()->firstOrFail();
-            $expense->load(['vehicle', 'category', 'supplier', 'invoice']);
+            $expense->load(['vehicle', 'category', 'supplier', 'invoice.file', 'enteredBy', 'reviewedBy', 'secondReviewedBy']);
             $this->assertEditable($expense, $user);
 
             $old = $this->snapshot($expense);
@@ -56,7 +61,7 @@ class SaveExpense
             if ($checkTotal) {
                 $this->assertInvoiceTotal($expense);
             }
-            $expense->load(['vehicle', 'category', 'supplier', 'invoice']);
+            $expense->load(['vehicle', 'category', 'supplier', 'invoice.file', 'enteredBy', 'reviewedBy', 'secondReviewedBy']);
             if ($recordHistory) {
                 $this->history->handle('expense', (string) $expense->ulid, 'updated', $old, $this->snapshot($expense));
             }
@@ -71,7 +76,7 @@ class SaveExpense
     {
         $write = function () use ($expense, $reason, $user, $recordHistory): Expense {
             $expense = Expense::query()->whereKey($expense->id)->lockForUpdate()->firstOrFail();
-            $expense->load(['vehicle', 'category', 'supplier', 'invoice']);
+            $expense->load(['vehicle', 'category', 'supplier', 'invoice.file', 'enteredBy', 'reviewedBy', 'secondReviewedBy']);
             $this->assertEditable($expense, $user);
 
             if ($expense->isCancelled()) {
@@ -87,7 +92,7 @@ class SaveExpense
                 'cancelled_at' => now(),
                 'cancellation_reason' => $reason,
             ])->save();
-            $expense->load(['vehicle', 'category', 'supplier', 'invoice']);
+            $expense->load(['vehicle', 'category', 'supplier', 'invoice.file', 'enteredBy', 'reviewedBy', 'secondReviewedBy']);
             if ($recordHistory) {
                 $this->history->handle('expense', (string) $expense->ulid, 'cancelled', $old, $this->snapshot($expense), $reason);
             }
@@ -111,6 +116,8 @@ class SaveExpense
             'invoice' => $expense->invoice?->ulid,
             'invoice_missing' => $expense->invoiceMissing(),
             'cancelled' => $expense->isCancelled(),
+            'reviewed' => $expense->isReviewed(),
+            'second_reviewed' => $expense->second_reviewed_at !== null,
         ];
     }
 
