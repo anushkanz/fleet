@@ -22,7 +22,7 @@ test('a transport manager can list, search, filter, create and open a vehicle', 
 
   await page.getByRole('link', { name: 'Create vehicle' }).click();
   await page.getByLabel('Registration number').fill(registration);
-  await page.getByLabel('Type').selectOption({ label: 'Van' });
+  await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Van' });
   await page.getByLabel('Group').selectOption({ label: 'Colombo' });
   await page.getByLabel('Fuel type').selectOption({ label: 'Diesel' });
   await page.getByLabel('Ownership').fill('Organisation');
@@ -32,10 +32,16 @@ test('a transport manager can list, search, filter, create and open a vehicle', 
   await expect(page.getByText('Vehicle created.')).toBeVisible();
   await expect(page.getByRole('heading', { name: registration })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Documents' }).click();
+  await page
+    .getByRole('navigation', { name: 'Vehicle' })
+    .getByRole('link', { name: 'Documents' })
+    .click();
   await expect(page.getByText('Documents will be added in a later issue.')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Details' }).click();
+  await page
+    .getByRole('navigation', { name: 'Vehicle' })
+    .getByRole('link', { name: 'Details' })
+    .click();
   await page.getByLabel('Current mileage').fill('12100');
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Vehicle updated.')).toBeVisible();
