@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Vehicle records API: registration, type, group, fuel type, ownership, status, tank size and mileage. Registration is unique ignoring spaces, hyphens and case. Vehicles are cancelled with a reason, never deleted (#16).
 - Project plan, build loop and automated tests.
 - API skeleton: one error format, request ids, health check, hidden from search engines (#1).
 - Staff app workspace: Next.js 16, shared components, API client, hidden from search engines (#2).

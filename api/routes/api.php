@@ -14,6 +14,7 @@ use App\Modules\Lists\Http\ListItemController;
 use App\Modules\Lists\Http\SettingsController;
 use App\Modules\Operations\Http\FailedJobController;
 use App\Modules\Operations\Http\HealthController;
+use App\Modules\Vehicles\Http\VehicleController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('health', HealthController::class)->withoutMiddleware('throttle:api');
@@ -47,4 +48,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::patch('lists/{list}/{item}', [ListItemController::class, 'update'])->whereIn('list', array_column(ListName::cases(), 'value'));
     Route::post('lists/{list}/{item}/switch-off', [ListItemController::class, 'switchOff'])->whereIn('list', array_column(ListName::cases(), 'value'));
     Route::post('lists/{list}/{item}/switch-on', [ListItemController::class, 'switchOn'])->whereIn('list', array_column(ListName::cases(), 'value'));
+    Route::get('vehicles', [VehicleController::class, 'index']);
+    Route::post('vehicles', [VehicleController::class, 'store']);
+    Route::get('vehicles/{vehicle}', [VehicleController::class, 'show']);
+    Route::patch('vehicles/{vehicle}', [VehicleController::class, 'update']);
+    Route::post('vehicles/{vehicle}/cancel', [VehicleController::class, 'cancel']);
 });
