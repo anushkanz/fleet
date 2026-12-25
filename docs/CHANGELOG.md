@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Vehicles leaving the fleet: a vehicle is cancelled with a reason and never deleted. Hire dates, hire rates and donor details are not recorded (#49).
 - Driver leave: a transport manager can mark a driver on leave or not working, then mark them working again. Assignment is blocked while that flag is set. Overtime and allowances wait. Drivers are never deleted (#48).
 - Coupon fills: a coupon payment stores a number or code. The code does not create coupon stock or a second expense. The fill still records litres and cost and still creates the usual fuel expense (#46).
 - Go-live: a checklist and a one-month pilot for 10 vehicles, plus a staff user guide. Help articles cover every screen, including Documents and History while those menu pages are still being built (#43).

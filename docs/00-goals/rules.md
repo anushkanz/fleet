@@ -159,6 +159,11 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - When an export is ready, the person can download it on the Reports screen and also receives an email.
 - Every export is kept for 30 days.
 
+## Vehicles
+
+- Ownership is stored as entered. Hire dates, hire rates and donor details are not recorded.
+- When a vehicle leaves the fleet, it is cancelled with a reason and never deleted. A cancelled vehicle cannot be edited.
+
 ## Records
 
 - Cancelled with a reason, never deleted. Who, when, old value and new value are always kept.

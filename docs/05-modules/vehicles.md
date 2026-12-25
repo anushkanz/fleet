@@ -15,7 +15,8 @@ Vehicle records and the staff screens.
 
 - Fields: registration number, type, group, fuel type, ownership, status, tank size, current mileage, and an optional weekly fuel quota.
 - Type, group and fuel type are active items from the lists. A vehicle may keep a list item that was switched off later.
-- Ownership is stored as entered. Hire dates and donor details come in a later issue.
+- Ownership is stored as entered. Hire dates, hire rates and donor details are not recorded.
+- When a vehicle leaves the fleet, it is cancelled with a reason. The vehicle stays in the list and cannot be edited.
 - Tank size is whole litres. Mileage is whole km. A weekly fuel quota is optional and may have up to two decimal places. Only a transport manager can set it.
 - After a trip is saved, corrected or cancelled, current mileage becomes the end mileage of the vehicle's latest remaining trip.
 - Registration numbers are unique, ignoring spaces, hyphens and case. The number as entered is kept for display.

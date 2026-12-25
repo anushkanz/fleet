@@ -75,10 +75,10 @@ test('a transport manager can list, search, filter, create and open a vehicle', 
     .filter({ hasText: registration })
     .getByRole('link', { name: 'Open' })
     .click();
-  await page.getByLabel('Reason').fill('Sold');
+  await page.getByLabel('Reason').fill('Left the fleet');
   await page.getByRole('button', { name: 'Cancel vehicle' }).click();
   await expect(page.getByText('Vehicle cancelled.')).toBeVisible();
-  await expect(page.getByText('This vehicle is cancelled: Sold')).toBeVisible();
+  await expect(page.getByText('This vehicle is cancelled: Left the fleet')).toBeVisible();
 });
 
 test('a clerk cannot open the vehicles screen', async ({ page }) => {
