@@ -14,9 +14,28 @@ export type ReminderLicence = {
   days: number;
 };
 
+export type ReminderService = {
+  vehicle: string;
+  plan: string;
+  due_on: string;
+  due_mileage: number;
+  status: string;
+};
+
+export type ReminderPart = {
+  vehicle: string;
+  kind: string;
+  position: string;
+  end_on: string;
+  end_mileage: number;
+  status: string;
+};
+
 export type Reminders = {
   documents: ReminderDocument[];
   licences: ReminderLicence[];
+  services: ReminderService[];
+  parts: ReminderPart[];
 };
 
 export function todaysJobs(jobs: Job[], today: string): Job[] {

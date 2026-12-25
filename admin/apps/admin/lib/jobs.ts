@@ -23,6 +23,7 @@ export type Driver = {
   licence_expiry: string;
   cancelled: boolean;
   cancellation_reason: string | null;
+  not_working: boolean;
 };
 
 export type JobActionState = {
@@ -112,6 +113,7 @@ export function currentDocument(
 export function vehicleNotes(vehicle: Vehicle, documents: VehicleDocument[]): string[] {
   const notes: string[] = [];
   if (vehicle.status === 'under_repair') notes.push('This vehicle is under repair.');
+  if (vehicle.service_blocked) notes.push('This vehicle is past the service grace period.');
   if (vehicle.status === 'disposed') notes.push('This vehicle is disposed.');
   if (vehicle.cancelled) notes.push('This vehicle is cancelled.');
 
@@ -132,6 +134,7 @@ export function vehicleNotes(vehicle: Vehicle, documents: VehicleDocument[]): st
 export function driverNotes(driver: Driver, today = colomboToday()): string[] {
   const notes: string[] = [];
   if (driver.cancelled) notes.push('This driver is cancelled.');
+  if (driver.not_working) notes.push('This driver is on leave or not working.');
   if (driver.licence_expiry < today) notes.push('This driver has an expired licence.');
   return notes;
 }

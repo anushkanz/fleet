@@ -15,8 +15,13 @@
 | [05-modules/vehicles](05-modules/vehicles.md) | Vehicle records |
 | [05-modules/drivers](05-modules/drivers.md) | Driver records |
 | [05-modules/jobs](05-modules/jobs.md) | Jobs and assignment rules |
+| [05-modules/repairs](05-modules/repairs.md) | Repairs and garage bills |
+| [05-modules/reminders](05-modules/reminders.md) | Daily email and reminders |
 | [05-modules/trips](05-modules/trips.md) | Trips and mileage rules |
 | [05-modules/fuel](05-modules/fuel.md) | Fuel fills and km per litre |
+| [05-modules/services](05-modules/services.md) | Service plans and service records |
+| [05-modules/parts](05-modules/parts.md) | Tyres and batteries |
+| [05-modules/incidents](05-modules/incidents.md) | Accidents, claims and fines |
 | [05-modules/expenses](05-modules/expenses.md) | Invoices and expenses |
 | [05-modules/months](05-modules/months.md) | Month close |
 | [05-modules/reports](05-modules/reports.md) | Report figures and screens |

@@ -1,9 +1,12 @@
 'use client';
 
+import { useT } from '@/app/i18n-provider';
+
 import { signOutAction } from './actions/auth';
 import { browserDraftStorage, clearPaperBookDrafts } from '@/lib/paper-book-draft';
 
 export function SignOutForm({ userId }: { userId: number }) {
+  const t = useT();
   return (
     <form
       action={signOutAction}
@@ -13,7 +16,7 @@ export function SignOutForm({ userId }: { userId: number }) {
       }}
     >
       <button type="submit" className="text-sm text-accent underline">
-        Sign out
+        {t('Sign out')}
       </button>
     </form>
   );

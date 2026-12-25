@@ -74,7 +74,7 @@ it('lets a senior manager and a transport manager export every report in the bac
     Notification::fake();
     $user = reportActor($role);
 
-    foreach (['fleet', 'vehicles', 'groups', 'drivers', 'expenses'] as $report) {
+    foreach (['fleet', 'vehicles', 'groups', 'drivers', 'expenses', 'fuel', 'renewals', 'use'] as $report) {
         $this->postJson('/api/v1/reports/exports', exportPayload(['report' => $report, 'format' => 'pdf']))
             ->assertAccepted()
             ->assertJsonPath('export.report', $report)
@@ -92,7 +92,7 @@ it('lets a senior manager and a transport manager export every report in the bac
 
     $this->getJson('/api/v1/reports/exports')
         ->assertOk()
-        ->assertJsonCount(6, 'exports');
+        ->assertJsonCount(9, 'exports');
 
     $this->getJson('/api/v1/reports/exports/'.$vehicle['id'])
         ->assertOk()
@@ -111,7 +111,7 @@ it('lets a senior manager and a transport manager export every report in the bac
         ->and($pdf)->toContain('Charts');
 
     Notification::assertSentTo($user, ReportExportReadyNotification::class);
-    expect(HistoryEntry::query()->where('record_type', 'report_export')->where('action', 'created')->count())->toBe(6);
+    expect(HistoryEntry::query()->where('record_type', 'report_export')->where('action', 'created')->count())->toBe(9);
 })->with([StaffRole::SeniorManager, StaffRole::TransportManager]);
 
 it('queues every export instead of writing the file in the request', function () {

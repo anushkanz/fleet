@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { staffApi } from '@/lib/api';
@@ -8,6 +9,7 @@ import { CreateVehicleForm } from '../create-form';
 import { ScreenHeading } from '../../../screen-heading';
 
 export default async function NewVehiclePage() {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/vehicles')) notFound();
@@ -21,11 +23,11 @@ export default async function NewVehiclePage() {
 
   return (
     <main className="grid gap-6">
-      <ScreenHeading title="Create vehicle" screen="/vehicles/new" />
+      <ScreenHeading title={t('Create vehicle')} screen="/vehicles/new" />
       <CreateVehicleForm types={types.items} groups={groups.items} fuels={fuels.items} />
       <p>
         <Link href="/vehicles" className="text-accent underline">
-          Back to vehicles
+          {t('Back to vehicles')}
         </Link>
       </p>
     </main>

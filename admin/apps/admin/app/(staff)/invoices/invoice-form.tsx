@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/app/i18n-provider';
+
 import { Button, Field, FileUpload, Notice } from '@fleet/ui';
 import { useActionState, useState } from 'react';
 import { createInvoiceAction } from '@/app/actions/expenses';
@@ -17,15 +19,16 @@ export function InvoiceForm({
   suppliers: ListItem[];
   today: string;
 }) {
+  const t = useT();
   const [error, formAction, pending] = useActionState(createInvoiceAction, null);
   const [lines, setLines] = useState([0]);
 
   return (
     <form action={formAction} className="grid max-w-xl gap-3">
-      <h2 className="text-lg font-medium">Enter an invoice</h2>
+      <h2 className="text-lg font-medium">{t('Enter an invoice')}</h2>
       {error && <Notice look="danger">{error}</Notice>}
       <label htmlFor="invoice-supplier" className="font-medium">
-        Supplier
+        {t('Supplier')}
       </label>
       <select
         id="invoice-supplier"
@@ -34,7 +37,7 @@ export function InvoiceForm({
         className="min-h-11 w-full max-w-full rounded-control border border-line bg-surface px-3"
         defaultValue=""
       >
-        <option value="">Choose a supplier</option>
+        <option value="">{t('Choose a supplier')}</option>
         {suppliers
           .filter((entry) => entry.active)
           .map((entry) => (
@@ -43,14 +46,16 @@ export function InvoiceForm({
             </option>
           ))}
       </select>
-      <Field label="Invoice number" name="number" required />
-      <Field label="Invoice date" name="date" type="date" required defaultValue={today} />
-      <FileUpload label="Invoice file" name="file" required />
+      <Field label={t('Invoice number')} name="number" required />
+      <Field label={t('Invoice date')} name="date" type="date" required defaultValue={today} />
+      <FileUpload label={t('Invoice file')} name="file" required />
       {lines.map((line) => (
         <fieldset key={line} className="grid gap-2 rounded-control border border-line p-3">
-          <legend className="font-medium">Line {line + 1}</legend>
+          <legend className="font-medium">
+            {t('Line')} {line + 1}
+          </legend>
           <label htmlFor={`line-vehicle-${line}`} className="font-medium">
-            Vehicle line {line + 1}
+            {t('Vehicle line')} {line + 1}
           </label>
           <select
             id={`line-vehicle-${line}`}
@@ -59,7 +64,7 @@ export function InvoiceForm({
             className="min-h-11 w-full max-w-full rounded-control border border-line bg-surface px-3"
             defaultValue=""
           >
-            <option value="">Choose a vehicle</option>
+            <option value="">{t('Choose a vehicle')}</option>
             {vehicles
               .filter((entry) => !entry.cancelled)
               .map((entry) => (
@@ -69,7 +74,7 @@ export function InvoiceForm({
               ))}
           </select>
           <label htmlFor={`line-category-${line}`} className="font-medium">
-            Category line {line + 1}
+            {t('Category line')} {line + 1}
           </label>
           <select
             id={`line-category-${line}`}
@@ -78,7 +83,7 @@ export function InvoiceForm({
             className="min-h-11 w-full max-w-full rounded-control border border-line bg-surface px-3"
             defaultValue=""
           >
-            <option value="">Choose a category</option>
+            <option value="">{t('Choose a category')}</option>
             {categories
               .filter((entry) => entry.active)
               .map((entry) => (
@@ -87,8 +92,8 @@ export function InvoiceForm({
                 </option>
               ))}
           </select>
-          <Field label={`Description line ${line + 1}`} name="line_description" required />
-          <Field label={`Amount LKR line ${line + 1}`} name="line_amount" required />
+          <Field label={`${t('Description line')} ${line + 1}`} name="line_description" required />
+          <Field label={`${t('Amount LKR line')} ${line + 1}`} name="line_amount" required />
         </fieldset>
       ))}
       <Button
@@ -96,15 +101,15 @@ export function InvoiceForm({
         look="secondary"
         onClick={() => setLines((current) => [...current, current.length])}
       >
-        Add line
+        {t('Add line')}
       </Button>
       <Field
-        label="Reason"
+        label={t('Reason')}
         name="reason"
-        hint="Needed when the month is closed. Kept in the change history."
+        hint={t('Needed when the month is closed. Kept in the change history.')}
       />
       <Button type="submit" disabled={pending}>
-        Save invoice
+        {t('Save invoice')}
       </Button>
     </form>
   );

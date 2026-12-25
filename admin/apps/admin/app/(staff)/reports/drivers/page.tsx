@@ -1,7 +1,14 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
 import { canOpen } from '@/lib/menu';
+import {
+  claimStatusLabel,
+  fineStatusLabel,
+  type ClaimStatus,
+  type FineStatus,
+} from '@/lib/incidents';
 import {
   periodFromSearch,
   reportQuery,
@@ -22,6 +29,7 @@ export default async function DriverReportsPage({
 }: {
   searchParams: Promise<ReportSearch>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/reports')) notFound();
@@ -41,9 +49,11 @@ export default async function DriverReportsPage({
 
   return (
     <main className="grid min-w-0 gap-6">
-      <ScreenHeading title="Driver reports" screen="/reports/drivers" />
+      <ScreenHeading title={t('Driver reports')} screen="/reports/drivers" />
       <p className="text-muted">
-        Trip count and kilometres for each driver. Open a total to see the trips behind it.
+        {t(
+          'Trip count and kilometres for each driver. Open a total to see the trips behind it. Each driver also lists fines and incidents.',
+        )}
       </p>
       <ReportNav current="/reports/drivers" period={period} filters={filters} />
       <ReportFilters
@@ -59,7 +69,7 @@ export default async function DriverReportsPage({
       ) : (
         <>
           <ReportChart
-            title="This period compared with the previous period"
+            title={t('This period compared with the previous period')}
             rows={loaded.report.drivers.flatMap((driver) => [
               {
                 label: `${driver.name} trips`,
@@ -78,7 +88,7 @@ export default async function DriverReportsPage({
             ])}
           />
           {loaded.report.drivers.length === 0 ? (
-            <p className="text-muted">No drivers.</p>
+            <p className="text-muted">{t('No drivers.')}</p>
           ) : (
             <ul className="grid gap-4">
               {loaded.report.drivers.map((driver) => (
@@ -89,30 +99,60 @@ export default async function DriverReportsPage({
                       href={`/reports/drivers?${reportQuery(period, { ...filters, driver: driver.id, open: 'trips' })}`}
                       className="text-accent underline"
                     >
-                      Trips: {driver.current.trip_count}
+                      {t('Trips')}: {driver.current.trip_count}
                     </Link>
                     {' · '}
                     <Link
                       href={`/reports/drivers?${reportQuery(period, { ...filters, driver: driver.id, open: 'trips' })}`}
                       className="text-accent underline"
                     >
-                      Kilometres: {driver.current.kilometres}
+                      {t('Kilometres')}: {driver.current.kilometres}
                     </Link>
                     <span className="text-muted">
                       {' '}
-                      · previous trips {driver.previous.trip_count} · previous kilometres{' '}
-                      {driver.previous.kilometres}
+                      · {t('previous trips')} {driver.previous.trip_count} ·{' '}
+                      {t('previous kilometres')} {driver.previous.kilometres}
                     </span>
                   </p>
                   {search.open === 'trips' && search.driver === driver.id && (
                     <TripEntries trips={driver.entries.trips} lookups={lookups} role={user.role} />
                   )}
-                  <h3 className="font-medium">Cancelled trips</h3>
+                  <h3 className="font-medium">{t('Cancelled trips')}</h3>
                   <TripEntries
                     trips={driver.separate.cancelled_trips}
                     lookups={lookups}
                     role={user.role}
                   />
+                  <h3 className="font-medium">{t('Incidents')}</h3>
+                  {driver.entries.incidents.length === 0 ? (
+                    <p className="text-muted">{t('No incidents.')}</p>
+                  ) : (
+                    <ul className="grid gap-1 text-sm">
+                      {driver.entries.incidents.map((incident) => (
+                        <li key={incident.id}>
+                          {incident.date} · {incident.place} · {incident.description}
+                          {incident.fine_status
+                            ? ` · ${t('Fine')} ${t(fineStatusLabel(incident.fine_status as FineStatus))}`
+                            : ''}
+                          {incident.claim_status
+                            ? ` · ${t('Claim')} ${t(claimStatusLabel(incident.claim_status as ClaimStatus))}`
+                            : ''}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <h3 className="font-medium">{t('Cancelled incidents')}</h3>
+                  {driver.separate.cancelled_incidents.length === 0 ? (
+                    <p className="text-muted">{t('No cancelled incidents.')}</p>
+                  ) : (
+                    <ul className="grid gap-1 text-sm">
+                      {driver.separate.cancelled_incidents.map((incident) => (
+                        <li key={incident.id}>
+                          {incident.date} · {incident.place} · {incident.description}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>

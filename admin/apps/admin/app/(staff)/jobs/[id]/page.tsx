@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import { ApiError } from '@fleet/api-client';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -24,6 +25,7 @@ export default async function JobPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ done?: string }>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/jobs')) notFound();
@@ -43,32 +45,32 @@ export default async function JobPage({
   return (
     <main className="grid min-w-0 gap-6">
       <ScreenHeading title={job.purpose} screen="/jobs/{id}" />
-      {done && doneMessages[done] && <Notice look="success">{doneMessages[done]}</Notice>}
+      {done && doneMessages[done] && <Notice look="success">{t(doneMessages[done])}</Notice>}
       <dl className="grid gap-2 text-sm">
         <div>
-          <dt className="text-muted">Destination</dt>
+          <dt className="text-muted">{t('Destination')}</dt>
           <dd>{job.destination}</dd>
         </div>
         <div>
-          <dt className="text-muted">Planned start</dt>
+          <dt className="text-muted">{t('Planned start')}</dt>
           <dd>{formatColombo(job.planned_start)}</dd>
         </div>
         <div>
-          <dt className="text-muted">Planned end</dt>
+          <dt className="text-muted">{t('Planned end')}</dt>
           <dd>{formatColombo(job.planned_end)}</dd>
         </div>
         <div>
-          <dt className="text-muted">Vehicle</dt>
+          <dt className="text-muted">{t('Vehicle')}</dt>
           <dd>{job.vehicle.registration_number}</dd>
         </div>
         <div>
-          <dt className="text-muted">Driver</dt>
+          <dt className="text-muted">{t('Driver')}</dt>
           <dd>{job.driver.name}</dd>
         </div>
       </dl>
       {job.cancelled ? (
         <Notice look="warning">
-          This job is cancelled
+          {t('This job is cancelled')}
           {job.cancellation_reason ? `: ${job.cancellation_reason}` : '.'}
         </Notice>
       ) : (
@@ -79,7 +81,7 @@ export default async function JobPage({
       )}
       <p>
         <Link href="/jobs" className="text-accent underline">
-          Back to jobs
+          {t('Back to jobs')}
         </Link>
       </p>
     </main>

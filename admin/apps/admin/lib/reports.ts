@@ -106,13 +106,26 @@ export type GroupsReport = {
 
 export type DriverFigures = { trip_count: number; kilometres: number };
 
+export type IncidentEntry = {
+  id: string;
+  date: string;
+  vehicle: string;
+  driver: string;
+  place: string;
+  description: string;
+  fine_status: string | null;
+  fine_amount: number | null;
+  claim_status: string | null;
+  cancelled: boolean;
+};
+
 export type DriverReportRow = {
   id: string;
   name: string;
   current: DriverFigures;
   previous: DriverFigures;
-  entries: { trips: TripEntry[] };
-  separate: { cancelled_trips: TripEntry[] };
+  entries: { trips: TripEntry[]; incidents: IncidentEntry[] };
+  separate: { cancelled_trips: TripEntry[]; cancelled_incidents: IncidentEntry[] };
 };
 
 export type DriversReport = {
@@ -142,6 +155,66 @@ export type ExpensesReport = {
   entries: { expenses: ExpenseEntry[] };
   missing_invoices: ExpenseEntry[];
   separate: SeparateEntries;
+};
+
+export type FuelUseReport = {
+  period: ReportPeriod;
+  previous_period: ReportPeriod;
+  filters: SummaryReport['filters'];
+  current: { unusual_count: number };
+  previous: { unusual_count: number };
+  fills: {
+    id: string;
+    date: string;
+    vehicle: string;
+    registration_number: string;
+    litres: string;
+    km_per_litre: string | null;
+    cancelled: boolean;
+  }[];
+  separate: {
+    cancelled_fills: {
+      id: string;
+      date: string;
+      registration_number: string;
+      litres: string;
+    }[];
+  };
+};
+
+export type RenewalsReport = {
+  as_of: string;
+  period: ReportPeriod;
+  filters: SummaryReport['filters'];
+  current: {
+    expiring_7: number;
+    expiring_14: number;
+    expiring_30: number;
+    due_count: number;
+  };
+  documents: {
+    id: string;
+    registration_number: string;
+    type: string;
+    number: string;
+    expires_on: string;
+    expiry_status: string;
+  }[];
+};
+
+export type UseReport = {
+  period: ReportPeriod;
+  previous_period: ReportPeriod;
+  filters: SummaryReport['filters'];
+  current: { used_days: number; idle_days: number; under_repair_days: number };
+  previous: { used_days: number; idle_days: number; under_repair_days: number };
+  vehicles: {
+    id: string;
+    registration_number: string;
+    used_days: number;
+    idle_days: number;
+    under_repair_days: number;
+  }[];
 };
 
 export type ReportSearch = {

@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/app/i18n-provider';
+
 import { Button, Notice } from '@fleet/ui';
 import { useActionState } from 'react';
 import { updateVehicleAction } from '@/app/actions/vehicles';
@@ -18,6 +20,7 @@ export function EditVehicleForm({
   groups: ListItem[];
   fuels: ListItem[];
 }) {
+  const t = useT();
   const action = updateVehicleAction.bind(null, vehicle.id);
   const [error, formAction, pending] = useActionState(action, null);
 
@@ -26,7 +29,7 @@ export function EditVehicleForm({
       {error && <Notice look="danger">{error}</Notice>}
       <VehicleFields vehicle={vehicle} types={types} groups={groups} fuels={fuels} />
       <Button type="submit" busy={pending}>
-        Save changes
+        {t('Save changes')}
       </Button>
     </form>
   );

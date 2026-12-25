@@ -141,6 +141,8 @@ test('a clerk sees today jobs, missing invoices and vehicles under repair', asyn
   await expect(page.getByRole('heading', { name: 'Missing invoices' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Vehicles under repair' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Reminders' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Services' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tyres and batteries' })).toBeVisible();
 });
 
 test('a senior manager starts on Reports', async ({ page }) => {

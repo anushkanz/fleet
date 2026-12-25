@@ -10,12 +10,18 @@ use App\Modules\Fuel\Enums\FuelMethod;
 use App\Modules\Fuel\Models\FuelRecord;
 use App\Modules\Imports\Enums\ImportKind;
 use App\Modules\Imports\Models\SpreadsheetImport;
+use App\Modules\Incidents\Models\Incident;
 use App\Modules\Jobs\Models\Job;
 use App\Modules\Lists\Enums\ListName;
 use App\Modules\Lists\Models\ListItem;
 use App\Modules\Months\Models\ClosedMonth;
+use App\Modules\Parts\Enums\PartKind;
+use App\Modules\Parts\Models\VehiclePart;
 use App\Modules\Repairs\Models\Repair;
 use App\Modules\Reports\Models\ReportExport;
+use App\Modules\Services\Models\ServicePlan;
+use App\Modules\Services\Models\ServiceRecord;
+use App\Modules\Services\Models\ServiceTypePlan;
 use App\Modules\Trips\Enums\TripUse;
 use App\Modules\Trips\Models\Trip;
 use App\Modules\Vehicles\Enums\VehicleDocumentType;
@@ -142,6 +148,52 @@ function permissionRecords(): array
         'parts' => 'Pads',
     ]);
 
+    $typePlan = ServiceTypePlan::query()->create([
+        'vehicle_type_id' => $type->id,
+        'name' => 'Oil service',
+        'interval_km' => 5000,
+        'interval_months' => 6,
+    ]);
+
+    $servicePlan = ServicePlan::query()->create([
+        'vehicle_id' => $vehicle->id,
+        'service_type_plan_id' => $typePlan->id,
+        'name' => 'Oil service',
+        'interval_km' => 5000,
+        'interval_months' => 6,
+        'started_on' => '2026-12-01',
+        'started_mileage' => 12000,
+        'last_serviced_on' => '2026-12-01',
+        'last_serviced_mileage' => 12000,
+    ]);
+
+    $serviceRecord = ServiceRecord::query()->create([
+        'vehicle_id' => $vehicle->id,
+        'service_plan_id' => $servicePlan->id,
+        'serviced_on' => '2026-12-01',
+        'mileage' => 12000,
+        'work_done' => 'Oil change',
+    ]);
+
+    $vehiclePart = VehiclePart::query()->create([
+        'vehicle_id' => $vehicle->id,
+        'kind' => PartKind::Tyre,
+        'fitted_on' => '2026-12-01',
+        'fitted_mileage' => 12000,
+        'position' => 'Front left',
+        'life_km' => 40000,
+        'life_months' => 36,
+    ]);
+
+    $incident = Incident::query()->create([
+        'incident_date' => '2026-12-12',
+        'vehicle_id' => $vehicle->id,
+        'driver_id' => $driver->id,
+        'place' => 'Galle Road',
+        'description' => 'Minor bump',
+        'police_station' => 'Colombo',
+    ]);
+
     $import = SpreadsheetImport::query()->create([
         'kind' => ImportKind::Vehicles,
         'imported_by' => $owner->id,
@@ -177,6 +229,11 @@ function permissionRecords(): array
         'invoice' => (string) $invoice->ulid,
         'expense' => (string) $expense->ulid,
         'repair' => (string) $repair->ulid,
+        'service_type_plan' => (string) $typePlan->ulid,
+        'service_plan' => (string) $servicePlan->ulid,
+        'service_record' => (string) $serviceRecord->ulid,
+        'vehicle_part' => (string) $vehiclePart->ulid,
+        'incident' => (string) $incident->ulid,
         'import' => (string) $import->ulid,
         'month' => (string) $month->ulid,
         'export' => (string) $export->ulid,
@@ -223,6 +280,10 @@ function permissionMatrix(array $ids): array
         permissionCase('POST api/v1/forgot-password', 'POST', '/api/v1/forgot-password', 'public'),
         permissionCase('POST api/v1/set-password', 'POST', '/api/v1/set-password', 'public'),
         permissionCase('POST api/v1/sign-out', 'POST', '/api/v1/sign-out', 'signed-in'),
+        permissionCase('PUT api/v1/language', 'PUT', '/api/v1/language', 'signed-in'),
+        permissionCase('GET api/v1/translations', 'GET', '/api/v1/translations', 'signed-in'),
+        permissionCase('GET api/v1/translations/review', 'GET', '/api/v1/translations/review', 'signed-in'),
+        permissionCase('PUT api/v1/translations', 'PUT', '/api/v1/translations', 'signed-in'),
         permissionCase('GET api/v1/users', 'GET', '/api/v1/users', $admins),
         permissionCase('POST api/v1/users', 'POST', '/api/v1/users', $admins),
         permissionCase('GET api/v1/users/{user}', 'GET', '/api/v1/users/'.$ids['user'], $admins),
@@ -252,6 +313,8 @@ function permissionMatrix(array $ids): array
         permissionCase('GET api/v1/drivers/{driver}', 'GET', '/api/v1/drivers/'.$ids['driver'], $entry),
         permissionCase('PATCH api/v1/drivers/{driver}', 'PATCH', '/api/v1/drivers/'.$ids['driver'], $manager),
         permissionCase('POST api/v1/drivers/{driver}/cancel', 'POST', '/api/v1/drivers/'.$ids['driver'].'/cancel', $manager),
+        permissionCase('POST api/v1/drivers/{driver}/not-working', 'POST', '/api/v1/drivers/'.$ids['driver'].'/not-working', $manager),
+        permissionCase('POST api/v1/drivers/{driver}/working', 'POST', '/api/v1/drivers/'.$ids['driver'].'/working', $manager),
         permissionCase('GET api/v1/jobs', 'GET', '/api/v1/jobs', $entry),
         permissionCase('POST api/v1/jobs', 'POST', '/api/v1/jobs', $manager),
         permissionCase('GET api/v1/jobs/{job}', 'GET', '/api/v1/jobs/'.$ids['job'], $entry),
@@ -275,7 +338,7 @@ function permissionMatrix(array $ids): array
         permissionCase('PATCH api/v1/expenses/{expense}', 'PATCH', '/api/v1/expenses/'.$ids['expense'], $entry),
         permissionCase('POST api/v1/expenses/{expense}/cancel', 'POST', '/api/v1/expenses/'.$ids['expense'].'/cancel', $entry),
         permissionCase('POST api/v1/expenses/{expense}/review', 'POST', '/api/v1/expenses/'.$ids['expense'].'/review', $manager),
-        permissionCase('GET api/v1/reminders', 'GET', '/api/v1/reminders', $manager),
+        permissionCase('GET api/v1/reminders', 'GET', '/api/v1/reminders', $entry),
         permissionCase('GET api/v1/months', 'GET', '/api/v1/months', $monthsRead),
         permissionCase('POST api/v1/months/close', 'POST', '/api/v1/months/close', $manager),
         permissionCase('POST api/v1/months/{month}/reopen', 'POST', '/api/v1/months/'.$ids['month'].'/reopen', $manager),
@@ -287,6 +350,9 @@ function permissionMatrix(array $ids): array
         permissionCase('GET api/v1/reports/groups', 'GET', '/api/v1/reports/groups?'.$period, $reports),
         permissionCase('GET api/v1/reports/drivers', 'GET', '/api/v1/reports/drivers?'.$period, $reports),
         permissionCase('GET api/v1/reports/expenses', 'GET', '/api/v1/reports/expenses?'.$period, $reports),
+        permissionCase('GET api/v1/reports/fuel', 'GET', '/api/v1/reports/fuel?'.$period, $reports),
+        permissionCase('GET api/v1/reports/renewals', 'GET', '/api/v1/reports/renewals?'.$period, $reports),
+        permissionCase('GET api/v1/reports/use', 'GET', '/api/v1/reports/use?'.$period, $reports),
         permissionCase('GET api/v1/reports/exports', 'GET', '/api/v1/reports/exports', $reports),
         permissionCase('POST api/v1/reports/exports', 'POST', '/api/v1/reports/exports', $reports),
         permissionCase('GET api/v1/reports/exports/{reportExport}', 'GET', '/api/v1/reports/exports/'.$ids['export'], $reports),
@@ -297,6 +363,38 @@ function permissionMatrix(array $ids): array
         permissionCase('PATCH api/v1/repairs/{repair}', 'PATCH', '/api/v1/repairs/'.$ids['repair'], $entry),
         permissionCase('POST api/v1/repairs/{repair}/close', 'POST', '/api/v1/repairs/'.$ids['repair'].'/close', $entry),
         permissionCase('POST api/v1/repairs/{repair}/cancel', 'POST', '/api/v1/repairs/'.$ids['repair'].'/cancel', $entry),
+        permissionCase('GET api/v1/service-type-plans', 'GET', '/api/v1/service-type-plans', $entry),
+        permissionCase('POST api/v1/service-type-plans', 'POST', '/api/v1/service-type-plans', $entry),
+        permissionCase('GET api/v1/service-type-plans/{serviceTypePlan}', 'GET', '/api/v1/service-type-plans/'.$ids['service_type_plan'], $entry),
+        permissionCase('PATCH api/v1/service-type-plans/{serviceTypePlan}', 'PATCH', '/api/v1/service-type-plans/'.$ids['service_type_plan'], $entry),
+        permissionCase('POST api/v1/service-type-plans/{serviceTypePlan}/cancel', 'POST', '/api/v1/service-type-plans/'.$ids['service_type_plan'].'/cancel', $entry),
+        permissionCase('GET api/v1/service-plans', 'GET', '/api/v1/service-plans', $entry),
+        permissionCase('POST api/v1/service-plans', 'POST', '/api/v1/service-plans', $entry),
+        permissionCase('GET api/v1/service-plans/{servicePlan}', 'GET', '/api/v1/service-plans/'.$ids['service_plan'], $entry),
+        permissionCase('PATCH api/v1/service-plans/{servicePlan}', 'PATCH', '/api/v1/service-plans/'.$ids['service_plan'], $entry),
+        permissionCase('POST api/v1/service-plans/{servicePlan}/cancel', 'POST', '/api/v1/service-plans/'.$ids['service_plan'].'/cancel', $entry),
+        permissionCase('GET api/v1/service-records', 'GET', '/api/v1/service-records', $entry),
+        permissionCase('POST api/v1/service-records', 'POST', '/api/v1/service-records', $entry),
+        permissionCase('GET api/v1/service-records/{serviceRecord}', 'GET', '/api/v1/service-records/'.$ids['service_record'], $entry),
+        permissionCase('PATCH api/v1/service-records/{serviceRecord}', 'PATCH', '/api/v1/service-records/'.$ids['service_record'], $entry),
+        permissionCase('POST api/v1/service-records/{serviceRecord}/cancel', 'POST', '/api/v1/service-records/'.$ids['service_record'].'/cancel', $entry),
+        permissionCase('GET api/v1/vehicle-parts', 'GET', '/api/v1/vehicle-parts', $entry),
+        permissionCase('POST api/v1/vehicle-parts', 'POST', '/api/v1/vehicle-parts', $entry),
+        permissionCase('GET api/v1/vehicle-parts/{vehiclePart}', 'GET', '/api/v1/vehicle-parts/'.$ids['vehicle_part'], $entry),
+        permissionCase('PATCH api/v1/vehicle-parts/{vehiclePart}', 'PATCH', '/api/v1/vehicle-parts/'.$ids['vehicle_part'], $entry),
+        permissionCase('POST api/v1/vehicle-parts/{vehiclePart}/replace', 'POST', '/api/v1/vehicle-parts/'.$ids['vehicle_part'].'/replace', $entry),
+        permissionCase('POST api/v1/vehicle-parts/{vehiclePart}/cancel', 'POST', '/api/v1/vehicle-parts/'.$ids['vehicle_part'].'/cancel', $entry),
+        permissionCase('GET api/v1/incidents', 'GET', '/api/v1/incidents', $entry),
+        permissionCase('POST api/v1/incidents', 'POST', '/api/v1/incidents', $entry),
+        permissionCase('GET api/v1/incidents/{incident}', 'GET', '/api/v1/incidents/'.$ids['incident'], $entry),
+        permissionCase('PATCH api/v1/incidents/{incident}', 'PATCH', '/api/v1/incidents/'.$ids['incident'], $entry),
+        permissionCase('POST api/v1/incidents/{incident}/cancel', 'POST', '/api/v1/incidents/'.$ids['incident'].'/cancel', $entry),
+        permissionCase('POST api/v1/incidents/{incident}/fine/pay', 'POST', '/api/v1/incidents/'.$ids['incident'].'/fine/pay', $entry),
+        permissionCase('POST api/v1/incidents/{incident}/fine/court', 'POST', '/api/v1/incidents/'.$ids['incident'].'/fine/court', $entry),
+        permissionCase('POST api/v1/incidents/{incident}/fine/close', 'POST', '/api/v1/incidents/'.$ids['incident'].'/fine/close', $entry),
+        permissionCase('POST api/v1/incidents/{incident}/claim/claimed', 'POST', '/api/v1/incidents/'.$ids['incident'].'/claim/claimed', $entry),
+        permissionCase('POST api/v1/incidents/{incident}/claim/paid', 'POST', '/api/v1/incidents/'.$ids['incident'].'/claim/paid', $entry),
+        permissionCase('POST api/v1/incidents/{incident}/claim/refuse', 'POST', '/api/v1/incidents/'.$ids['incident'].'/claim/refuse', $entry),
         permissionCase('GET api/v1/fuel', 'GET', '/api/v1/fuel', $entry),
         permissionCase('POST api/v1/fuel', 'POST', '/api/v1/fuel', $entry),
         permissionCase('GET api/v1/fuel/{fuel}', 'GET', '/api/v1/fuel/'.$ids['fuel'], $entry),
@@ -311,7 +409,13 @@ function permissionMatrix(array $ids): array
 
     foreach (ListName::cases() as $list) {
         $read = match ($list) {
-            ListName::VehicleTypes, ListName::VehicleGroups, ListName::FuelTypes => [
+            ListName::VehicleTypes => [
+                StaffRole::SuperAdmin,
+                StaffRole::Administrator,
+                StaffRole::TransportManager,
+                StaffRole::Clerk,
+            ],
+            ListName::VehicleGroups, ListName::FuelTypes => [
                 StaffRole::SuperAdmin,
                 StaffRole::Administrator,
                 StaffRole::TransportManager,

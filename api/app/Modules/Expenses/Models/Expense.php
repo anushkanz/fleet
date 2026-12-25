@@ -20,6 +20,7 @@ use Illuminate\Support\Str;
  * @property int $amount_cents
  * @property int|null $invoice_id
  * @property int|null $fuel_record_id
+ * @property int|null $incident_fine_id
  * @property int|null $entered_by_user_id
  * @property int|null $reviewed_by_user_id
  * @property bool $needs_second_review
@@ -48,6 +49,7 @@ class Expense extends Model
         'amount_cents',
         'invoice_id',
         'fuel_record_id',
+        'incident_fine_id',
         'entered_by_user_id',
         'reviewed_by_user_id',
         'needs_second_review',

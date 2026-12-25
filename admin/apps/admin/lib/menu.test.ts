@@ -5,8 +5,22 @@ import { staffRoles, type StaffRole } from './roles';
 it('shows every role only the screens the business rules allow', () => {
   const labels = (role: StaffRole) => menuFor(role).map((item) => item.label);
 
-  expect(labels('super_admin')).toEqual(['Home', 'Users', 'Lists', 'Settings', 'Help']);
-  expect(labels('administrator')).toEqual(['Home', 'Users', 'Lists', 'Settings', 'Help']);
+  expect(labels('super_admin')).toEqual([
+    'Home',
+    'Users',
+    'Lists',
+    'Settings',
+    'Translations',
+    'Help',
+  ]);
+  expect(labels('administrator')).toEqual([
+    'Home',
+    'Users',
+    'Lists',
+    'Settings',
+    'Translations',
+    'Help',
+  ]);
   expect(labels('transport_manager')).toEqual([
     'Home',
     'Vehicles',
@@ -15,10 +29,14 @@ it('shows every role only the screens the business rules allow', () => {
     'Trips',
     'Fuel',
     'Repairs',
+    'Services',
+    'Tyres',
+    'Incidents',
     'Documents',
     'Expenses',
     'Months',
     'Reports',
+    'Translations',
     'Help',
   ]);
   expect(labels('clerk')).toEqual([
@@ -26,8 +44,12 @@ it('shows every role only the screens the business rules allow', () => {
     'Trips',
     'Fuel',
     'Repairs',
+    'Services',
+    'Tyres',
+    'Incidents',
     'Expenses',
     'Invoices',
+    'Translations',
     'Help',
   ]);
   expect(labels('senior_manager')).toEqual([
@@ -36,6 +58,7 @@ it('shows every role only the screens the business rules allow', () => {
     'Months',
     'Reports',
     'History',
+    'Translations',
     'Help',
   ]);
 });
@@ -102,6 +125,12 @@ it('checks every screen for every role', () => {
     { href: '/trips', roles: ['transport_manager', 'clerk'] },
     { href: '/fuel', roles: ['transport_manager', 'clerk'] },
     { href: '/repairs', roles: ['transport_manager', 'clerk'] },
+    { href: '/services', roles: ['transport_manager', 'clerk'] },
+    { href: '/services/example', roles: ['transport_manager', 'clerk'] },
+    { href: '/tyres', roles: ['transport_manager', 'clerk'] },
+    { href: '/tyres/example', roles: ['transport_manager', 'clerk'] },
+    { href: '/incidents', roles: ['transport_manager', 'clerk'] },
+    { href: '/incidents/example', roles: ['transport_manager', 'clerk'] },
     { href: '/expenses', roles: ['transport_manager', 'clerk'] },
     { href: '/invoices', roles: ['clerk', 'senior_manager'] },
     { href: '/invoices/new', roles: ['clerk', 'senior_manager'] },
@@ -112,6 +141,7 @@ it('checks every screen for every role', () => {
     { href: '/reports/drivers', roles: ['transport_manager', 'senior_manager'] },
     { href: '/reports/expenses', roles: ['transport_manager', 'senior_manager'] },
     { href: '/history', roles: ['senior_manager'] },
+    { href: '/translations', roles: [...staffRoles] },
     { href: '/help', roles: [...staffRoles] },
   ];
 

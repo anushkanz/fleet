@@ -51,3 +51,12 @@ One line per merged issue.
 | 2026-12-25 | #40 | Excel and PDF report export in the background, with download and email |
 | 2026-12-25 | #42 | Security check: route permissions for every role, dependency audit in CI, driver data steps |
 | 2026-12-25 | #43 | Go-live checklist, 10-vehicle pilot plan and staff user guide |
+| 2026-12-25 | #46 | Coupon fills store a number or code. Coupon stock waits until suppliers are chosen |
+| 2026-12-25 | #48 | Driver leave or not working flag. Assignment blocked while set. Overtime and allowances wait |
+| 2026-12-25 | #49 | A vehicle leaving the fleet is cancelled with a reason. Hire and donor details wait |
+| 2026-12-25 | #50 | Fuel use, renewals due and vehicle use reports, with Excel and PDF export |
+| 2026-12-25 | #51 | Sinhala and Tamil screens, help and emails. Language chosen per user |
+| 2026-12-25 | #44 | Service plans by mileage and date, with warning, grace period and booking block |
+| 2026-12-25 | #45 | Tyres and batteries with life in km and months, replacement history and reminders |
+| 2026-12-26 | #47 | Incidents with files, fine and claim status, fine expenses, vehicle page and driver report |
+| 2026-12-26 | #129 | Translations search and pages so a language change stays fast |

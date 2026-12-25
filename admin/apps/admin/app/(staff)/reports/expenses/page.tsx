@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
@@ -24,6 +25,7 @@ export default async function ExpenseReportsPage({
 }: {
   searchParams: Promise<ReportSearch>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/reports')) notFound();
@@ -44,10 +46,11 @@ export default async function ExpenseReportsPage({
 
   return (
     <main className="grid min-w-0 gap-6">
-      <ScreenHeading title="Expense reports" screen="/reports/expenses" />
+      <ScreenHeading title={t('Expense reports')} screen="/reports/expenses" />
       <p className="text-muted">
-        Expense totals by category, with invoice, without invoice, and the difference. Open a total
-        to see the expenses and invoices behind it.
+        {t(
+          'Expense totals by category, with invoice, without invoice, and the difference. Open a total to see the expenses and invoices behind it.',
+        )}
       </p>
       <ReportNav current="/reports/expenses" period={period} filters={filters} />
       <ReportFilters
@@ -63,7 +66,7 @@ export default async function ExpenseReportsPage({
       ) : (
         <>
           <ReportChart
-            title="This period compared with the previous period"
+            title={t('This period compared with the previous period')}
             rows={[
               ...expenseFigureRows.map((row) => ({
                 label: row.label,
@@ -87,23 +90,23 @@ export default async function ExpenseReportsPage({
             ]}
           />
           <section className="grid gap-3">
-            <h2 className="text-lg font-medium">Figures</h2>
+            <h2 className="text-lg font-medium">{t('Figures')}</h2>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[32rem] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-line">
-                    <th className="py-2 pr-3 font-medium">Figure</th>
-                    <th className="py-2 pr-3 font-medium">This period</th>
-                    <th className="py-2 font-medium">Previous period</th>
+                    <th className="py-2 pr-3 font-medium">{t('Figure')}</th>
+                    <th className="py-2 pr-3 font-medium">{t('This period')}</th>
+                    <th className="py-2 font-medium">{t('Previous period')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {expenseFigureRows.map((row) => (
                     <tr key={row.key} className="border-b border-line">
-                      <td className="py-2 pr-3">{row.label}</td>
+                      <td className="py-2 pr-3">{t(row.label)}</td>
                       <td className="py-2 pr-3">
                         <Link href={href(row.open)} className="text-accent underline">
-                          {row.label}: {formatFigure('money', loaded.report.current[row.key])}
+                          {t(row.label)}: {formatFigure('money', loaded.report.current[row.key])}
                         </Link>
                       </td>
                       <td className="py-2">
@@ -116,9 +119,9 @@ export default async function ExpenseReportsPage({
             </div>
           </section>
           <section className="grid gap-3">
-            <h2 className="text-lg font-medium">By category</h2>
+            <h2 className="text-lg font-medium">{t('By category')}</h2>
             {loaded.report.categories.length === 0 ? (
-              <p className="text-muted">No expenses.</p>
+              <p className="text-muted">{t('No expenses.')}</p>
             ) : (
               <ul className="grid gap-2">
                 {loaded.report.categories.map((category) => (
@@ -126,11 +129,11 @@ export default async function ExpenseReportsPage({
                     <Link href={href('expenses')} className="text-accent underline">
                       {category.name}: {formatFigure('money', category.expense_total_cents)} LKR
                     </Link>
-                    {' · with invoice '}
+                    {` · ${t('with invoice')} `}
                     {formatFigure('money', category.expense_with_invoice_cents)}
-                    {' · without invoice '}
+                    {` · ${t('without invoice')} `}
                     {formatFigure('money', category.expense_without_invoice_cents)}
-                    {' · difference '}
+                    {` · ${t('difference')} `}
                     {formatFigure('money', category.expense_invoice_difference_cents)}
                   </li>
                 ))}
@@ -139,7 +142,7 @@ export default async function ExpenseReportsPage({
           </section>
           {search.open === 'expenses' && (
             <section className="grid gap-3">
-              <h2 className="text-lg font-medium">Expenses behind the total</h2>
+              <h2 className="text-lg font-medium">{t('Expenses behind the total')}</h2>
               <ExpenseEntries
                 expenses={loaded.report.entries.expenses}
                 lookups={lookups}
@@ -149,7 +152,7 @@ export default async function ExpenseReportsPage({
           )}
           {search.open === 'with_invoice' && (
             <section className="grid gap-3">
-              <h2 className="text-lg font-medium">Expenses with invoice</h2>
+              <h2 className="text-lg font-medium">{t('Expenses with invoice')}</h2>
               <ExpenseEntries
                 expenses={loaded.report.entries.expenses.filter(
                   (expense) => !expense.invoice_missing,
@@ -161,7 +164,7 @@ export default async function ExpenseReportsPage({
           )}
           {search.open === 'without_invoice' && (
             <section className="grid gap-3">
-              <h2 className="text-lg font-medium">Expenses without invoice</h2>
+              <h2 className="text-lg font-medium">{t('Expenses without invoice')}</h2>
               <ExpenseEntries
                 expenses={loaded.report.entries.expenses.filter(
                   (expense) => expense.invoice_missing,
@@ -172,7 +175,7 @@ export default async function ExpenseReportsPage({
             </section>
           )}
           <section className="grid gap-3">
-            <h2 className="text-lg font-medium">Missing invoices</h2>
+            <h2 className="text-lg font-medium">{t('Missing invoices')}</h2>
             <ExpenseEntries
               expenses={loaded.report.missing_invoices}
               lookups={lookups}
@@ -180,14 +183,14 @@ export default async function ExpenseReportsPage({
             />
           </section>
           <section className="grid gap-3">
-            <h2 className="text-lg font-medium">Cancelled and unreviewed</h2>
-            <h3 className="font-medium">Cancelled expenses</h3>
+            <h2 className="text-lg font-medium">{t('Cancelled and unreviewed')}</h2>
+            <h3 className="font-medium">{t('Cancelled expenses')}</h3>
             <ExpenseEntries
               expenses={loaded.report.separate.cancelled_expenses}
               lookups={lookups}
               role={user.role}
             />
-            <h3 className="font-medium">Unreviewed expenses</h3>
+            <h3 className="font-medium">{t('Unreviewed expenses')}</h3>
             <ExpenseEntries
               expenses={loaded.report.separate.unreviewed_expenses}
               lookups={lookups}

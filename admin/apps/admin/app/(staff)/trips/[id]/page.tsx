@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import { ApiError } from '@fleet/api-client';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -27,6 +28,7 @@ export default async function TripPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ done?: string }>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/trips')) notFound();
@@ -57,43 +59,43 @@ export default async function TripPage({
         title={`${trip.date} · ${trip.vehicle.registration_number}`}
         screen="/trips/{id}"
       />
-      {done && doneMessages[done] && <Notice look="success">{doneMessages[done]}</Notice>}
+      {done && doneMessages[done] && <Notice look="success">{t(doneMessages[done])}</Notice>}
       {trip.needs_review && (
         <Notice look="warning">
-          This trip needs review. The photo stays as evidence until then.
+          {t('This trip needs review. The photo stays as evidence until then.')}
         </Notice>
       )}
       <dl className="grid gap-2 text-sm">
         <div>
-          <dt className="text-muted">Driver</dt>
+          <dt className="text-muted">{t('Driver')}</dt>
           <dd>{trip.driver.name}</dd>
         </div>
         <div>
-          <dt className="text-muted">Mileage</dt>
+          <dt className="text-muted">{t('Mileage')}</dt>
           <dd>
             {trip.start_mileage} km to {trip.end_mileage} km
           </dd>
         </div>
         <div>
-          <dt className="text-muted">Details</dt>
+          <dt className="text-muted">{t('Details')}</dt>
           <dd>{trip.details}</dd>
         </div>
         <div>
-          <dt className="text-muted">Use</dt>
-          <dd>{tripUseLabel(trip.use)}</dd>
+          <dt className="text-muted">{t('Use')}</dt>
+          <dd>{t(tripUseLabel(trip.use))}</dd>
         </div>
         <div>
-          <dt className="text-muted">Job</dt>
-          <dd>{trip.job?.purpose ?? 'None'}</dd>
+          <dt className="text-muted">{t('Job')}</dt>
+          <dd>{trip.job?.purpose ?? t('None')}</dd>
         </div>
         {trip.mismatch_reason && (
           <div>
-            <dt className="text-muted">Mismatch</dt>
-            <dd>{mismatchLabel(trip.mismatch_reason)}</dd>
+            <dt className="text-muted">{t('Mismatch')}</dt>
+            <dd>{t(mismatchLabel(trip.mismatch_reason))}</dd>
           </div>
         )}
         <div>
-          <dt className="text-muted">Photo</dt>
+          <dt className="text-muted">{t('Photo')}</dt>
           <dd>
             {trip.photo ? (
               <span className="grid gap-2">
@@ -101,14 +103,14 @@ export default async function TripPage({
                 <OpenFileButton fileId={trip.photo.id} />
               </span>
             ) : (
-              'None'
+              t('None')
             )}
           </dd>
         </div>
       </dl>
       {trip.cancelled ? (
         <Notice look="warning">
-          This trip is cancelled
+          {t('This trip is cancelled')}
           {trip.cancellation_reason ? `: ${trip.cancellation_reason}` : '.'}
         </Notice>
       ) : (
@@ -122,7 +124,7 @@ export default async function TripPage({
       )}
       <p>
         <Link href="/trips" className="text-accent underline">
-          Back to trips
+          {t('Back to trips')}
         </Link>
       </p>
     </main>

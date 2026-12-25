@@ -1,4 +1,5 @@
-export function ReportChart({
+import { getTranslator } from '@/lib/i18n';
+export async function ReportChart({
   title,
   rows,
 }: {
@@ -11,6 +12,7 @@ export function ReportChart({
     previousLabel: string;
   }[];
 }) {
+  const t = await getTranslator();
   return (
     <section className="grid gap-3">
       <h2 className="text-lg font-medium">{title}</h2>
@@ -18,11 +20,11 @@ export function ReportChart({
         {rows.map((row) => {
           const max = Math.max(row.current, row.previous, 1);
           return (
-            <li key={row.label} className="grid gap-1">
-              <p className="text-sm font-medium">{row.label}</p>
+            <li key={t(row.label)} className="grid gap-1">
+              <p className="text-sm font-medium">{t(row.label)}</p>
               <div className="grid gap-1">
                 <div className="grid grid-cols-[7rem_1fr_auto] items-center gap-2 text-sm">
-                  <span className="text-muted">This period</span>
+                  <span className="text-muted">{t('This period')}</span>
                   <span className="h-3 rounded-control bg-line">
                     <span
                       className="block h-3 rounded-control bg-accent"
@@ -32,7 +34,7 @@ export function ReportChart({
                   <span>{row.currentLabel}</span>
                 </div>
                 <div className="grid grid-cols-[7rem_1fr_auto] items-center gap-2 text-sm">
-                  <span className="text-muted">Previous</span>
+                  <span className="text-muted">{t('Previous')}</span>
                   <span className="h-3 rounded-control bg-line">
                     <span
                       className="block h-3 rounded-control bg-ink/40"

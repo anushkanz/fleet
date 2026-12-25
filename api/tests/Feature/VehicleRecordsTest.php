@@ -151,6 +151,31 @@ it('cancels a vehicle with a reason and never deletes it', function () {
         ->toBe('Sold after disposal');
 });
 
+it('takes a vehicle out of the fleet by cancelling it with a reason', function () {
+    vehiclesActor(StaffRole::TransportManager);
+    $lists = vehicleLists();
+    $id = $this->postJson('/api/v1/vehicles', vehiclePayload($lists, [
+        'ownership' => 'Hired',
+    ]))->json('vehicle.id');
+
+    $this->postJson('/api/v1/vehicles/'.$id.'/cancel', ['reason' => 'Left the fleet'])
+        ->assertOk()
+        ->assertJsonPath('vehicle.cancelled', true)
+        ->assertJsonPath('vehicle.cancellation_reason', 'Left the fleet')
+        ->assertJsonPath('vehicle.ownership', 'Hired');
+
+    $this->getJson('/api/v1/vehicles')
+        ->assertOk()
+        ->assertJsonPath('vehicles.0.id', $id)
+        ->assertJsonPath('vehicles.0.cancelled', true);
+
+    $this->getJson('/api/v1/vehicles/'.$id)
+        ->assertOk()
+        ->assertJsonPath('vehicle.cancelled', true);
+
+    expect(Vehicle::query()->where('ulid', $id)->exists())->toBeTrue();
+});
+
 it('stops every role except the transport manager from using vehicle routes', function (StaffRole $role) {
     vehiclesActor(StaffRole::TransportManager);
     $lists = vehicleLists();

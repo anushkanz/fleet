@@ -3,7 +3,9 @@
 namespace App\Modules\Vehicles\Models;
 
 use App\Modules\Lists\Models\ListItem;
+use App\Modules\Services\Models\ServicePlan;
 use App\Modules\Vehicles\Enums\VehicleStatus;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -27,6 +29,7 @@ use Illuminate\Support\Str;
  * @property-read ListItem $vehicleType
  * @property-read ListItem $vehicleGroup
  * @property-read ListItem $fuelType
+ * @property-read Collection<int, ServicePlan> $servicePlans
  */
 class Vehicle extends Model
 {
@@ -99,5 +102,11 @@ class Vehicle extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(VehicleDocument::class);
+    }
+
+    /** @return HasMany<ServicePlan, $this> */
+    public function servicePlans(): HasMany
+    {
+        return $this->hasMany(ServicePlan::class);
     }
 }

@@ -160,6 +160,9 @@ it('lets a senior manager and a transport manager read every report', function (
     $this->getJson('/api/v1/reports/groups?'.reportPeriod())->assertOk();
     $this->getJson('/api/v1/reports/drivers?'.reportPeriod())->assertOk();
     $this->getJson('/api/v1/reports/expenses?'.reportPeriod())->assertOk();
+    $this->getJson('/api/v1/reports/fuel?'.reportPeriod())->assertOk();
+    $this->getJson('/api/v1/reports/renewals?'.reportPeriod())->assertOk();
+    $this->getJson('/api/v1/reports/use?'.reportPeriod())->assertOk();
 })->with([StaffRole::SeniorManager, StaffRole::TransportManager]);
 
 it('stops every other role from reading reports', function (StaffRole $role) {
@@ -173,6 +176,9 @@ it('stops every other role from reading reports', function (StaffRole $role) {
     $this->getJson('/api/v1/reports/groups?'.reportPeriod())->assertForbidden();
     $this->getJson('/api/v1/reports/drivers?'.reportPeriod())->assertForbidden();
     $this->getJson('/api/v1/reports/expenses?'.reportPeriod())->assertForbidden();
+    $this->getJson('/api/v1/reports/fuel?'.reportPeriod())->assertForbidden();
+    $this->getJson('/api/v1/reports/renewals?'.reportPeriod())->assertForbidden();
+    $this->getJson('/api/v1/reports/use?'.reportPeriod())->assertForbidden();
 })->with([StaffRole::SuperAdmin, StaffRole::Administrator, StaffRole::Clerk]);
 
 it('asks a signed-out visitor to sign in for reports', function () {
@@ -186,6 +192,9 @@ it('asks a signed-out visitor to sign in for reports', function () {
     $this->getJson('/api/v1/reports/groups?'.reportPeriod())->assertUnauthorized();
     $this->getJson('/api/v1/reports/drivers?'.reportPeriod())->assertUnauthorized();
     $this->getJson('/api/v1/reports/expenses?'.reportPeriod())->assertUnauthorized();
+    $this->getJson('/api/v1/reports/fuel?'.reportPeriod())->assertUnauthorized();
+    $this->getJson('/api/v1/reports/renewals?'.reportPeriod())->assertUnauthorized();
+    $this->getJson('/api/v1/reports/use?'.reportPeriod())->assertUnauthorized();
 });
 
 it('makes every total equal the sum of the entries behind it', function () {
@@ -386,6 +395,64 @@ it('filters reports by vehicle, group and driver', function () {
         ->and($byGroup['current']['trip_count'])->toBe(1)
         ->and($byDriver['current']['trip_count'])->toBe(1)
         ->and($this->getJson('/api/v1/reports/fleet?'.reportPeriod())->json('report.current.trip_count'))->toBe(2);
+});
+
+it('lists unusual fuel use, renewals due, and vehicle use days', function () {
+    $ready = reportReady();
+    reportActor(StaffRole::TransportManager);
+
+    reportFill($ready, ['date' => '2026-12-10', 'mileage' => 12000, 'litres' => '40.00']);
+    reportFill($ready, ['date' => '2026-12-12', 'mileage' => 12400, 'litres' => '40.00']);
+    $unusual = reportFill($ready, ['date' => '2026-12-14', 'mileage' => 12600, 'litres' => '40.00']);
+
+    $insuranceId = collect($this->getJson('/api/v1/vehicles/'.$ready['vehicle'].'/documents')->json('documents'))
+        ->firstWhere('type', 'insurance')['id'];
+    $file = $this->post('/api/v1/files', ['file' => reportPdf()], ['Accept' => 'application/json'])->json('file.id');
+    $this->postJson('/api/v1/vehicles/'.$ready['vehicle'].'/documents/'.$insuranceId.'/renew', [
+        'number' => 'INS-SOON',
+        'starts_on' => '2026-01-01',
+        'expires_on' => '2026-12-30',
+        'file' => $file,
+    ])->assertOk();
+
+    reportTrip($ready, ['date' => '2026-12-12']);
+    $this->postJson('/api/v1/jobs', [
+        'purpose' => 'Site visit',
+        'destination' => 'Kandy',
+        'planned_start' => '2026-12-13T08:00:00+05:30',
+        'planned_end' => '2026-12-13T12:00:00+05:30',
+        'vehicle' => $ready['vehicle'],
+        'driver' => $ready['driver'],
+        'confirm_warnings' => true,
+    ])->assertCreated();
+
+    reportActor(StaffRole::Administrator);
+    $garage = $this->postJson('/api/v1/lists/garages', ['name' => 'Harbour Garage'])->json('item.id');
+    reportActor(StaffRole::TransportManager);
+    $repair = $this->postJson('/api/v1/repairs', [
+        'vehicle' => $ready['vehicle'],
+        'garage' => $garage,
+        'started_on' => '2026-12-15',
+        'work_done' => 'Brakes',
+        'parts' => 'Pads',
+    ])->assertCreated()->json('repair.id');
+    $this->postJson('/api/v1/repairs/'.$repair.'/close', ['ended_on' => '2026-12-16'])->assertOk();
+
+    reportActor(StaffRole::SeniorManager);
+    $fuel = $this->getJson('/api/v1/reports/fuel?'.reportPeriod())->assertOk()->json('report');
+    expect($fuel['current']['unusual_count'])->toBe(1)
+        ->and($fuel['fills'][0]['id'])->toBe($unusual);
+
+    $renewals = $this->getJson('/api/v1/reports/renewals?'.reportPeriod())->assertOk()->json('report');
+    expect($renewals['current']['due_count'])->toBe(1)
+        ->and($renewals['current']['expiring_7'])->toBe(1)
+        ->and($renewals['documents'][0]['number'])->toBe('INS-SOON');
+
+    $use = $this->getJson('/api/v1/reports/use?'.reportPeriod())->assertOk()->json('report');
+    expect($use['current']['used_days'])->toBe(2)
+        ->and($use['current']['idle_days'])->toBe(5)
+        ->and($use['current']['under_repair_days'])->toBe(2)
+        ->and($use['vehicles'][0]['used_days'])->toBe(2);
 });
 
 it('refuses a period whose end is before the start', function () {

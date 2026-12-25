@@ -103,7 +103,7 @@ class Invoice extends Model
     /** @return HasMany<Expense, $this> */
     public function expenses(): HasMany
     {
-        return $this->hasMany(Expense::class);
+        return $this->hasMany(Expense::class)->orderBy('id');
     }
 
     /** @return BelongsTo<Repair, $this> */

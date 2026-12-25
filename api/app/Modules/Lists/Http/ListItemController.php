@@ -89,6 +89,15 @@ class ListItemController
 
         if (
             (
+                $user?->can(StaffPermission::ServicesManage->value)
+                || $user?->can(StaffPermission::ServicesEnter->value)
+            ) && $list === ListName::VehicleTypes
+        ) {
+            return true;
+        }
+
+        if (
+            (
                 $user?->can(StaffPermission::ExpensesManage->value)
                 || $user?->can(StaffPermission::ExpensesEnter->value)
                 || $user?->can(StaffPermission::InvoicesEnter->value)

@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { reportQuery, type ReportPeriod } from '@/lib/reports';
 
@@ -7,9 +8,12 @@ const links = [
   { href: '/reports/groups', label: 'Groups' },
   { href: '/reports/drivers', label: 'Drivers' },
   { href: '/reports/expenses', label: 'Expenses' },
+  { href: '/reports/fuel', label: 'Fuel use' },
+  { href: '/reports/renewals', label: 'Renewals' },
+  { href: '/reports/use', label: 'Vehicle use' },
 ];
 
-export function ReportNav({
+export async function ReportNav({
   current,
   period,
   filters,
@@ -18,10 +22,11 @@ export function ReportNav({
   period: ReportPeriod;
   filters: { vehicle?: string; group?: string; driver?: string };
 }) {
+  const t = await getTranslator();
   const query = reportQuery(period, filters);
 
   return (
-    <nav aria-label="Reports" className="flex flex-wrap gap-3">
+    <nav aria-label={t('Reports')} className="flex flex-wrap gap-3">
       {links.map((link) => (
         <Link
           key={link.href}
@@ -29,7 +34,7 @@ export function ReportNav({
           className={link.href === current ? 'font-medium' : 'text-accent underline'}
           aria-current={link.href === current ? 'page' : undefined}
         >
-          {link.label}
+          {t(link.label)}
         </Link>
       ))}
     </nav>

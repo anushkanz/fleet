@@ -83,6 +83,7 @@ function normaliseTripLine(line: TripLine): TripLine {
     full_tank: typeof line.full_tank === 'string' ? line.full_tank : empty.full_tank,
     card_last_four:
       typeof line.card_last_four === 'string' ? line.card_last_four : empty.card_last_four,
+    coupon_code: typeof line.coupon_code === 'string' ? line.coupon_code : empty.coupon_code,
     supplier: typeof line.supplier === 'string' ? line.supplier : empty.supplier,
     supplier_name:
       typeof line.supplier_name === 'string' ? line.supplier_name : empty.supplier_name,

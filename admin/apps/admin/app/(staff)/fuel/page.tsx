@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import { notFound, redirect } from 'next/navigation';
 import { Button } from '@fleet/ui';
 import { staffApi } from '@/lib/api';
@@ -13,6 +14,7 @@ export default async function FuelPage({
 }: {
   searchParams: Promise<{ vehicle?: string }>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/fuel')) notFound();
@@ -28,14 +30,15 @@ export default async function FuelPage({
 
   return (
     <main className="grid min-w-0 gap-6">
-      <ScreenHeading title="Fuel" screen="/fuel" />
+      <ScreenHeading title={t('Fuel')} screen="/fuel" />
       <p className="text-muted">
-        Choose a vehicle to see its fuel fills and km per litre. A fill can also be entered with a
-        paper book line.
+        {t(
+          'Choose a vehicle to see its fuel fills and km per litre. A fill can also be entered with a paper book line.',
+        )}
       </p>
       <form method="get" className="grid max-w-md gap-2">
         <label htmlFor="vehicle" className="font-medium">
-          Vehicle
+          {t('Vehicle')}
         </label>
         <select
           id="vehicle"
@@ -43,7 +46,7 @@ export default async function FuelPage({
           defaultValue={vehicle?.id ?? ''}
           className="min-h-11 w-full max-w-full rounded-control border border-line bg-surface px-3"
         >
-          <option value="">Choose a vehicle</option>
+          <option value="">{t('Choose a vehicle')}</option>
           {vehicles
             .filter((entry) => !entry.cancelled)
             .map((entry) => (
@@ -53,10 +56,10 @@ export default async function FuelPage({
             ))}
         </select>
         <Button type="submit" look="secondary">
-          Show fills
+          {t('Show fills')}
         </Button>
       </form>
-      {vehicle && <FuelList fills={fills} empty="No fuel fills for this vehicle." />}
+      {vehicle && <FuelList fills={fills} empty={'No fuel fills for this vehicle.'} />}
     </main>
   );
 }

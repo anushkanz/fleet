@@ -1,3 +1,6 @@
+'use client';
+
+import { useT } from '@/app/i18n-provider';
 import { roleLabel, type StaffRole } from '@/lib/roles';
 
 export function RoleSelect({
@@ -9,10 +12,11 @@ export function RoleSelect({
   roles: StaffRole[];
   defaultValue?: StaffRole;
 }) {
+  const t = useT();
   return (
     <div className="grid gap-1">
       <label htmlFor={name} className="font-medium">
-        Role
+        {t('Role')}
       </label>
       <select
         id={name}
@@ -23,7 +27,7 @@ export function RoleSelect({
       >
         {roles.map((role) => (
           <option key={role} value={role}>
-            {roleLabel(role)}
+            {t(roleLabel(role))}
           </option>
         ))}
       </select>

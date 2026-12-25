@@ -23,6 +23,7 @@ export async function saveFuelFillAction(input: {
   full_tank: boolean;
   method: string;
   card_last_four?: string;
+  coupon_code?: string;
   supplier?: string;
   supplier_name?: string;
   reason?: string;
@@ -38,6 +39,7 @@ export async function saveFuelFillAction(input: {
       full_tank: input.full_tank,
       method: input.method,
       card_last_four: input.method === 'card' ? (input.card_last_four ?? null) : null,
+      coupon_code: input.method === 'coupon' ? (input.coupon_code ?? null) : null,
       supplier: input.supplier || null,
       supplier_name: input.supplier_name?.trim() || null,
       reason: input.reason || null,

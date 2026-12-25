@@ -344,6 +344,7 @@ let drivers = [
     licence_expiry: '2027-06-30',
     cancelled: false,
     cancellation_reason: null,
+    not_working: false,
   },
 ];
 let jobs = [];
@@ -416,6 +417,126 @@ function listItem(list, id) {
   return lists[list].find((item) => item.id === id);
 }
 
+function addMonths(date, months) {
+  const next = new Date(`${date}T00:00:00+05:30`);
+  next.setUTCMonth(next.getUTCMonth() + months);
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Colombo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(next);
+}
+
+function planDue(plan, vehicle) {
+  const dueOn = addMonths(plan.last_serviced_on, plan.interval_months);
+  const dueMileage = plan.last_serviced_mileage + plan.interval_km;
+  const today = '2026-12-24';
+  const due = today >= dueOn || vehicle.current_mileage >= dueMileage;
+  if (due) {
+    const graceDate = new Date(`${dueOn}T00:00:00+05:30`);
+    graceDate.setUTCDate(graceDate.getUTCDate() + 7);
+    const graceEnds = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Colombo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(graceDate);
+    const overdue = today > graceEnds || vehicle.current_mileage > dueMileage + 1000;
+    return {
+      due_on: dueOn,
+      due_mileage: dueMileage,
+      status: overdue ? 'overdue' : 'due',
+      blocked: overdue,
+    };
+  }
+  const days = daysUntil(dueOn);
+  const kmUntil = dueMileage - vehicle.current_mileage;
+  const warning = days <= 7 || kmUntil <= 1000;
+  return {
+    due_on: dueOn,
+    due_mileage: dueMileage,
+    status: warning ? 'warning' : 'ok',
+    blocked: false,
+  };
+}
+
+function refreshVehicleService(vehicle) {
+  const plans = servicePlans.filter((plan) => plan.vehicle.id === vehicle.id && !plan.cancelled);
+  let status = 'ok';
+  let blocked = false;
+  const rank = { ok: 0, warning: 1, due: 2, overdue: 3 };
+  for (const plan of plans) {
+    const due = planDue(plan, vehicle);
+    plan.due_on = due.due_on;
+    plan.due_mileage = due.due_mileage;
+    plan.status = due.status;
+    plan.blocked = due.blocked;
+    if (rank[due.status] > rank[status]) status = due.status;
+    blocked = blocked || due.blocked;
+  }
+  vehicle.service_status = status;
+  vehicle.service_blocked = blocked;
+}
+
+function applyTypePlans(vehicle) {
+  for (const typePlan of serviceTypePlans.filter(
+    (plan) => !plan.cancelled && plan.vehicle_type.id === vehicle.vehicle_type.id,
+  )) {
+    if (
+      servicePlans.some(
+        (plan) => plan.vehicle.id === vehicle.id && plan.name === typePlan.name && !plan.cancelled,
+      )
+    ) {
+      continue;
+    }
+    const created = {
+      id: `01JSPL${String(servicePlans.length).padStart(20, '0')}`,
+      vehicle: {
+        id: vehicle.id,
+        registration_number: vehicle.registration_number,
+        current_mileage: vehicle.current_mileage,
+      },
+      type_plan: { id: typePlan.id, name: typePlan.name },
+      name: typePlan.name,
+      interval_km: typePlan.interval_km,
+      interval_months: typePlan.interval_months,
+      started_on: '2026-12-24',
+      started_mileage: vehicle.current_mileage,
+      last_serviced_on: '2026-12-24',
+      last_serviced_mileage: vehicle.current_mileage,
+      due_on: '2026-12-24',
+      due_mileage: vehicle.current_mileage,
+      status: 'ok',
+      blocked: false,
+      cancelled: false,
+      cancellation_reason: null,
+    };
+    servicePlans = [...servicePlans, created];
+    refreshVehicleService(vehicle);
+  }
+}
+
+function partLife(part, vehicle) {
+  const endOn = addMonths(part.fitted_on, part.life_months);
+  const endMileage = part.fitted_mileage + part.life_km;
+  const today = '2026-12-24';
+  const due = today >= endOn || vehicle.current_mileage >= endMileage;
+  if (due) return { end_on: endOn, end_mileage: endMileage, status: 'due' };
+  const days = daysUntil(endOn);
+  const kmUntil = endMileage - vehicle.current_mileage;
+  const warning = days <= 7 || kmUntil <= 1000;
+  return { end_on: endOn, end_mileage: endMileage, status: warning ? 'warning' : 'ok' };
+}
+
+function refreshPart(part) {
+  const vehicle = vehicles.find((entry) => entry.id === part.vehicle.id);
+  const life = partLife(part, vehicle ?? { current_mileage: part.fitted_mileage });
+  part.end_on = life.end_on;
+  part.end_mileage = life.end_mileage;
+  part.status = part.cancelled || part.replaced ? 'ok' : life.status;
+}
+
 function vehiclePayload(body, current) {
   const type = listItem('vehicle-types', body.vehicle_type) ?? current?.vehicle_type;
   const group = listItem('vehicle-groups', body.vehicle_group) ?? current?.vehicle_group;
@@ -432,6 +553,8 @@ function vehiclePayload(body, current) {
     current_mileage: Number(body.current_mileage ?? current?.current_mileage ?? 0),
     cancelled: current?.cancelled ?? false,
     cancellation_reason: current?.cancellation_reason ?? null,
+    service_status: current?.service_status ?? 'ok',
+    service_blocked: current?.service_blocked ?? false,
   };
 }
 
@@ -442,9 +565,32 @@ let settings = {
 };
 
 let pendingTwoStepEmail = 'admin@example.test';
+const languages = {
+  'clerk@example.test': 'en',
+  'admin@example.test': 'en',
+  'senior@example.test': 'en',
+  'manager@example.test': 'en',
+};
+let translationOverrides = [];
+const emailReview = {
+  'email.password.action': {
+    en: 'Set password',
+    si: 'මුරපදය සකසන්න',
+    ta: 'கடவுச்சொல்லை அமை',
+  },
+};
+
+function accountForToken(token) {
+  return Object.values(accounts).find((user) => tokenFor(user) === token);
+}
 let invoices = [];
 let expenses = [];
 let repairs = [];
+let incidents = [];
+let serviceTypePlans = [];
+let servicePlans = [];
+let serviceRecords = [];
+let vehicleParts = [];
 let months = [];
 let monthChanges = [];
 
@@ -490,6 +636,7 @@ const server = http.createServer(async (req, res) => {
         id: user.email === 'manager@example.test' ? 3 : 1,
         name: user.name,
         email: user.email,
+        language: languages[user.email] ?? 'en',
         roles: user.roles,
       },
     });
@@ -508,7 +655,13 @@ const server = http.createServer(async (req, res) => {
       status: 'authenticated',
       token: tokenFor(user),
       token_type: 'Bearer',
-      user: { id: 2, name: user.name, email: user.email, roles: user.roles },
+      user: {
+        id: 2,
+        name: user.name,
+        email: user.email,
+        language: languages[user.email] ?? 'en',
+        roles: user.roles,
+      },
     });
   }
 
@@ -531,6 +684,66 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'POST' && path === '/sign-out') {
     return json(res, 200, { message: 'Signed out.' });
+  }
+
+  if (path === '/language' || path === '/translations' || path === '/translations/review') {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+  }
+
+  if (req.method === 'PUT' && path === '/language') {
+    const user = accountForToken(token);
+    const language = String(body.language ?? '');
+    if (!user || !['en', 'si', 'ta'].includes(language)) {
+      return json(res, 422, {
+        message: 'The given data was invalid.',
+        code: 'validation_failed',
+        errors: { language: ['The selected language is invalid.'] },
+      });
+    }
+    languages[user.email] = language;
+    return json(res, 200, {
+      user: {
+        id: 1,
+        name: user.name,
+        email: user.email,
+        language,
+        roles: user.roles,
+      },
+    });
+  }
+
+  if (req.method === 'GET' && path === '/translations') {
+    const user = accountForToken(token);
+    return json(res, 200, {
+      language: user ? (languages[user.email] ?? 'en') : 'en',
+      strings: {},
+      overrides: translationOverrides,
+    });
+  }
+
+  if (req.method === 'GET' && path === '/translations/review') {
+    return json(res, 200, { strings: emailReview });
+  }
+
+  if (req.method === 'PUT' && path === '/translations') {
+    const locale = String(body.locale ?? '');
+    const key = String(body.key ?? '');
+    const value = String(body.value ?? '');
+    if (!['si', 'ta'].includes(locale) || key === '' || value === '') {
+      return json(res, 422, {
+        message: 'The given data was invalid.',
+        code: 'validation_failed',
+        errors: { locale: ['The selected locale is invalid.'] },
+      });
+    }
+    translationOverrides = translationOverrides.filter(
+      (row) => !(row.locale === locale && row.key === key),
+    );
+    const override = { id: '01JTRANS000000000000000000', locale, key, value };
+    translationOverrides.push(override);
+    return json(res, 200, { override });
   }
 
   if (path === '/users' || path.startsWith('/users/')) {
@@ -623,13 +836,21 @@ const server = http.createServer(async (req, res) => {
       req.method === 'GET' &&
       /^\/lists\/(vehicle-types|vehicle-groups|fuel-types)$/.test(path) &&
       canManageVehicles(token);
+    const readingVehicleTypes =
+      req.method === 'GET' && path === '/lists/vehicle-types' && canEnterTrips(token);
     const readingMoneyList =
       req.method === 'GET' &&
       /^\/lists\/(expense-categories|suppliers)$/.test(path) &&
       canEnterMoney(token);
     const readingGarages =
       req.method === 'GET' && path === '/lists/garages' && canEnterTrips(token);
-    if (!canManageUsers(token) && !readingVehicleList && !readingMoneyList && !readingGarages) {
+    if (
+      !canManageUsers(token) &&
+      !readingVehicleList &&
+      !readingVehicleTypes &&
+      !readingMoneyList &&
+      !readingGarages
+    ) {
       return json(res, 403, {
         message: 'This action is unauthorized.',
         code: 'forbidden',
@@ -806,6 +1027,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'POST' && path === '/vehicles') {
     const created = vehiclePayload(body);
     vehicles = [...vehicles, created];
+    applyTypePlans(created);
     return json(res, 201, { vehicle: created });
   }
 
@@ -859,6 +1081,16 @@ const server = http.createServer(async (req, res) => {
     return json(res, 200, { drivers });
   }
 
+  const leaveMatch = path.match(/^\/drivers\/([^/]+)\/(not-working|working)$/);
+  if (req.method === 'POST' && leaveMatch) {
+    const driver = drivers.find((entry) => entry.id === leaveMatch[1]);
+    if (!driver) {
+      return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+    }
+    driver.not_working = leaveMatch[2] === 'not-working';
+    return json(res, 200, { driver });
+  }
+
   if (req.method === 'GET' && path === '/jobs') {
     return json(res, 200, { jobs });
   }
@@ -876,6 +1108,13 @@ const server = http.createServer(async (req, res) => {
     if (vehicle.status === 'under_repair') {
       return json(res, 409, {
         message: 'This vehicle is under repair.',
+        code: 'conflict',
+        errors: {},
+      });
+    }
+    if (driver.not_working) {
+      return json(res, 409, {
+        message: 'This driver is on leave or not working.',
         code: 'conflict',
         errors: {},
       });
@@ -1159,6 +1398,7 @@ const server = http.createServer(async (req, res) => {
             licence_expiry: cells[4],
             cancelled: false,
             cancellation_reason: null,
+            not_working: false,
           },
         ];
       }
@@ -1219,6 +1459,7 @@ const server = http.createServer(async (req, res) => {
         full_tank: Boolean(body.full_tank),
         method: String(body.method ?? 'cash'),
         card_last_four: body.method === 'card' ? String(body.card_last_four ?? '') : null,
+        coupon_code: body.method === 'coupon' ? String(body.coupon_code ?? '') : null,
         cancelled: false,
         cancellation_reason: null,
       };
@@ -1566,7 +1807,7 @@ const server = http.createServer(async (req, res) => {
     if (!token) {
       return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
     }
-    if (!canManageVehicles(token)) {
+    if (!canEnterTrips(token)) {
       return json(res, 403, {
         message: 'This action is unauthorized.',
         code: 'forbidden',
@@ -1591,7 +1832,446 @@ const server = http.createServer(async (req, res) => {
         expires_on: driver.licence_expiry,
         days: daysUntil(driver.licence_expiry),
       }));
-    return json(res, 200, { reminders: { documents: reminderDocuments, licences } });
+    const services = servicePlans
+      .filter((plan) => !plan.cancelled && plan.status !== 'ok')
+      .map((plan) => ({
+        vehicle: plan.vehicle.registration_number,
+        plan: plan.name,
+        due_on: plan.due_on,
+        due_mileage: plan.due_mileage,
+        status: plan.status,
+      }));
+    return json(res, 200, {
+      reminders: {
+        documents: canManageVehicles(token) ? reminderDocuments : [],
+        licences: canManageVehicles(token) ? licences : [],
+        services,
+        parts: vehicleParts
+          .filter((part) => !part.cancelled && !part.replaced && part.status !== 'ok')
+          .map((part) => ({
+            vehicle: part.vehicle.registration_number,
+            kind: part.kind,
+            position: part.position,
+            end_on: part.end_on,
+            end_mileage: part.end_mileage,
+            status: part.status,
+          })),
+      },
+    });
+  }
+
+  if (path === '/vehicle-parts' || path.startsWith('/vehicle-parts/')) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canEnterTrips(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    if (req.method === 'GET' && path === '/vehicle-parts') {
+      return json(res, 200, { vehicle_parts: vehicleParts });
+    }
+    if (req.method === 'POST' && path === '/vehicle-parts') {
+      const vehicle = vehicles.find((entry) => entry.id === body.vehicle);
+      if (!vehicle) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { vehicle: ['Choose a vehicle.'] },
+        });
+      }
+      const created = {
+        id: `01JPRT${String(vehicleParts.length).padStart(20, '0')}`,
+        vehicle: {
+          id: vehicle.id,
+          registration_number: vehicle.registration_number,
+          current_mileage: vehicle.current_mileage,
+        },
+        kind: String(body.kind ?? 'tyre'),
+        fitted_on: String(body.fitted_on ?? ''),
+        fitted_mileage: Number(body.fitted_mileage ?? 0),
+        position: String(body.position ?? ''),
+        life_km: Number(body.life_km ?? 0),
+        life_months: Number(body.life_months ?? 0),
+        end_on: '2026-12-24',
+        end_mileage: 0,
+        status: 'ok',
+        replaced: false,
+        replaced_by: null,
+        cancelled: false,
+        cancellation_reason: null,
+      };
+      refreshPart(created);
+      vehicleParts = [...vehicleParts, created];
+      return json(res, 201, { vehicle_part: created });
+    }
+    const partReplace = path.match(/^\/vehicle-parts\/([^/]+)\/replace$/);
+    if (req.method === 'POST' && partReplace) {
+      const part = vehicleParts.find((entry) => entry.id === partReplace[1]);
+      if (!part) return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      const created = {
+        ...part,
+        id: `01JPRT${String(vehicleParts.length).padStart(20, '0')}`,
+        fitted_on: String(body.fitted_on ?? ''),
+        fitted_mileage: Number(body.fitted_mileage ?? 0),
+        position: String(body.position ?? ''),
+        life_km: Number(body.life_km ?? 0),
+        life_months: Number(body.life_months ?? 0),
+        replaced: false,
+        replaced_by: null,
+        cancelled: false,
+        cancellation_reason: null,
+      };
+      refreshPart(created);
+      part.replaced = true;
+      part.replaced_by = created.id;
+      part.status = 'ok';
+      vehicleParts = [...vehicleParts, created];
+      return json(res, 201, { vehicle_part: created });
+    }
+    const partCancel = path.match(/^\/vehicle-parts\/([^/]+)\/cancel$/);
+    if (req.method === 'POST' && partCancel) {
+      const part = vehicleParts.find((entry) => entry.id === partCancel[1]);
+      if (!part) return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      part.cancelled = true;
+      part.cancellation_reason = String(body.reason ?? '');
+      part.status = 'ok';
+      return json(res, 200, { vehicle_part: part });
+    }
+    const partMatch = path.match(/^\/vehicle-parts\/([^/]+)$/);
+    if (req.method === 'GET' && partMatch) {
+      const part = vehicleParts.find((entry) => entry.id === partMatch[1]);
+      if (!part) return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      return json(res, 200, { vehicle_part: part });
+    }
+  }
+
+  if (
+    path === '/service-type-plans' ||
+    path.startsWith('/service-type-plans/') ||
+    path === '/service-plans' ||
+    path.startsWith('/service-plans/') ||
+    path === '/service-records' ||
+    path.startsWith('/service-records/')
+  ) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canEnterTrips(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    if (req.method === 'GET' && path === '/service-type-plans') {
+      return json(res, 200, { service_type_plans: serviceTypePlans });
+    }
+    if (req.method === 'POST' && path === '/service-type-plans') {
+      const type = listItem('vehicle-types', body.vehicle_type);
+      if (!type) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { vehicle_type: ['Choose a vehicle type from the list.'] },
+        });
+      }
+      const created = {
+        id: `01JSTP${String(serviceTypePlans.length).padStart(20, '0')}`,
+        vehicle_type: { id: type.id, name: type.name },
+        name: String(body.name ?? ''),
+        interval_km: Number(body.interval_km ?? 0),
+        interval_months: Number(body.interval_months ?? 0),
+        cancelled: false,
+        cancellation_reason: null,
+      };
+      serviceTypePlans = [...serviceTypePlans, created];
+      for (const vehicle of vehicles.filter(
+        (entry) => entry.vehicle_type.id === type.id && !entry.cancelled,
+      )) {
+        applyTypePlans(vehicle);
+      }
+      return json(res, 201, { service_type_plan: created });
+    }
+    const typeCancel = path.match(/^\/service-type-plans\/([^/]+)\/cancel$/);
+    if (req.method === 'POST' && typeCancel) {
+      const plan = serviceTypePlans.find((entry) => entry.id === typeCancel[1]);
+      if (!plan) return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      plan.cancelled = true;
+      plan.cancellation_reason = String(body.reason ?? '');
+      return json(res, 200, { service_type_plan: plan });
+    }
+    if (req.method === 'GET' && path === '/service-plans') {
+      return json(res, 200, { service_plans: servicePlans });
+    }
+    if (req.method === 'POST' && path === '/service-plans') {
+      const vehicle = vehicles.find((entry) => entry.id === body.vehicle);
+      if (!vehicle) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { vehicle: ['Choose a vehicle.'] },
+        });
+      }
+      const created = {
+        id: `01JSPL${String(servicePlans.length).padStart(20, '0')}`,
+        vehicle: {
+          id: vehicle.id,
+          registration_number: vehicle.registration_number,
+          current_mileage: vehicle.current_mileage,
+        },
+        type_plan: null,
+        name: String(body.name ?? ''),
+        interval_km: Number(body.interval_km ?? 0),
+        interval_months: Number(body.interval_months ?? 0),
+        started_on: String(body.last_serviced_on ?? ''),
+        started_mileage: Number(body.last_serviced_mileage ?? 0),
+        last_serviced_on: String(body.last_serviced_on ?? ''),
+        last_serviced_mileage: Number(body.last_serviced_mileage ?? 0),
+        due_on: String(body.last_serviced_on ?? ''),
+        due_mileage: Number(body.last_serviced_mileage ?? 0),
+        status: 'ok',
+        blocked: false,
+        cancelled: false,
+        cancellation_reason: null,
+      };
+      servicePlans = [...servicePlans, created];
+      refreshVehicleService(vehicle);
+      return json(res, 201, { service_plan: created });
+    }
+    const planCancel = path.match(/^\/service-plans\/([^/]+)\/cancel$/);
+    if (req.method === 'POST' && planCancel) {
+      const plan = servicePlans.find((entry) => entry.id === planCancel[1]);
+      if (!plan) return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      plan.cancelled = true;
+      plan.cancellation_reason = String(body.reason ?? '');
+      const vehicle = vehicles.find((entry) => entry.id === plan.vehicle.id);
+      if (vehicle) refreshVehicleService(vehicle);
+      return json(res, 200, { service_plan: plan });
+    }
+    if (req.method === 'GET' && path === '/service-records') {
+      return json(res, 200, { service_records: serviceRecords });
+    }
+    if (req.method === 'POST' && path === '/service-records') {
+      const plan = servicePlans.find((entry) => entry.id === body.plan);
+      if (!plan) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { plan: ['Choose a service plan.'] },
+        });
+      }
+      const created = {
+        id: `01JSRC${String(serviceRecords.length).padStart(20, '0')}`,
+        vehicle: { id: plan.vehicle.id, registration_number: plan.vehicle.registration_number },
+        plan: { id: plan.id, name: plan.name },
+        serviced_on: String(body.serviced_on ?? ''),
+        mileage: Number(body.mileage ?? 0),
+        work_done: String(body.work_done ?? ''),
+        cancelled: false,
+        cancellation_reason: null,
+      };
+      serviceRecords = [...serviceRecords, created];
+      plan.last_serviced_on = created.serviced_on;
+      plan.last_serviced_mileage = created.mileage;
+      const vehicle = vehicles.find((entry) => entry.id === plan.vehicle.id);
+      if (vehicle) refreshVehicleService(vehicle);
+      return json(res, 201, { service_record: created });
+    }
+    const recordMatch = path.match(/^\/service-records\/([^/]+)$/);
+    if (recordMatch) {
+      const record = serviceRecords.find((entry) => entry.id === recordMatch[1]);
+      if (!record) return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      if (req.method === 'GET') return json(res, 200, { service_record: record });
+    }
+    const recordCancel = path.match(/^\/service-records\/([^/]+)\/cancel$/);
+    if (req.method === 'POST' && recordCancel) {
+      const record = serviceRecords.find((entry) => entry.id === recordCancel[1]);
+      if (!record) return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      record.cancelled = true;
+      record.cancellation_reason = String(body.reason ?? '');
+      return json(res, 200, { service_record: record });
+    }
+  }
+
+  if (path === '/incidents' || path.startsWith('/incidents/')) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canEnterTrips(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    if (req.method === 'GET' && path === '/incidents') {
+      const vehicle = url.searchParams.get('vehicle');
+      const listed = vehicle
+        ? incidents.filter((entry) => entry.vehicle.id === vehicle)
+        : incidents;
+      return json(res, 200, { incidents: listed });
+    }
+    const incidentMatch = path.match(/^\/incidents\/([^/]+)$/);
+    if (req.method === 'GET' && incidentMatch) {
+      const incident = incidents.find((entry) => entry.id === incidentMatch[1]);
+      if (!incident) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      return json(res, 200, { incident });
+    }
+    if (req.method === 'POST' && path === '/incidents') {
+      const vehicle = vehicles.find((entry) => entry.id === body.vehicle);
+      const driver = drivers.find((entry) => entry.id === body.driver);
+      if (!vehicle || !driver) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { vehicle: ['Choose a vehicle.'] },
+        });
+      }
+      const fileIds = Array.isArray(body.files) ? body.files : [];
+      const incidentFiles = fileIds
+        .map((id) => files.find((entry) => entry.id === id))
+        .filter(Boolean)
+        .map((file) => ({ id: file.id, original_name: file.original_name }));
+      let fine = null;
+      if (body.fine) {
+        const issuedBy = String(body.fine.issued_by ?? 'police');
+        let supplierName = issuedBy === 'court' ? 'Court' : 'Police';
+        if (issuedBy === 'other') {
+          const named = listItem('suppliers', body.fine.supplier);
+          supplierName = named?.name ?? String(body.fine.supplier_name ?? 'Other party');
+        }
+        const photo = files.find((entry) => entry.id === body.fine.photo);
+        fine = {
+          amount: Number(body.fine.amount ?? 0),
+          issued_by: issuedBy,
+          supplier: { id: '01JSUPFINE000000000000000', name: supplierName },
+          photo: {
+            id: photo?.id ?? String(body.fine.photo ?? ''),
+            original_name: photo?.original_name ?? 'fine.pdf',
+          },
+          status: 'open',
+          close_details: null,
+          expense: {
+            id: `01JEXPFINE${String(incidents.length).padStart(16, '0')}`,
+            amount: 0,
+            cancelled: false,
+          },
+        };
+      }
+      const created = {
+        id: `01JINC${String(incidents.length).padStart(20, '0')}`,
+        date: String(body.date ?? ''),
+        vehicle: { id: vehicle.id, registration_number: vehicle.registration_number },
+        driver: { id: driver.id, name: driver.name },
+        place: String(body.place ?? ''),
+        description: String(body.description ?? ''),
+        police_station: String(body.police_station ?? ''),
+        files: incidentFiles,
+        fine,
+        claim: body.claim ? { status: 'open' } : null,
+        cancelled: false,
+        cancellation_reason: null,
+      };
+      incidents = [...incidents, created];
+      return json(res, 201, { incident: created });
+    }
+    const payMatch = path.match(/^\/incidents\/([^/]+)\/fine\/pay$/);
+    if (req.method === 'POST' && payMatch) {
+      const incident = incidents.find((entry) => entry.id === payMatch[1]);
+      if (!incident?.fine) {
+        return json(res, 409, {
+          message: 'This incident has no fine.',
+          code: 'conflict',
+          errors: {},
+        });
+      }
+      incident.fine.status = 'paid';
+      if (incident.fine.expense) incident.fine.expense.amount = incident.fine.amount;
+      return json(res, 200, { incident });
+    }
+    const courtMatch = path.match(/^\/incidents\/([^/]+)\/fine\/court$/);
+    if (req.method === 'POST' && courtMatch) {
+      const incident = incidents.find((entry) => entry.id === courtMatch[1]);
+      if (!incident?.fine) {
+        return json(res, 409, {
+          message: 'This incident has no fine.',
+          code: 'conflict',
+          errors: {},
+        });
+      }
+      incident.fine.status = 'court_appearance_needed';
+      return json(res, 200, { incident });
+    }
+    const closeMatch = path.match(/^\/incidents\/([^/]+)\/fine\/close$/);
+    if (req.method === 'POST' && closeMatch) {
+      const incident = incidents.find((entry) => entry.id === closeMatch[1]);
+      if (!incident?.fine) {
+        return json(res, 409, {
+          message: 'This incident has no fine.',
+          code: 'conflict',
+          errors: {},
+        });
+      }
+      incident.fine.status = 'closed_without_payment';
+      incident.fine.close_details = String(body.details ?? '');
+      return json(res, 200, { incident });
+    }
+    const claimedMatch = path.match(/^\/incidents\/([^/]+)\/claim\/claimed$/);
+    if (req.method === 'POST' && claimedMatch) {
+      const incident = incidents.find((entry) => entry.id === claimedMatch[1]);
+      if (!incident?.claim) {
+        return json(res, 409, {
+          message: 'This incident has no claim.',
+          code: 'conflict',
+          errors: {},
+        });
+      }
+      incident.claim.status = 'claimed';
+      return json(res, 200, { incident });
+    }
+    const claimPaidMatch = path.match(/^\/incidents\/([^/]+)\/claim\/paid$/);
+    if (req.method === 'POST' && claimPaidMatch) {
+      const incident = incidents.find((entry) => entry.id === claimPaidMatch[1]);
+      if (!incident?.claim) {
+        return json(res, 409, {
+          message: 'This incident has no claim.',
+          code: 'conflict',
+          errors: {},
+        });
+      }
+      incident.claim.status = 'got_paid';
+      return json(res, 200, { incident });
+    }
+    const refuseMatch = path.match(/^\/incidents\/([^/]+)\/claim\/refuse$/);
+    if (req.method === 'POST' && refuseMatch) {
+      const incident = incidents.find((entry) => entry.id === refuseMatch[1]);
+      if (!incident?.claim) {
+        return json(res, 409, {
+          message: 'This incident has no claim.',
+          code: 'conflict',
+          errors: {},
+        });
+      }
+      incident.claim.status = 'refused';
+      return json(res, 200, { incident });
+    }
+    const cancelMatch = path.match(/^\/incidents\/([^/]+)\/cancel$/);
+    if (req.method === 'POST' && cancelMatch) {
+      const incident = incidents.find((entry) => entry.id === cancelMatch[1]);
+      if (!incident) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      incident.cancelled = true;
+      incident.cancellation_reason = String(body.reason ?? '');
+      if (incident.fine?.expense) incident.fine.expense.cancelled = true;
+      return json(res, 200, { incident });
+    }
   }
 
   if (path === '/repairs' || path.startsWith('/repairs/')) {
@@ -1842,8 +2522,107 @@ const server = http.createServer(async (req, res) => {
               name: reportDriver.name,
               current: { trip_count: 1, kilometres: 40 },
               previous: { trip_count: 0, kilometres: 0 },
-              entries: { trips: [reportTrip] },
-              separate: { cancelled_trips: [] },
+              entries: {
+                trips: [reportTrip],
+                incidents: [
+                  {
+                    id: '01JINCREPORT000000000000',
+                    date: '2026-12-12',
+                    vehicle: reportVehicle.id,
+                    driver: reportDriver.id,
+                    place: 'Galle Road',
+                    description: 'Minor bump',
+                    fine_status: 'open',
+                    fine_amount: 250000,
+                    claim_status: 'open',
+                    cancelled: false,
+                  },
+                ],
+              },
+              separate: { cancelled_trips: [], cancelled_incidents: [] },
+            },
+          ],
+        },
+      });
+    }
+    if (req.method === 'GET' && path === '/reports/fuel') {
+      const meta = reportPeriodFrom(url);
+      if (meta.error) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { from: ['The from field is required.'] },
+        });
+      }
+      return json(res, 200, {
+        report: {
+          ...meta,
+          current: { unusual_count: 1 },
+          previous: { unusual_count: 0 },
+          fills: [
+            {
+              id: '01JFUELUNUSUAL000000000001',
+              date: '2026-12-14',
+              vehicle: reportVehicle.id,
+              registration_number: reportVehicle.registration_number,
+              litres: '40.00',
+              km_per_litre: '5.00',
+              cancelled: false,
+            },
+          ],
+          separate: { cancelled_fills: [] },
+        },
+      });
+    }
+    if (req.method === 'GET' && path === '/reports/renewals') {
+      const meta = reportPeriodFrom(url);
+      if (meta.error) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { from: ['The from field is required.'] },
+        });
+      }
+      return json(res, 200, {
+        report: {
+          as_of: '2026-12-24',
+          period: meta.period,
+          filters: meta.filters,
+          current: { expiring_7: 1, expiring_14: 0, expiring_30: 0, due_count: 1 },
+          documents: [
+            {
+              id: '01JDOCSOON0000000000000001',
+              registration_number: reportVehicle.registration_number,
+              type: 'insurance',
+              number: 'INS-SOON',
+              expires_on: '2026-12-30',
+              expiry_status: 'expiring_7',
+            },
+          ],
+        },
+      });
+    }
+    if (req.method === 'GET' && path === '/reports/use') {
+      const meta = reportPeriodFrom(url);
+      if (meta.error) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { from: ['The from field is required.'] },
+        });
+      }
+      return json(res, 200, {
+        report: {
+          ...meta,
+          current: { used_days: 2, idle_days: 5, under_repair_days: 2 },
+          previous: { used_days: 0, idle_days: 7, under_repair_days: 0 },
+          vehicles: [
+            {
+              id: reportVehicle.id,
+              registration_number: reportVehicle.registration_number,
+              used_days: 2,
+              idle_days: 5,
+              under_repair_days: 2,
             },
           ],
         },

@@ -1,13 +1,16 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ScreenHeading } from '../../screen-heading';
 import { articleById, canReadArticle } from '@/lib/help';
+import { currentLanguage } from '@/lib/i18n';
 import { readUser } from '@/lib/session';
 
 export default async function HelpArticlePage({ params }: { params: Promise<{ id: string }> }) {
+  const t = await getTranslator();
   const user = await readUser();
   const { id } = await params;
-  const article = articleById(id);
+  const article = articleById(id, await currentLanguage());
   if (!article || !canReadArticle(article, user?.role ?? null)) notFound();
 
   return (
@@ -19,7 +22,7 @@ export default async function HelpArticlePage({ params }: { params: Promise<{ id
       ))}
       <p>
         <Link href="/help" className="text-accent underline">
-          Back to help
+          {t('Back to help')}
         </Link>
       </p>
     </main>

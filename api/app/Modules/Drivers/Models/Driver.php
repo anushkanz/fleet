@@ -13,11 +13,16 @@ use Illuminate\Support\Str;
  * @property string $licence_number
  * @property list<string> $licence_classes
  * @property Carbon $licence_expiry
+ * @property bool $not_working
  * @property Carbon|null $cancelled_at
  * @property string|null $cancellation_reason
  */
 class Driver extends Model
 {
+    protected $attributes = [
+        'not_working' => false,
+    ];
+
     protected $fillable = [
         'ulid',
         'name',
@@ -25,6 +30,7 @@ class Driver extends Model
         'licence_number',
         'licence_classes',
         'licence_expiry',
+        'not_working',
         'cancelled_at',
         'cancellation_reason',
     ];
@@ -49,6 +55,7 @@ class Driver extends Model
         return [
             'licence_classes' => 'array',
             'licence_expiry' => 'date',
+            'not_working' => 'boolean',
             'cancelled_at' => 'datetime',
         ];
     }

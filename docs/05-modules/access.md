@@ -6,8 +6,8 @@ Roles, permissions and staff sign-in. Staff app sign-in screens are in [staff-ap
 | --- | --- |
 | Super admin | Everything an administrator has, plus `administrators.manage` |
 | Administrator | `users.manage`, `permissions.manage`, `lists.manage`, `settings.manage` |
-| Transport manager | Vehicles (`vehicles.manage`), drivers (`drivers.manage`), jobs, trips, fuel, repairs, documents, expenses, closing months, `expenses.review`, and viewing and exporting reports |
-| Clerk | Enter trips, fuel, expenses, invoices and repairs |
+| Transport manager | Vehicles (`vehicles.manage`), drivers (`drivers.manage`), jobs, trips, fuel, repairs, services, tyres and batteries, incidents, documents, expenses, closing months, `expenses.review`, and viewing and exporting reports |
+| Clerk | Enter trips, fuel, expenses, invoices, repairs, services, tyres and batteries, and incidents |
 | Senior manager | View and export reports, open invoices, see the history |
 
 - Super admin and administrator cannot change trips or expenses.
@@ -34,6 +34,16 @@ There is no sign-up route and no Google sign-in. Accounts are created inside the
 - A deactivated user cannot sign in.
 - Sign-in, failed sign-in and sign-out are recorded.
 - Password links point at the staff app `/set-password` page.
+- A signed-in user can change their language with `PUT /api/v1/language`. The sign-in answer includes `language`. Password emails use that language.
+
+## Language and translations
+
+| Method | Path | Who | Purpose |
+| --- | --- | --- | --- |
+| `PUT` | `/api/v1/language` | signed-in | Choose English, Sinhala or Tamil |
+| `GET` | `/api/v1/translations` | signed-in | Read the email catalogue and saved overrides |
+| `GET` | `/api/v1/translations/review` | signed-in | Read English, Sinhala and Tamil email strings |
+| `PUT` | `/api/v1/translations` | signed-in | Change a Sinhala or Tamil string. English cannot be changed. The change is kept in the history |
 
 ## Users
 

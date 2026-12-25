@@ -1,0 +1,7 @@
+{
+  "id": "tyres",
+  "title": "Tyres and batteries",
+  "summary": "Record fitted tyres and batteries, replace them, and see items near the end of life.",
+  "screens": ["/tyres", "/tyres/{id}"],
+  "body": "Open Tyres. A transport manager and a clerk can use this screen.\n\nFit a tyre or battery: choose the vehicle, choose Tyre or Battery, enter the fitted date, fitted mileage in whole km, position, life in whole km and life in months, then Save tyre or battery. Position is stored as entered.\n\nLife is km and months, whichever comes first. A reminder appears 7 days or 1000 km before the end of life, whichever comes first. Items near or at the end of life appear on Home, the reminders list and the daily email.\n\nOpen a tyre or battery to replace it. The old item stays as history. Cancel with a reason. Cancelled and replaced records are kept and never deleted."
+}

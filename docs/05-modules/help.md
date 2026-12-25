@@ -8,7 +8,8 @@ Staff help is a set of JSON articles in `docs/help`.
 | `/help/{id}` | Anyone who can reach the staff app | Read one article |
 
 - Each article has `id`, `title`, `summary`, `screens` and `body`. The file name matches `id`.
-- The staff app copies those articles into `help-articles` before dev, test and build.
+- Sinhala and Tamil copies live in `docs/help/si` and `docs/help/ta`. They keep the same `id` and `screens` as the English article.
+- The staff app copies those articles, including the language folders, into `help-articles` before dev, test and build. A signed-in user sees help in their chosen language.
 - `python3 scripts/check-docs.py` checks every article against `docs/help/schema.json` and fails when a screen has no article.
 - Each screen has a ? button that opens its article.
 - A signed-out visitor can read articles for sign-in, two-step, forgot password, set password and help.

@@ -24,6 +24,8 @@ export type Vehicle = {
   current_mileage: number;
   cancelled: boolean;
   cancellation_reason: string | null;
+  service_status?: 'ok' | 'warning' | 'due' | 'overdue';
+  service_blocked?: boolean;
 };
 
 export type VehicleFilters = {

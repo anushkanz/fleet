@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { isStaffLanguage, type StaffLanguage } from './languages';
 import { isStaffRole, type StaffRole } from './roles';
 
 export const TOKEN_COOKIE = 'fleet_token';
@@ -11,6 +12,7 @@ export type StaffUser = {
   name: string;
   email: string;
   role: StaffRole;
+  language: StaffLanguage;
 };
 
 export const sessionCookie = {
@@ -30,7 +32,10 @@ export async function readUser(): Promise<StaffUser | null> {
   try {
     const parsed = JSON.parse(raw) as StaffUser;
     if (!parsed?.email || !isStaffRole(parsed.role)) return null;
-    return parsed;
+    return {
+      ...parsed,
+      language: isStaffLanguage(parsed.language) ? parsed.language : 'en',
+    };
   } catch {
     return null;
   }

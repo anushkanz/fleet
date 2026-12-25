@@ -1,4 +1,7 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+import { I18nProvider } from './i18n-provider';
+import { currentLanguage, loadCatalogs, loadOverrides } from '@/lib/i18n';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -6,10 +9,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, noarchive: true },
 };
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const locale = await currentLanguage();
+  const catalogs = loadCatalogs();
+  const overrides = await loadOverrides(locale);
+
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang={locale}>
+      <body>
+        <I18nProvider locale={locale} catalogs={catalogs} overrides={overrides}>
+          {children}
+        </I18nProvider>
+      </body>
     </html>
   );
 }

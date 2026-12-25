@@ -94,7 +94,7 @@ it('saves a fuel fill only when litres and cost are both filled', () => {
   expect(lineHasFuelFill(line({ litres: '40.50', cost: '1250.50' }))).toBe(true);
 });
 
-it('asks for fuel mileage, method, full tank and card last four when a fill is entered', () => {
+it('asks for fuel mileage, method, full tank, card last four and coupon code when a fill is entered', () => {
   expect(lineFuelIsComplete(line({ litres: '40.50' }))).toBe(true);
   expect(lineFuelIsComplete(line({ litres: '40.50', cost: '1250.50' }))).toBe(false);
   expect(
@@ -130,6 +130,31 @@ it('asks for fuel mileage, method, full tank and card last four when a fill is e
         full_tank: 'no',
         card_last_four: '4242',
         supplier: '01JSUPCITY000000000000000',
+      }),
+    ),
+  ).toBe(true);
+  expect(
+    lineFuelIsComplete(
+      line({
+        litres: '40.50',
+        cost: '1250.50',
+        fuel_mileage: '12040',
+        method: 'coupon',
+        full_tank: 'yes',
+        supplier_name: 'Lane Fuel',
+      }),
+    ),
+  ).toBe(false);
+  expect(
+    lineFuelIsComplete(
+      line({
+        litres: '40.50',
+        cost: '1250.50',
+        fuel_mileage: '12040',
+        method: 'coupon',
+        full_tank: 'yes',
+        coupon_code: 'CPN-100',
+        supplier_name: 'Lane Fuel',
       }),
     ),
   ).toBe(true);

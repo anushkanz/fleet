@@ -1,6 +1,6 @@
 # Files
 
-Private file storage for documents, invoices and expenses.
+Private file storage for documents, invoices, expenses and incidents.
 
 | Method | Path | Who | Purpose |
 | --- | --- | --- | --- |

@@ -11,6 +11,7 @@ const fill = (vehicleId: string, id: string): FuelFill => ({
   full_tank: true,
   method: 'cash',
   card_last_four: null,
+  coupon_code: null,
   km_per_litre: '6.00',
   warnings: [],
   cancelled: false,

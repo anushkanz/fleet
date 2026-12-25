@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { guestApi, staffApi } from '@/lib/api';
 import { startPath } from '@/lib/home';
+import { isStaffLanguage } from '@/lib/languages';
 import { isStaffRole } from '@/lib/roles';
 import {
   CHALLENGE_COOKIE,
@@ -21,7 +22,7 @@ type SignInAnswer = {
   setup_token?: string;
   secret?: string;
   otpauth_url?: string;
-  user?: { id: number; name: string; email: string; roles: string[] };
+  user?: { id: number; name: string; email: string; language?: string; roles: string[] };
 };
 
 function messageFrom(error: unknown): string {
@@ -43,6 +44,7 @@ async function startSession(answer: SignInAnswer) {
       name: answer.user.name,
       email: answer.user.email,
       role,
+      language: isStaffLanguage(answer.user.language ?? '') ? answer.user.language : 'en',
     }),
     sessionCookie,
   );

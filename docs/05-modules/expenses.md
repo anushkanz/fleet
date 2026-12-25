@@ -28,4 +28,5 @@ Invoice and expense records.
 - A clerk and a transport manager can read expense categories and suppliers.
 - Cancelled with a reason, never deleted. Every change is kept in the history.
 - A fuel fill creates one linked expense. That expense is cancelled with the fill, and it follows fuel corrections until it is reviewed.
+- A fine creates one linked expense with amount 0. Ordinary expenses still need an amount of at least 1. The fine expense is cancelled with the incident.
 - The staff app `/expenses` screen lets a transport manager and a clerk enter an expense and attach a missing invoice. `/expenses/{id}` shows the expense with the invoice beside it and lets a transport manager review it. `/invoices` lets a clerk enter an invoice with split lines and a file. A senior manager can open invoices. Both lists can filter records entered and reviewed by the same person. Amounts are shown in LKR.

@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { staffApi } from '@/lib/api';
@@ -13,6 +14,7 @@ export default async function ListsPage({
 }: {
   searchParams: Promise<{ list?: string }>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/lists')) notFound();
@@ -24,20 +26,20 @@ export default async function ListsPage({
 
   return (
     <main className="grid gap-6">
-      <ScreenHeading title="Lists" screen="/lists" />
-      <nav aria-label="Lists" className="flex flex-wrap gap-2">
+      <ScreenHeading title={t('Lists')} screen="/lists" />
+      <nav aria-label={t('Lists')} className="flex flex-wrap gap-2">
         {listNames.map((item) => (
           <Link
             key={item.slug}
             href={`/lists?list=${item.slug}`}
             className={`rounded-control px-3 py-2 ${item.slug === selected ? 'bg-accent text-accent-ink' : 'hover:bg-surface'}`}
           >
-            {item.label}
+            {t(item.label)}
           </Link>
         ))}
       </nav>
       <section className="grid gap-4">
-        <h2 className="text-xl font-semibold">{listLabel(selected)}</h2>
+        <h2 className="text-xl font-semibold">{t(listLabel(selected))}</h2>
         <AddListItemForm list={selected} />
         <ul className="grid gap-3">
           {items.map((item) => (

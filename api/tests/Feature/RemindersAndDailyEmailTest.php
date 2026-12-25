@@ -325,7 +325,19 @@ it('lets a transport manager read document and licence reminders', function () {
         ->assertJsonPath('reminders.licences.0.days', 7);
 });
 
-it('stops every role except the transport manager from reading reminders', function (StaffRole $role) {
+it('lets a clerk read service reminders and not document reminders', function () {
+    reminderReady();
+    reminderActor(StaffRole::Clerk);
+
+    $this->getJson('/api/v1/reminders')
+        ->assertOk()
+        ->assertJsonPath('reminders.documents', [])
+        ->assertJsonPath('reminders.licences', [])
+        ->assertJsonPath('reminders.services', [])
+        ->assertJsonPath('reminders.parts', []);
+});
+
+it('stops every role except a transport manager and a clerk from reading reminders', function (StaffRole $role) {
     reminderReady();
     reminderActor($role);
 
@@ -333,7 +345,6 @@ it('stops every role except the transport manager from reading reminders', funct
 })->with([
     StaffRole::SuperAdmin,
     StaffRole::Administrator,
-    StaffRole::Clerk,
     StaffRole::SeniorManager,
 ]);
 

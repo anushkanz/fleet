@@ -42,11 +42,11 @@ test('a transport manager can preview, import and undo a vehicle spreadsheet', a
   });
   await page.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(page.getByText('Import saved.')).toBeVisible();
-  await expect(page.getByText('vehicles · 1 rows', { exact: true })).toBeVisible();
+  await expect(page.getByText('Vehicles · 1 rows', { exact: true })).toBeVisible();
 
   await page.getByLabel('Undo reason').fill('Wrong file');
   await page.getByRole('button', { name: 'Undo import' }).click();
-  await expect(page.getByText('vehicles · 1 rows · Undone').first()).toBeVisible();
+  await expect(page.getByText('Vehicles · 1 rows · Undone').first()).toBeVisible();
 });
 
 for (const account of [

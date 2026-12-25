@@ -6,6 +6,7 @@ use App\Modules\Drivers\Models\Driver;
 use App\Modules\Expenses\Models\Expense;
 use App\Modules\Fuel\Models\FuelRecord;
 use App\Modules\Fuel\Support\FuelLitres;
+use App\Modules\Incidents\Models\Incident;
 use App\Modules\Lists\Enums\ListName;
 use App\Modules\Lists\Models\ListItem;
 use App\Modules\Trips\Models\Trip;
@@ -169,9 +170,11 @@ class ReportFigures
                     ],
                     'entries' => [
                         'trips' => $currentTrips->map(fn (Trip $trip): array => $this->tripEntry($trip))->values(),
+                        'incidents' => $this->incidents($slice, false)->map(fn (Incident $incident): array => $this->incidentEntry($incident))->values(),
                     ],
                     'separate' => [
                         'cancelled_trips' => $this->cancelledTrips($slice)->map(fn (Trip $trip): array => $this->tripEntry($trip))->values(),
+                        'cancelled_incidents' => $this->incidents($slice, true)->map(fn (Incident $incident): array => $this->incidentEntry($incident))->values(),
                     ],
                 ];
             })->values(),
@@ -452,6 +455,41 @@ class ReportFigures
     private function kilometres(Collection $trips): int
     {
         return (int) $trips->sum(fn (Trip $trip): int => $trip->end_mileage - $trip->start_mileage);
+    }
+
+    /**
+     * @return Collection<int, Incident>
+     */
+    private function incidents(ReportFilters $filters, bool $cancelled): Collection
+    {
+        return Incident::query()
+            ->with(['vehicle', 'driver', 'fine', 'claim'])
+            ->whereDate('incident_date', '>=', $filters->period->from)
+            ->whereDate('incident_date', '<=', $filters->period->to)
+            ->when($cancelled, fn (Builder $query) => $query->whereNotNull('cancelled_at'), fn (Builder $query) => $query->whereNull('cancelled_at'))
+            ->when($filters->driver !== null, fn (Builder $query) => $query->where('driver_id', $filters->driver->id))
+            ->when($filters->vehicle !== null, fn (Builder $query) => $query->where('vehicle_id', $filters->vehicle->id))
+            ->when($filters->group !== null, fn (Builder $query) => $query->whereHas('vehicle', fn (Builder $vehicle) => $vehicle->where('vehicle_group_id', $filters->group->id)))
+            ->orderBy('incident_date')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /** @return array<string, mixed> */
+    private function incidentEntry(Incident $incident): array
+    {
+        return [
+            'id' => $incident->ulid,
+            'date' => $incident->incident_date->toDateString(),
+            'vehicle' => $incident->vehicle->ulid,
+            'driver' => $incident->driver->ulid,
+            'place' => $incident->place,
+            'description' => $incident->description,
+            'fine_status' => $incident->fine?->status->value,
+            'fine_amount' => $incident->fine?->amount_cents,
+            'claim_status' => $incident->claim?->status->value,
+            'cancelled' => $incident->isCancelled(),
+        ];
     }
 
     /** @return array<string, mixed> */

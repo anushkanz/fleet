@@ -71,14 +71,17 @@ it('lets a transport manager read vehicle lists and stops them changing lists', 
         ->and($item->fresh()?->active)->toBeTrue();
 });
 
-it('lets a clerk read expense categories and suppliers', function () {
+it('lets a clerk read expense categories, suppliers and vehicle types', function () {
     listsActor(StaffRole::Administrator);
     $this->postJson('/api/v1/lists/expense-categories', ['name' => 'Fuel'])->assertCreated();
     $this->postJson('/api/v1/lists/suppliers', ['name' => 'City Fuel'])->assertCreated();
+    $this->postJson('/api/v1/lists/vehicle-types', ['name' => 'Van'])->assertCreated();
 
     listsActor(StaffRole::Clerk);
     $this->getJson('/api/v1/lists/expense-categories')->assertOk()->assertJsonPath('items.0.name', 'Fuel');
     $this->getJson('/api/v1/lists/suppliers')->assertOk()->assertJsonPath('items.0.name', 'City Fuel');
+    $this->getJson('/api/v1/lists/vehicle-types')->assertOk()->assertJsonPath('items.0.name', 'Van');
+    $this->getJson('/api/v1/lists/vehicle-groups')->assertForbidden();
     $this->postJson('/api/v1/lists/suppliers', ['name' => 'Other'])->assertForbidden();
 });
 
@@ -86,7 +89,11 @@ it('stops roles without list management from changing lists', function (StaffRol
     listsActor($role);
     $item = ListItem::query()->create(['list' => ListName::VehicleTypes, 'name' => 'Van', 'active' => true]);
 
-    $this->getJson('/api/v1/lists/vehicle-types')->assertForbidden();
+    if ($role !== StaffRole::Clerk) {
+        $this->getJson('/api/v1/lists/vehicle-types')->assertForbidden();
+    } else {
+        $this->getJson('/api/v1/lists/vehicle-types')->assertOk();
+    }
     $this->postJson('/api/v1/lists/vehicle-types', ['name' => 'Minibus'])->assertForbidden();
     $this->patchJson('/api/v1/lists/vehicle-types/'.$item->ulid, ['name' => 'Coach'])->assertForbidden();
     $this->postJson('/api/v1/lists/vehicle-types/'.$item->ulid.'/switch-off')->assertForbidden();

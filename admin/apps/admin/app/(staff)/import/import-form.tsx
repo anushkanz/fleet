@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/app/i18n-provider';
+
 import { Button, Notice } from '@fleet/ui';
 import { useActionState } from 'react';
 import {
@@ -10,6 +12,7 @@ import {
 import { importKinds } from '@/lib/imports';
 
 export function ImportForm() {
+  const t = useT();
   const [preview, previewAction, previewPending] = useActionState(previewImportAction, null);
   const [saveState, saveAction, savePending] = useActionState(saveImportAction, null);
   const [uploadState, uploadAction, uploadPending] = useActionState(uploadImportFilesAction, null);
@@ -17,14 +20,18 @@ export function ImportForm() {
   return (
     <div className="grid min-w-0 gap-6">
       <form action={uploadAction} className="grid max-w-md gap-4">
-        <h2 className="text-lg font-medium">Document files</h2>
+        <h2 className="text-lg font-medium">{t('Document files')}</h2>
         <p className="text-sm text-muted">
-          Upload each document file first. Put the same file name in the documents spreadsheet.
+          {t(
+            'Upload each document file first. Put the same file name in the documents spreadsheet.',
+          )}
         </p>
         {uploadState && uploadState !== 'uploaded' && <Notice look="danger">{uploadState}</Notice>}
-        {uploadState === 'uploaded' && <Notice look="success">Document files uploaded.</Notice>}
+        {uploadState === 'uploaded' && (
+          <Notice look="success">{t('Document files uploaded.')}</Notice>
+        )}
         <label className="grid gap-1">
-          <span className="font-medium">Files</span>
+          <span className="font-medium">{t('Files')}</span>
           <input
             name="files"
             type="file"
@@ -34,14 +41,14 @@ export function ImportForm() {
           />
         </label>
         <Button type="submit" busy={uploadPending}>
-          Upload files
+          {t('Upload files')}
         </Button>
       </form>
 
       <form action={previewAction} className="grid max-w-md gap-4">
-        <h2 className="text-lg font-medium">Spreadsheet</h2>
+        <h2 className="text-lg font-medium">{t('Spreadsheet')}</h2>
         <label className="grid gap-1">
-          <span className="font-medium">Import</span>
+          <span className="font-medium">{t('Import')}</span>
           <select
             name="kind"
             defaultValue="vehicles"
@@ -49,13 +56,13 @@ export function ImportForm() {
           >
             {importKinds.map((item) => (
               <option key={item.value} value={item.value}>
-                {item.label}
+                {t(item.label)}
               </option>
             ))}
           </select>
         </label>
         <label className="grid gap-1">
-          <span className="font-medium">Spreadsheet</span>
+          <span className="font-medium">{t('Spreadsheet')}</span>
           <input
             name="file"
             type="file"
@@ -65,7 +72,7 @@ export function ImportForm() {
           />
         </label>
         <Button type="submit" busy={previewPending}>
-          Preview
+          {t('Preview')}
         </Button>
       </form>
 
@@ -74,26 +81,28 @@ export function ImportForm() {
         <section className="grid min-w-0 gap-3">
           {preview.problems.length > 0 ? (
             <>
-              <Notice look="danger">Nothing was saved. Fix every problem by row.</Notice>
+              <Notice look="danger">{t('Nothing was saved. Fix every problem by row.')}</Notice>
               <ul className="grid gap-2">
                 {preview.problems.map((problem) => (
                   <li key={problem.row} className="break-words text-sm">
-                    Row {problem.row}: {problem.messages.join(' ')}
+                    {t('Row')} {problem.row}: {problem.messages.join(' ')}
                   </li>
                 ))}
               </ul>
             </>
           ) : (
-            <Notice look="success">{preview.rows.length} rows are ready to import.</Notice>
+            <Notice look="success">
+              {preview.rows.length} {t('rows are ready to import.')}
+            </Notice>
           )}
         </section>
       )}
 
       <form action={saveAction} className="grid max-w-md gap-4">
         {saveState && saveState !== 'saved' && <Notice look="danger">{saveState}</Notice>}
-        {saveState === 'saved' && <Notice look="success">Import saved.</Notice>}
+        {saveState === 'saved' && <Notice look="success">{t('Import saved.')}</Notice>}
         <label className="grid gap-1">
-          <span className="font-medium">Import to save</span>
+          <span className="font-medium">{t('Import to save')}</span>
           <select
             name="kind"
             defaultValue="vehicles"
@@ -101,13 +110,13 @@ export function ImportForm() {
           >
             {importKinds.map((item) => (
               <option key={item.value} value={item.value}>
-                {item.label}
+                {t(item.label)}
               </option>
             ))}
           </select>
         </label>
         <label className="grid gap-1">
-          <span className="font-medium">Spreadsheet to save</span>
+          <span className="font-medium">{t('Spreadsheet to save')}</span>
           <input
             name="file"
             type="file"
@@ -117,7 +126,7 @@ export function ImportForm() {
           />
         </label>
         <Button type="submit" busy={savePending}>
-          Import
+          {t('Import')}
         </Button>
       </form>
     </div>

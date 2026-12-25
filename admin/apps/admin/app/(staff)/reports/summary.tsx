@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import {
   chartValue,
@@ -12,7 +13,7 @@ import type { StaffRole } from '@/lib/roles';
 import { ReportChart } from './chart';
 import { ExpenseEntries, FuelEntries, TripEntries } from './entries';
 
-export function SummaryReportView({
+export async function SummaryReportView({
   report,
   lookups,
   role,
@@ -29,6 +30,7 @@ export function SummaryReportView({
   filters: { vehicle?: string; group?: string; driver?: string };
   open?: string;
 }) {
+  const t = await getTranslator();
   const href = (nextOpen: string) =>
     `${path}?${reportQuery(period, { ...filters, open: nextOpen })}`;
   const withInvoice = report.entries.expenses.filter((expense) => !expense.invoice_missing);
@@ -37,7 +39,7 @@ export function SummaryReportView({
   return (
     <>
       <ReportChart
-        title="This period compared with the previous period"
+        title={t('This period compared with the previous period')}
         rows={summaryFigureRows
           .filter((row) => row.chart)
           .map((row) => ({
@@ -49,27 +51,28 @@ export function SummaryReportView({
           }))}
       />
       <section className="grid gap-3">
-        <h2 className="text-lg font-medium">Figures</h2>
+        <h2 className="text-lg font-medium">{t('Figures')}</h2>
         <p className="text-muted">
-          This period {report.period.from} to {report.period.to}. Previous period{' '}
-          {report.previous_period.from} to {report.previous_period.to}.
+          {t('This period')} {report.period.from} {t('to')} {report.period.to}.{' '}
+          {t('Previous period')} {report.previous_period.from} {t('to')} {report.previous_period.to}
+          .
         </p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[32rem] border-collapse text-left">
             <thead>
               <tr className="border-b border-line">
-                <th className="py-2 pr-3 font-medium">Figure</th>
-                <th className="py-2 pr-3 font-medium">This period</th>
-                <th className="py-2 font-medium">Previous period</th>
+                <th className="py-2 pr-3 font-medium">{t('Figure')}</th>
+                <th className="py-2 pr-3 font-medium">{t('This period')}</th>
+                <th className="py-2 font-medium">{t('Previous period')}</th>
               </tr>
             </thead>
             <tbody>
               {summaryFigureRows.map((row) => (
                 <tr key={row.key} className="border-b border-line">
-                  <td className="py-2 pr-3">{row.label}</td>
+                  <td className="py-2 pr-3">{t(row.label)}</td>
                   <td className="py-2 pr-3">
                     <Link href={href(row.open)} className="text-accent underline">
-                      {row.label}: {formatFigure(row.kind, report.current[row.key])}
+                      {t(row.label)}: {formatFigure(row.kind, report.current[row.key])}
                     </Link>
                   </td>
                   <td className="py-2">{formatFigure(row.kind, report.previous[row.key])}</td>
@@ -81,51 +84,51 @@ export function SummaryReportView({
       </section>
       {open === 'trips' && (
         <section className="grid gap-3">
-          <h2 className="text-lg font-medium">Trips behind the total</h2>
+          <h2 className="text-lg font-medium">{t('Trips behind the total')}</h2>
           <TripEntries trips={report.entries.trips} lookups={lookups} role={role} />
         </section>
       )}
       {open === 'fuel' && (
         <section className="grid gap-3">
-          <h2 className="text-lg font-medium">Fuel fills behind the total</h2>
+          <h2 className="text-lg font-medium">{t('Fuel fills behind the total')}</h2>
           <FuelEntries fills={report.entries.fuel} lookups={lookups} role={role} />
         </section>
       )}
       {open === 'expenses' && (
         <section className="grid gap-3">
-          <h2 className="text-lg font-medium">Expenses behind the total</h2>
+          <h2 className="text-lg font-medium">{t('Expenses behind the total')}</h2>
           <ExpenseEntries expenses={report.entries.expenses} lookups={lookups} role={role} />
         </section>
       )}
       {open === 'with_invoice' && (
         <section className="grid gap-3">
-          <h2 className="text-lg font-medium">Expenses with invoice</h2>
+          <h2 className="text-lg font-medium">{t('Expenses with invoice')}</h2>
           <ExpenseEntries expenses={withInvoice} lookups={lookups} role={role} />
         </section>
       )}
       {open === 'without_invoice' && (
         <section className="grid gap-3">
-          <h2 className="text-lg font-medium">Expenses without invoice</h2>
+          <h2 className="text-lg font-medium">{t('Expenses without invoice')}</h2>
           <ExpenseEntries expenses={withoutInvoice} lookups={lookups} role={role} />
         </section>
       )}
       <section className="grid gap-3">
-        <h2 className="text-lg font-medium">Missing invoices</h2>
+        <h2 className="text-lg font-medium">{t('Missing invoices')}</h2>
         <ExpenseEntries expenses={report.missing_invoices} lookups={lookups} role={role} />
       </section>
       <section className="grid gap-3">
-        <h2 className="text-lg font-medium">Cancelled and unreviewed</h2>
-        <h3 className="font-medium">Cancelled trips</h3>
+        <h2 className="text-lg font-medium">{t('Cancelled and unreviewed')}</h2>
+        <h3 className="font-medium">{t('Cancelled trips')}</h3>
         <TripEntries trips={report.separate.cancelled_trips} lookups={lookups} role={role} />
-        <h3 className="font-medium">Cancelled fuel fills</h3>
+        <h3 className="font-medium">{t('Cancelled fuel fills')}</h3>
         <FuelEntries fills={report.separate.cancelled_fuel} lookups={lookups} role={role} />
-        <h3 className="font-medium">Cancelled expenses</h3>
+        <h3 className="font-medium">{t('Cancelled expenses')}</h3>
         <ExpenseEntries
           expenses={report.separate.cancelled_expenses}
           lookups={lookups}
           role={role}
         />
-        <h3 className="font-medium">Unreviewed expenses</h3>
+        <h3 className="font-medium">{t('Unreviewed expenses')}</h3>
         <ExpenseEntries
           expenses={report.separate.unreviewed_expenses}
           lookups={lookups}

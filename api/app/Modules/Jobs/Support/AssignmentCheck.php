@@ -4,6 +4,7 @@ namespace App\Modules\Jobs\Support;
 
 use App\Modules\Drivers\Models\Driver;
 use App\Modules\Jobs\Models\Job;
+use App\Modules\Services\Support\ServiceStatus;
 use App\Modules\Vehicles\Enums\VehicleDocumentType;
 use App\Modules\Vehicles\Enums\VehicleStatus;
 use App\Modules\Vehicles\Models\Vehicle;
@@ -56,6 +57,10 @@ class AssignmentCheck
             throw new ConflictHttpException('This vehicle is under repair.');
         }
 
+        if (ServiceStatus::blocks($vehicle)) {
+            throw new ConflictHttpException('This vehicle is past the service grace period.');
+        }
+
         $insurance = $this->currentDocument($vehicle, VehicleDocumentType::Insurance);
         if ($insurance instanceof VehicleDocument && $this->expired($insurance->expires_on->toDateString())) {
             throw new ConflictHttpException('This vehicle has expired insurance.');
@@ -68,6 +73,10 @@ class AssignmentCheck
 
         if ($this->expired($driver->licence_expiry->toDateString())) {
             throw new ConflictHttpException('This driver has an expired licence.');
+        }
+
+        if ($driver->not_working) {
+            throw new ConflictHttpException('This driver is on leave or not working.');
         }
 
         if ($this->booked('vehicle_id', $vehicle->id, $plannedStart, $plannedEnd, $ignore)) {
