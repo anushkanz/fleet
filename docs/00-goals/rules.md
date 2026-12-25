@@ -125,6 +125,16 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - A row that matches an existing vehicle registration refuses the whole import. An existing driver licence number does not.
 - An import can be undone while unused. It is used after a later edit, a job, a trip, a renewed document, or any later change. Undo cancels the imported records with a reason.
 
+## Backups
+
+- A daily backup runs at 02:00 Asia/Colombo.
+- A backup includes the database and the uploaded files.
+- Backups are kept for 30 days.
+- Backups are encrypted. The encryption key is kept in `.env` for now.
+- A backup goes to a separate R2 account that the app cannot delete from. Until deploy is enabled, backups may stay on the local disk.
+- A system administrator may restore a backup. A system administrator is an administrator or a super admin.
+- A restore test may run on this Mac or in CI. The result is logged. The live R2 backup waits until deploy is enabled.
+
 ## Records
 
 - Cancelled with a reason, never deleted. Who, when, old value and new value are always kept.
