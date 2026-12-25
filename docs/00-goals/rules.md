@@ -8,7 +8,7 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 | --- | --- | --- |
 | Super admin | Everything an administrator can, and manage administrators | Change trips or expenses |
 | Administrator | Users, permissions, lists, settings | Change trips or expenses |
-| Transport manager | Vehicles, drivers, jobs, trips, fuel, repairs, documents, expenses; review expenses; close months | Change the history |
+| Transport manager | Vehicles, drivers, jobs, trips, fuel, repairs, documents, expenses; review expenses; close months; view and export reports | Change the history |
 | Clerk | Enter trips, fuel, expenses, invoices and repairs; correct them until reviewed | Assign jobs, change vehicles, review expenses |
 | Senior manager | View and export reports, open invoices, see the history | Change records |
 
@@ -134,6 +134,28 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - A backup goes to a separate R2 account that the app cannot delete from. Until deploy is enabled, backups may stay on the local disk.
 - A system administrator may restore a backup. A system administrator is an administrator or a super admin.
 - A restore test may run on this Mac or in CI. The result is logged. The live R2 backup waits until deploy is enabled.
+
+## Reports
+
+- A senior manager and a transport manager may read every report figure. A clerk, a super admin and an administrator may not.
+- The reports are fleet summary, vehicle, group, driver and expense.
+- A period is any from-date and to-date in Asia/Colombo. The previous period is the same number of days immediately before that from-date.
+- Reports may be filtered by vehicle, group, driver and period. A driver filter applies to trip figures. Fuel and expense figures use the vehicle, group and period, because a fill and an expense are not tied to a driver.
+- Fleet summary, vehicle and group reports show trip count, kilometres, fuel litres, fuel fill cost, fuel expense amount, fuel price per litre, expense total with invoice, expense total without invoice, the difference, and the same figures for the previous period.
+- A driver report shows trip count and kilometres for each driver.
+- An expense report shows expense totals by category, with invoice, without invoice, and the difference.
+- Fuel fill cost and the linked expense amount are shown separately. A report total counts the fuel cost once, from the linked expense, never from the fill as well.
+- Fuel price per litre is the fill cost divided by the litres for the fills in that period, in whole cents, rounded half up. When there are no litres, the price is empty.
+- Main totals use reviewed expenses and records that are not cancelled. Cancelled trips, fuel fills, expenses and invoices, and unreviewed expenses, stay out of the main totals and are shown separately.
+- An expense is unreviewed until the first review is done and, when the second review step was on, until the second review is done.
+- Missing invoices are shown separately. Reports also show the expense total with invoice, the expense total without invoice, and the difference.
+- A total equals the sum of the entries behind it.
+- A senior manager and a transport manager may export every report to Excel and PDF. A clerk, a super admin and an administrator may not.
+- An export includes the report figures and the entries and invoices behind each total.
+- The person exporting chooses whether to include charts.
+- Every export runs in the background.
+- When an export is ready, the person can download it on the Reports screen and also receives an email.
+- Every export is kept for 30 days.
 
 ## Records
 

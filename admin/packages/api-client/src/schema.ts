@@ -676,6 +676,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports/lookups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["report.lookups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/fleet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["report.fleet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["report.vehicles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/vehicles/{vehicle}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["report.vehicle"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["report.groups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/drivers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["report.drivers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["report.expenses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reportExport.index"];
+        put?: never;
+        post: operations["reportExport.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/exports/{reportExport}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reportExport.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/exports/{reportExport}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reportExport.file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/set-password": {
         parameters: {
             query?: never;
@@ -4476,6 +4636,651 @@ export interface operations {
             };
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "report.lookups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        vehicles: {
+                            id: string | null;
+                            registration_number: string;
+                            group: {
+                                id: string | null;
+                                name: string;
+                            };
+                        }[];
+                        groups: {
+                            id: string | null;
+                            name: string;
+                        }[];
+                        drivers: {
+                            id: string | null;
+                            name: string;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "report.fleet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        report: {
+                            period: {
+                                from: string;
+                                to: string;
+                            };
+                            previous_period: {
+                                from: string;
+                                to: string;
+                            };
+                            filters: {
+                                vehicle: string | null;
+                                group: string | null;
+                                driver: string | null;
+                            };
+                            previous: {
+                                trip_count: number;
+                                kilometres: number;
+                                fuel_litres_hundredths: number;
+                                fuel_litres: string;
+                                fuel_fill_cost_cents: number;
+                                fuel_expense_cents: number;
+                                fuel_price_per_litre_cents: number | null;
+                                expense_with_invoice_cents: number;
+                                expense_without_invoice_cents: number;
+                                expense_invoice_difference_cents: number;
+                                expense_total_cents: number;
+                            };
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "report.vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        report: {
+                            period: {
+                                from: string;
+                                to: string;
+                            };
+                            previous_period: {
+                                from: string;
+                                to: string;
+                            };
+                            filters: {
+                                vehicle: string | null;
+                                group: string | null;
+                                driver: string | null;
+                            };
+                            vehicles: {
+                                id: string | null;
+                                registration_number: string;
+                                group: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                current: {
+                                    trip_count: number;
+                                    kilometres: number;
+                                    fuel_litres_hundredths: number;
+                                    fuel_litres: string;
+                                    fuel_fill_cost_cents: number;
+                                    fuel_expense_cents: number;
+                                    fuel_price_per_litre_cents: number | null;
+                                    expense_with_invoice_cents: number;
+                                    expense_without_invoice_cents: number;
+                                    expense_invoice_difference_cents: number;
+                                    expense_total_cents: number;
+                                };
+                                previous: {
+                                    trip_count: number;
+                                    kilometres: number;
+                                    fuel_litres_hundredths: number;
+                                    fuel_litres: string;
+                                    fuel_fill_cost_cents: number;
+                                    fuel_expense_cents: number;
+                                    fuel_price_per_litre_cents: number | null;
+                                    expense_with_invoice_cents: number;
+                                    expense_without_invoice_cents: number;
+                                    expense_invoice_difference_cents: number;
+                                    expense_total_cents: number;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "report.vehicle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The vehicle ulid */
+                vehicle: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        report: {
+                            vehicle: {
+                                id: string;
+                                registration_number: string;
+                            };
+                            period: {
+                                from: string;
+                                to: string;
+                            };
+                            previous_period: {
+                                from: string;
+                                to: string;
+                            };
+                            filters: {
+                                vehicle: string | null;
+                                group: string | null;
+                                driver: string | null;
+                            };
+                            previous: {
+                                trip_count: number;
+                                kilometres: number;
+                                fuel_litres_hundredths: number;
+                                fuel_litres: string;
+                                fuel_fill_cost_cents: number;
+                                fuel_expense_cents: number;
+                                fuel_price_per_litre_cents: number | null;
+                                expense_with_invoice_cents: number;
+                                expense_without_invoice_cents: number;
+                                expense_invoice_difference_cents: number;
+                                expense_total_cents: number;
+                            };
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "report.groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        report: {
+                            period: {
+                                from: string;
+                                to: string;
+                            };
+                            previous_period: {
+                                from: string;
+                                to: string;
+                            };
+                            filters: {
+                                vehicle: string | null;
+                                group: string | null;
+                                driver: string | null;
+                            };
+                            groups: {
+                                id: string | null;
+                                name: string;
+                                current: {
+                                    trip_count: number;
+                                    kilometres: number;
+                                    fuel_litres_hundredths: number;
+                                    fuel_litres: string;
+                                    fuel_fill_cost_cents: number;
+                                    fuel_expense_cents: number;
+                                    fuel_price_per_litre_cents: number | null;
+                                    expense_with_invoice_cents: number;
+                                    expense_without_invoice_cents: number;
+                                    expense_invoice_difference_cents: number;
+                                    expense_total_cents: number;
+                                };
+                                previous: {
+                                    trip_count: number;
+                                    kilometres: number;
+                                    fuel_litres_hundredths: number;
+                                    fuel_litres: string;
+                                    fuel_fill_cost_cents: number;
+                                    fuel_expense_cents: number;
+                                    fuel_price_per_litre_cents: number | null;
+                                    expense_with_invoice_cents: number;
+                                    expense_without_invoice_cents: number;
+                                    expense_invoice_difference_cents: number;
+                                    expense_total_cents: number;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "report.drivers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        report: {
+                            period: {
+                                from: string;
+                                to: string;
+                            };
+                            previous_period: {
+                                from: string;
+                                to: string;
+                            };
+                            filters: {
+                                vehicle: string | null;
+                                group: string | null;
+                                driver: string | null;
+                            };
+                            drivers: {
+                                id: string | null;
+                                name: string;
+                                current: {
+                                    trip_count: number;
+                                    kilometres: number;
+                                };
+                                previous: {
+                                    trip_count: number;
+                                    kilometres: number;
+                                };
+                                entries: {
+                                    trips: {
+                                        id: string | null;
+                                        date: string;
+                                        vehicle: string | null;
+                                        driver: string | null;
+                                        kilometres: number;
+                                        cancelled: boolean;
+                                    }[];
+                                };
+                                separate: {
+                                    cancelled_trips: {
+                                        id: string | null;
+                                        date: string;
+                                        vehicle: string | null;
+                                        driver: string | null;
+                                        kilometres: number;
+                                        cancelled: boolean;
+                                    }[];
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "report.expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        report: {
+                            period: {
+                                from: string;
+                                to: string;
+                            };
+                            previous_period: {
+                                from: string;
+                                to: string;
+                            };
+                            filters: {
+                                vehicle: string | null;
+                                group: string | null;
+                                driver: string | null;
+                            };
+                            current: {
+                                expense_with_invoice_cents: number;
+                                expense_without_invoice_cents: number;
+                                expense_invoice_difference_cents: number;
+                                expense_total_cents: number;
+                            };
+                            previous: {
+                                expense_with_invoice_cents: number;
+                                expense_without_invoice_cents: number;
+                                expense_invoice_difference_cents: number;
+                                expense_total_cents: number;
+                            };
+                            categories: {
+                                [key: string]: unknown;
+                            }[];
+                            previous_categories: {
+                                [key: string]: unknown;
+                            }[];
+                            entries: {
+                                expenses: {
+                                    id: string | null;
+                                    date: string;
+                                    vehicle: string | null;
+                                    category: string;
+                                    amount_cents: number;
+                                    invoice: string | null;
+                                    invoice_missing: boolean;
+                                    reviewed: boolean;
+                                    cancelled: boolean;
+                                }[];
+                            };
+                            missing_invoices: {
+                                id: string | null;
+                                date: string;
+                                vehicle: string | null;
+                                category: string;
+                                amount_cents: number;
+                                invoice: string | null;
+                                invoice_missing: boolean;
+                                reviewed: boolean;
+                                cancelled: boolean;
+                            }[];
+                            separate: {
+                                cancelled_trips: {
+                                    id: string | null;
+                                    date: string;
+                                    vehicle: string | null;
+                                    driver: string | null;
+                                    kilometres: number;
+                                    cancelled: boolean;
+                                }[];
+                                cancelled_fuel: {
+                                    id: string | null;
+                                    date: string;
+                                    vehicle: string | null;
+                                    litres: string;
+                                    fill_cost_cents: number;
+                                    price_per_litre_cents: number | null;
+                                    expense_id: string | null;
+                                    expense_amount_cents: number | null;
+                                    cancelled: boolean;
+                                }[];
+                                cancelled_expenses: {
+                                    id: string | null;
+                                    date: string;
+                                    vehicle: string | null;
+                                    category: string;
+                                    amount_cents: number;
+                                    invoice: string | null;
+                                    invoice_missing: boolean;
+                                    reviewed: boolean;
+                                    cancelled: boolean;
+                                }[];
+                                unreviewed_expenses: {
+                                    id: string | null;
+                                    date: string;
+                                    vehicle: string | null;
+                                    category: string;
+                                    amount_cents: number;
+                                    invoice: string | null;
+                                    invoice_missing: boolean;
+                                    reviewed: boolean;
+                                    cancelled: boolean;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "reportExport.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        exports: {
+                            id: string | null;
+                            report: string;
+                            format: string;
+                            include_charts: boolean;
+                            from: string;
+                            to: string;
+                            vehicle: string | null;
+                            group: string | null;
+                            driver: string | null;
+                            status: string;
+                            original_name: string | null;
+                            failure_message: string | null;
+                            ready_at: string | null;
+                            expires_at: string;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "reportExport.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    report: "fleet" | "vehicles" | "vehicle" | "groups" | "drivers" | "expenses";
+                    /** @enum {string} */
+                    format: "pdf" | "xlsx";
+                    include_charts: boolean;
+                    /** Format: date-time */
+                    from: string;
+                    /** Format: date-time */
+                    to: string;
+                    vehicle?: string | null;
+                    group?: string | null;
+                    driver?: string | null;
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        export: {
+                            id: string | null;
+                            report: string;
+                            format: string;
+                            include_charts: boolean;
+                            from: string;
+                            to: string;
+                            vehicle: string | null;
+                            group: string | null;
+                            driver: string | null;
+                            status: string;
+                            original_name: string | null;
+                            failure_message: string | null;
+                            ready_at: string | null;
+                            expires_at: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "reportExport.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The report export ulid */
+                reportExport: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        export: {
+                            id: string | null;
+                            report: string;
+                            format: string;
+                            include_charts: boolean;
+                            from: string;
+                            to: string;
+                            vehicle: string | null;
+                            group: string | null;
+                            driver: string | null;
+                            status: string;
+                            original_name: string | null;
+                            failure_message: string | null;
+                            ready_at: string | null;
+                            expires_at: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "reportExport.file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The report export ulid */
+                reportExport: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string | null;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "access.setPassword": {

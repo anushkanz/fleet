@@ -1,0 +1,132 @@
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { Notice } from '@fleet/ui';
+import { canOpen } from '@/lib/menu';
+import {
+  periodFromSearch,
+  reportQuery,
+  type DriversReport,
+  type ReportSearch,
+} from '@/lib/reports';
+import { readUser } from '@/lib/session';
+import { ScreenHeading } from '../../../screen-heading';
+import { ReportChart } from '../chart';
+import { TripEntries } from '../entries';
+import { ReportExportPanel } from '../export-panel';
+import { ReportFilters } from '../filters';
+import { loadExports, loadLookups, loadReport } from '../load';
+import { ReportNav } from '../nav';
+
+export default async function DriverReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<ReportSearch>;
+}) {
+  const user = await readUser();
+  if (!user) redirect('/sign-in');
+  if (!canOpen(user.role, '/reports')) notFound();
+
+  const search = await searchParams;
+  const period = periodFromSearch(search);
+  const filters = {
+    vehicle: search.vehicle,
+    group: search.group,
+    driver: search.driver,
+  };
+  const [lookups, loaded, exports] = await Promise.all([
+    loadLookups(),
+    loadReport<DriversReport>('/reports/drivers', search),
+    loadExports(),
+  ]);
+
+  return (
+    <main className="grid min-w-0 gap-6">
+      <ScreenHeading title="Driver reports" screen="/reports/drivers" />
+      <p className="text-muted">
+        Trip count and kilometres for each driver. Open a total to see the trips behind it.
+      </p>
+      <ReportNav current="/reports/drivers" period={period} filters={filters} />
+      <ReportFilters
+        action="/reports/drivers"
+        period={period}
+        lookups={lookups}
+        vehicle={search.vehicle}
+        group={search.group}
+        driver={search.driver}
+      />
+      {'error' in loaded ? (
+        <Notice look="danger">{loaded.error}</Notice>
+      ) : (
+        <>
+          <ReportChart
+            title="This period compared with the previous period"
+            rows={loaded.report.drivers.flatMap((driver) => [
+              {
+                label: `${driver.name} trips`,
+                current: driver.current.trip_count,
+                previous: driver.previous.trip_count,
+                currentLabel: String(driver.current.trip_count),
+                previousLabel: String(driver.previous.trip_count),
+              },
+              {
+                label: `${driver.name} kilometres`,
+                current: driver.current.kilometres,
+                previous: driver.previous.kilometres,
+                currentLabel: String(driver.current.kilometres),
+                previousLabel: String(driver.previous.kilometres),
+              },
+            ])}
+          />
+          {loaded.report.drivers.length === 0 ? (
+            <p className="text-muted">No drivers.</p>
+          ) : (
+            <ul className="grid gap-4">
+              {loaded.report.drivers.map((driver) => (
+                <li key={driver.id} className="grid gap-2 rounded-control border border-line p-3">
+                  <p className="font-medium">{driver.name}</p>
+                  <p>
+                    <Link
+                      href={`/reports/drivers?${reportQuery(period, { ...filters, driver: driver.id, open: 'trips' })}`}
+                      className="text-accent underline"
+                    >
+                      Trips: {driver.current.trip_count}
+                    </Link>
+                    {' · '}
+                    <Link
+                      href={`/reports/drivers?${reportQuery(period, { ...filters, driver: driver.id, open: 'trips' })}`}
+                      className="text-accent underline"
+                    >
+                      Kilometres: {driver.current.kilometres}
+                    </Link>
+                    <span className="text-muted">
+                      {' '}
+                      · previous trips {driver.previous.trip_count} · previous kilometres{' '}
+                      {driver.previous.kilometres}
+                    </span>
+                  </p>
+                  {search.open === 'trips' && search.driver === driver.id && (
+                    <TripEntries trips={driver.entries.trips} lookups={lookups} role={user.role} />
+                  )}
+                  <h3 className="font-medium">Cancelled trips</h3>
+                  <TripEntries
+                    trips={driver.separate.cancelled_trips}
+                    lookups={lookups}
+                    role={user.role}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+      <ReportExportPanel
+        report="drivers"
+        period={period}
+        filters={filters}
+        returnTo="/reports/drivers"
+        exports={exports}
+        exported={search.exported}
+      />
+    </main>
+  );
+}

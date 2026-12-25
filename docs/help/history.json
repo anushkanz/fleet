@@ -3,5 +3,5 @@
   "title": "History",
   "summary": "The change history for a senior manager.",
   "screens": ["/history"],
-  "body": "This screen is being built. A senior manager will use it to see who changed a record, when, and the old and new values."
+  "body": "This screen is being built. Only a senior manager can open it.\n\nEvery business change is kept: who, when, the old value, the new value, the reason and the request id. History cannot be edited or deleted.\n\nA senior manager can also see later changes in a closed month on Months, and can open reports for the figures."
 }

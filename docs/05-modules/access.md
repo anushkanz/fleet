@@ -6,7 +6,7 @@ Roles, permissions and staff sign-in. Staff app sign-in screens are in [staff-ap
 | --- | --- |
 | Super admin | Everything an administrator has, plus `administrators.manage` |
 | Administrator | `users.manage`, `permissions.manage`, `lists.manage`, `settings.manage` |
-| Transport manager | Vehicles (`vehicles.manage`), drivers (`drivers.manage`), jobs, trips, fuel, repairs, documents, expenses, closing months, and `expenses.review` |
+| Transport manager | Vehicles (`vehicles.manage`), drivers (`drivers.manage`), jobs, trips, fuel, repairs, documents, expenses, closing months, `expenses.review`, and viewing and exporting reports |
 | Clerk | Enter trips, fuel, expenses, invoices and repairs |
 | Senior manager | View and export reports, open invoices, see the history |
 
@@ -52,3 +52,4 @@ Public user ids are ULIDs. Users are deactivated, never deleted.
 
 - Creating or changing an administrator or super admin needs `administrators.manage`.
 - The last active super admin cannot be deactivated or demoted.
+- `RoutePermissionTest` checks every API route for every role. A signed-out visitor is asked to sign in. A role without the permission is refused.
