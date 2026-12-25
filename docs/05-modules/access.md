@@ -52,3 +52,4 @@ Public user ids are ULIDs. Users are deactivated, never deleted.
 
 - Creating or changing an administrator or super admin needs `administrators.manage`.
 - The last active super admin cannot be deactivated or demoted.
+- `RoutePermissionTest` checks every API route for every role. A signed-out visitor is asked to sign in. A role without the permission is refused.

@@ -33,6 +33,7 @@ Agents must use a `gh` login that can see `anushkanz/fleet`.
 | `admin/` | `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format:check` |
 | `docs/` | `python3 scripts/check-docs.py` |
 | OpenAPI | `bash scripts/check-openapi-drift.sh` |
+| Dependencies | `bash scripts/check-audit.sh` |
 
 ## Done
 

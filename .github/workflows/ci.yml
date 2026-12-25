@@ -69,6 +69,36 @@ jobs:
         run: pnpm install --frozen-lockfile
       - run: bash scripts/check-openapi-drift.sh
 
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          coverage: none
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: admin/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: |
+            admin/pnpm-lock.yaml
+            e2e/pnpm-lock.yaml
+      - working-directory: api
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - working-directory: admin
+        run: pnpm install --frozen-lockfile
+      - working-directory: e2e
+        run: pnpm install --frozen-lockfile
+      - run: bash scripts/check-audit.sh
+
   api:
     name: API
     runs-on: ubuntu-24.04
@@ -230,7 +260,7 @@ jobs:
   passed:
     name: All checks passed
     if: always()
-    needs: [branch, docs, openapi, api, admin, scope, e2e]
+    needs: [branch, docs, openapi, audit, api, admin, scope, e2e]
     runs-on: ubuntu-24.04
     steps:
       - env:
