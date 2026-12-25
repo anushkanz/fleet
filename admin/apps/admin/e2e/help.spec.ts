@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav } from './nav';
 
 test('a visitor can open help from sign in and search', async ({ page }) => {
   await page.goto('/sign-in');
@@ -20,15 +21,12 @@ test('an administrator can search help and open users help from the screen', asy
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
 
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Users' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Users' }).click();
   await page.getByRole('link', { name: 'Help for Users' }).click();
   await expect(page.getByRole('heading', { name: 'Users' })).toBeVisible();
   await expect(page.getByText('Only a super admin can create an administrator')).toBeVisible();
 
-  await page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'Help' }).click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Help' }).click();
   await page.getByLabel('Search').fill('second review');
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(page.getByRole('listitem').getByRole('link', { name: 'Settings' })).toBeVisible();

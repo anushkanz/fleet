@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav } from './nav';
 
 async function signIn(
   page: import('@playwright/test').Page,
@@ -16,10 +17,7 @@ async function signIn(
 }
 
 async function createVehicle(page: import('@playwright/test').Page, registration: string) {
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Vehicles' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Vehicles' }).click();
   await page.getByRole('link', { name: 'Create vehicle' }).click();
   await page.getByLabel('Registration number').fill(registration);
   await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Van' });
@@ -39,10 +37,7 @@ test('a transport manager can fit and replace a tyre', async ({ page }, testInfo
   await signIn(page, 'manager@example.test');
   await createVehicle(page, registration);
 
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Tyres' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Tyres' }).click();
   await expect(
     page.getByRole('heading', { name: 'Tyres and batteries', exact: true }),
   ).toBeVisible();
@@ -68,10 +63,7 @@ test('a transport manager can fit and replace a tyre', async ({ page }, testInfo
 
 test('a clerk can open tyres', async ({ page }) => {
   await signIn(page, 'clerk@example.test');
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Tyres' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Tyres' }).click();
   await expect(
     page.getByRole('heading', { name: 'Tyres and batteries', exact: true }),
   ).toBeVisible();

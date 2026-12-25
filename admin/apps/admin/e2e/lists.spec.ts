@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav } from './nav';
 
 async function signInAdmin(page: import('@playwright/test').Page) {
   await page.goto('/sign-in');
@@ -13,10 +14,7 @@ async function signInAdmin(page: import('@playwright/test').Page) {
 test('an administrator can edit lists and settings', async ({ page }, testInfo) => {
   const name = `Van ${testInfo.project.name}`;
   await signInAdmin(page);
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Lists' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Lists' }).click();
   await expect(page.getByRole('heading', { name: 'Lists' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Name' }).first().fill(name);
   await page.getByRole('button', { name: 'Add' }).click();
@@ -25,10 +23,7 @@ test('an administrator can edit lists and settings', async ({ page }, testInfo) 
   await row.getByRole('button', { name: 'Switch off' }).click();
   await expect(row.getByText('Off')).toBeVisible();
 
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Settings' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Settings' }).click();
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
   await page.getByLabel('Reminder days').fill('30, 14, 7');
   await page.getByLabel('Daily email time').fill('07:30');

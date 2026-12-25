@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav, signOut } from './nav';
 
 async function signIn(
   page: import('@playwright/test').Page,
@@ -43,10 +44,7 @@ test('a senior manager can view reports, open a total, and cannot change records
 
 test('a transport manager can open every report', async ({ page }) => {
   await signIn(page, 'manager@example.test');
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Reports' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Reports' }).click();
   await expect(page.getByRole('heading', { name: 'Reports' })).toBeVisible();
 
   await page
@@ -127,7 +125,7 @@ test('a clerk and an administrator cannot open reports', async ({ page }) => {
   await signIn(page, 'clerk@example.test');
   await page.goto('/reports');
   await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signOut(page);
   await expect(page.getByRole('heading', { name: 'Fleet' })).toBeVisible();
 
   await signIn(page, 'admin@example.test');

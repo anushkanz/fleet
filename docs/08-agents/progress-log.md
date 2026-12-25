@@ -60,3 +60,4 @@ One line per merged issue.
 | 2026-12-25 | #45 | Tyres and batteries with life in km and months, replacement history and reminders |
 | 2026-12-26 | #47 | Incidents with files, fine and claim status, fine expenses, vehicle page and driver report |
 | 2026-12-26 | #129 | Translations search and pages so a language change stays fast |
+| 2026-12-26 | — | Staff shell grouped menu, collapsible sidebar and account settings (local) |

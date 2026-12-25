@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav } from './nav';
 
 async function signInManager(page: import('@playwright/test').Page) {
   await page.goto('/sign-in');
@@ -14,10 +15,7 @@ test('a transport manager can assign, change and cancel a job from the calendar'
   const registration = `WP JOB ${testInfo.project.name}`;
 
   await signInManager(page);
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Vehicles' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Vehicles' }).click();
   await page.getByRole('link', { name: 'Create vehicle' }).click();
   await page.getByLabel('Registration number').fill(registration);
   await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Van' });
@@ -56,7 +54,7 @@ test('a transport manager can assign, change and cancel a job from the calendar'
   await page.getByRole('button', { name: 'Add document' }).click();
   await expect(page.getByText('REV-200')).toBeVisible();
 
-  await page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'Jobs' }).click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Jobs' }).click();
   await expect(page.getByRole('heading', { name: 'Jobs' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'By vehicle' })).toBeVisible();
   await page.getByRole('link', { name: 'By driver' }).click();

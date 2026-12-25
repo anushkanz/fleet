@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav, signOut } from './nav';
 
 async function signIn(
   page: import('@playwright/test').Page,
@@ -19,10 +20,7 @@ async function signIn(
 }
 
 async function createVehicle(page: import('@playwright/test').Page, registration: string) {
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Vehicles' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Vehicles' }).click();
   await page.getByRole('link', { name: 'Create vehicle' }).click();
   await page.getByLabel('Registration number').fill(registration);
   await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Van' });
@@ -35,8 +33,8 @@ async function createVehicle(page: import('@playwright/test').Page, registration
   await expect(page.getByText('Vehicle created.')).toBeVisible();
 }
 
-async function signOut(page: import('@playwright/test').Page) {
-  await page.getByRole('button', { name: 'Sign out' }).click();
+async function leave(page: import('@playwright/test').Page) {
+  await signOut(page);
   await expect(page.getByRole('heading', { name: 'Fleet' })).toBeVisible();
 }
 
@@ -50,10 +48,7 @@ test('a transport manager can enter an expense and attach a missing invoice', as
   await signIn(page, 'manager@example.test');
   await createVehicle(page, registration);
 
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Expenses' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Expenses' }).click();
   await expect(page.getByRole('heading', { name: 'Expenses', exact: true })).toBeVisible();
   await page.getByLabel('Vehicle', { exact: true }).selectOption({ label: registration });
   await page.getByLabel('Category').selectOption({ label: 'Fuel' });
@@ -99,13 +94,10 @@ test('a clerk can enter an invoice with split lines and an attachment', async ({
 
   await signIn(page, 'manager@example.test');
   await createVehicle(page, registration);
-  await signOut(page);
+  await leave(page);
 
   await signIn(page, 'clerk@example.test');
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Invoices' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Invoices' }).click();
   await expect(page.getByRole('heading', { name: 'Invoices', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Enter invoice' }).click();
   await page.getByLabel('Supplier').selectOption({ label: 'City Fuel' });
@@ -135,10 +127,7 @@ test('a clerk can enter an invoice with split lines and an attachment', async ({
 
 test('a clerk can open expenses', async ({ page }) => {
   await signIn(page, 'clerk@example.test');
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Expenses' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Expenses' }).click();
   await expect(page.getByRole('heading', { name: 'Expenses', exact: true })).toBeVisible();
   await expect(
     page.getByRole('link', { name: 'Entered and reviewed by the same person' }),
@@ -151,13 +140,10 @@ test('a clerk cannot review an expense', async ({ page }, testInfo) => {
 
   await signIn(page, 'manager@example.test');
   await createVehicle(page, registration);
-  await signOut(page);
+  await leave(page);
 
   await signIn(page, 'clerk@example.test');
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Expenses' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Expenses' }).click();
   await page.getByLabel('Vehicle', { exact: true }).selectOption({ label: registration });
   await page.getByLabel('Category').selectOption({ label: 'Fuel' });
   await page.getByLabel('Description').fill(description);
@@ -172,10 +158,7 @@ test('a clerk cannot review an expense', async ({ page }, testInfo) => {
 
 test('a senior manager can open invoices and cannot enter one', async ({ page }) => {
   await signIn(page, 'senior@example.test');
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Invoices' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Invoices' }).click();
   await expect(page.getByRole('heading', { name: 'Invoices', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Enter invoice' })).toHaveCount(0);
   await expect(

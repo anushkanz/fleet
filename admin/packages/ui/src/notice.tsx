@@ -13,7 +13,7 @@ export function Notice({ look, children }: { look: keyof typeof looks; children:
   return (
     <div
       role={look === 'danger' ? 'alert' : 'status'}
-      className={`rounded-control p-3 ${looks[look]}`}
+      className={`rounded-control border border-line p-3 text-sm ${looks[look]}`}
     >
       {children}
     </div>

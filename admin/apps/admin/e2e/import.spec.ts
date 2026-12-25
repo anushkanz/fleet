@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav } from './nav';
 
 async function signIn(page: import('@playwright/test').Page, email: string, twoStep: boolean) {
   await page.goto('/sign-in');
@@ -19,10 +20,7 @@ test('a transport manager can preview, import and undo a vehicle spreadsheet', a
 }, testInfo) => {
   const registration = `WP IMP ${testInfo.project.name}`;
   await signIn(page, 'manager@example.test', false);
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Import' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Import' }).click();
   await expect(page.getByRole('heading', { name: 'Import', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'CSV' }).first()).toBeVisible();
 
@@ -56,9 +54,7 @@ for (const account of [
 ] as const) {
   test(`${account.email} cannot open import`, async ({ page }) => {
     await signIn(page, account.email, account.twoStep);
-    await expect(
-      page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'Import' }),
-    ).toHaveCount(0);
+    await expect((await revealStaffNav(page)).getByRole('link', { name: 'Import' })).toHaveCount(0);
     await page.goto('/import');
     await expect(page.getByRole('heading', { name: 'Import', exact: true })).toHaveCount(0);
   });

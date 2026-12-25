@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav, signOut } from './nav';
 
 async function signIn(
   page: import('@playwright/test').Page,
@@ -19,10 +20,7 @@ test('a clerk can print a paper book PDF', async ({ page }, testInfo) => {
   const registration = `WP PRINT ${testInfo.project.name}`;
 
   await signIn(page, 'manager@example.test');
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Vehicles' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Vehicles' }).click();
   await page.getByRole('link', { name: 'Create vehicle' }).click();
   await page.getByLabel('Registration number').fill(registration);
   await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Van' });
@@ -34,13 +32,10 @@ test('a clerk can print a paper book PDF', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'Create vehicle' }).click();
   await expect(page.getByText('Vehicle created.')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signOut(page);
   await expect(page.getByRole('heading', { name: 'Fleet' })).toBeVisible();
   await signIn(page, 'clerk@example.test');
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Trips' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Trips' }).click();
   await expect(page.getByRole('heading', { name: 'Print paper book' })).toBeVisible();
   await page.getByLabel('Print vehicle').selectOption({ label: registration });
   const download = page.waitForEvent('download');

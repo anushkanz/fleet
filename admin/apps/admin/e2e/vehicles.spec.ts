@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav } from './nav';
 
 async function signInManager(page: import('@playwright/test').Page) {
   await page.goto('/sign-in');
@@ -14,10 +15,7 @@ test('a transport manager can list, search, filter, create and open a vehicle', 
   const registration = `WP E2E ${testInfo.project.name}`;
 
   await signInManager(page);
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Vehicles' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Vehicles' }).click();
   await expect(page.getByRole('heading', { name: 'Vehicles' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Create vehicle' }).click();

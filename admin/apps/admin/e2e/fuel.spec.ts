@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav } from './nav';
 
 async function signIn(
   page: import('@playwright/test').Page,
@@ -19,10 +20,7 @@ async function signIn(
 }
 
 async function createVehicle(page: import('@playwright/test').Page, registration: string) {
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Vehicles' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Vehicles' }).click();
   await page.getByRole('link', { name: 'Create vehicle' }).click();
   await page.getByLabel('Registration number').fill(registration);
   await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Van' });
@@ -43,10 +41,7 @@ test('a paper book line with litres and cost saves a fill and the fuel list show
   await signIn(page, 'manager@example.test');
   await createVehicle(page, registration);
 
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Trips' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Trips' }).click();
   await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
   await page
     .getByRole('combobox', { name: 'Vehicle', exact: true })
@@ -80,7 +75,7 @@ test('a paper book line with litres and cost saves a fill and the fuel list show
   await expect(page.getByRole('link', { name: new RegExp(`Second fill`) })).toHaveCount(0);
   await expect(page.getByRole('listitem').filter({ hasText: registration })).toHaveCount(2);
 
-  await page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'Fuel' }).click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Fuel' }).click();
   await expect(page.getByRole('heading', { name: 'Fuel', exact: true })).toBeVisible();
   await page
     .getByRole('combobox', { name: 'Vehicle', exact: true })
@@ -90,10 +85,7 @@ test('a paper book line with litres and cost saves a fill and the fuel list show
   await expect(page.getByText('6.00')).toBeVisible();
   await expect(page.getByText('1250.50').first()).toBeVisible();
 
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Vehicles' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Vehicles' }).click();
   await page
     .getByRole('listitem')
     .filter({ hasText: registration })
@@ -105,7 +97,7 @@ test('a paper book line with litres and cost saves a fill and the fuel list show
 
 test('a clerk can open the fuel list and cannot open vehicles', async ({ page }) => {
   await signIn(page, 'clerk@example.test');
-  await page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'Fuel' }).click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Fuel' }).click();
   await expect(page.getByRole('heading', { name: 'Fuel', exact: true })).toBeVisible();
 });
 

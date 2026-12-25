@@ -22,6 +22,7 @@
 | Two-step | `/two-step` | First-time setup or the authenticator code |
 | Forgot password | `/forgot-password` | Ask for a set-password link |
 | Set password | `/set-password` | Set a password from that link |
+| Account | `/account` | Name, email, role and language |
 | Home | `/` | Today's jobs, reminders, missing invoices and vehicles under repair |
 | Users | `/users` | List, create, edit, deactivate, reactivate and resend an invitation |
 | Create user | `/users/new` | Invite a user |
@@ -63,9 +64,12 @@
 | Vehicle use report | `/reports/use` | Used, idle and under-repair days |
 | Translations | `/translations` | Review and change Sinhala and Tamil text. Search and page through every key |
 | Help | `/help` | Search the help articles. Each screen has a ? button |
+| Account | `/account` | Name, email, role and language |
 
 - The session token is kept in an httpOnly cookie. It never reaches browser storage.
-- The menu shows only the screens the role may open. Screens that are not built yet say so.
+- The menu shows only the screens the role may open, grouped with icons. Empty groups stay hidden. Screens that are not built yet say so.
+- On a desktop the menu can collapse to icons. On a phone, Menu opens the same links. The collapsed state is kept in an httpOnly cookie.
+- The account menu at the top right shows the signed-in name and email, Account settings and Sign out. Account settings is at `/account` for every signed-in role. Language is chosen there.
 - Users, Lists and Settings are offered to a super admin and an administrator. An administrator cannot change an administrator or a super admin.
 - Vehicles is offered to a transport manager. The list can be searched and filtered. The vehicle page shows details and documents, including expiry. When a vehicle leaves the fleet, it is cancelled with a reason and stays in the list.
 - Import is offered to a transport manager. Templates download as CSV or Excel. Preview lists every problem by row. An unused import can be undone.
@@ -82,7 +86,7 @@
 - Reports is offered to a transport manager and a senior manager. Each report has a graph and a table. A total opens the entries behind it. Both roles can export Excel or PDF, with or without charts. The export runs in the background. The file can be downloaded on Reports and an email is sent. A senior manager can view reports and cannot change records. Fuel use, renewals due and vehicle use are on the same Reports screens.
 - There is no Drivers screen. Drivers stay API-only and are chosen on the job and trip screens.
 - Home shows today's jobs, missing invoices and vehicles under repair for a transport manager and a clerk. A transport manager also sees document and licence reminders at 30, 14 and 7 days, services in warning, due or overdue, and tyres and batteries near or at the end of life. A clerk sees those services and parts. A senior manager starts on Reports.
-- After sign-in, each user can choose English, Sinhala or Tamil. The default is English. Signed-out screens stay English. Translations is offered to every role. The screen searches and pages through every key. A change to Sinhala or Tamil text is kept and never deleted.
+- After sign-in, each user can choose English, Sinhala or Tamil on Account settings. The default is English. Signed-out screens stay English. Translations is offered to every role. The screen searches and pages through every key. A change to Sinhala or Tamil text is kept and never deleted.
 - The layout works on a phone and a desktop.
 - File upload uses the shared field in `@fleet/ui`. Later screens attach files through the staff server.
 - Help articles are JSON in `docs/help`, checked against `docs/help/schema.json`. CI fails when an article is invalid or a screen has no article.

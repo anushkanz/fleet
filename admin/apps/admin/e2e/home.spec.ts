@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav } from './nav';
 
 function colomboToday(): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -35,10 +36,7 @@ async function signIn(
 }
 
 async function createVehicle(page: import('@playwright/test').Page, registration: string) {
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Vehicles' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Vehicles' }).click();
   await page.getByRole('link', { name: 'Create vehicle' }).click();
   await page.getByLabel('Registration number').fill(registration);
   await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Van' });
@@ -85,7 +83,7 @@ test('a transport manager sees today jobs, reminders, missing invoices and vehic
     await expect(page.getByText(document.number)).toBeVisible();
   }
 
-  await page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'Jobs' }).click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Jobs' }).click();
   await page.getByRole('link', { name: 'Assign job' }).click();
   await page.getByLabel('Purpose').fill(purpose);
   await page.getByLabel('Destination').fill('Kandy');
@@ -95,10 +93,7 @@ test('a transport manager sees today jobs, reminders, missing invoices and vehic
   await page.getByRole('button', { name: 'Assign job' }).click();
   await expect(page.getByText('Job assigned.')).toBeVisible();
 
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Expenses' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Expenses' }).click();
   await page.locator('#expense-vehicle').selectOption({ label: registration });
   await page.getByLabel('Category').selectOption({ label: 'Fuel' });
   await page.getByLabel('Description').fill(description);
@@ -107,10 +102,7 @@ test('a transport manager sees today jobs, reminders, missing invoices and vehic
   await page.getByRole('button', { name: 'Save expense' }).click();
   await expect(page.getByText('Expense saved.')).toBeVisible();
 
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Repairs' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Repairs' }).click();
   await page.locator('#repair-vehicle').selectOption({ label: registration });
   await page.getByLabel('Garage').selectOption({ label: 'Harbour Garage' });
   await page.getByLabel('Start date').fill(today);
@@ -119,7 +111,7 @@ test('a transport manager sees today jobs, reminders, missing invoices and vehic
   await page.getByRole('button', { name: 'Open repair' }).click();
   await expect(page.getByText('Repair opened.')).toBeVisible();
 
-  await page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'Home' }).click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Home' }).click();
   await expect(page.getByRole('heading', { name: "Today's jobs" })).toBeVisible();
   await expect(page.getByRole('link', { name: new RegExp(purpose) })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Reminders' })).toBeVisible();

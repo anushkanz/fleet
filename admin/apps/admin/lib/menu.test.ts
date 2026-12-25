@@ -1,9 +1,10 @@
 import { expect, it } from 'vitest';
-import { canOpen, menuFor } from './menu';
+import { canOpen, menuFor, menuGroupsFor } from './menu';
 import { staffRoles, type StaffRole } from './roles';
 
 it('shows every role only the screens the business rules allow', () => {
   const labels = (role: StaffRole) => menuFor(role).map((item) => item.label);
+  const grouped = (role: StaffRole) => menuGroupsFor(role).map((group) => group.label);
 
   expect(labels('super_admin')).toEqual([
     'Home',
@@ -26,19 +27,29 @@ it('shows every role only the screens the business rules allow', () => {
     'Vehicles',
     'Import',
     'Jobs',
+    'Documents',
     'Trips',
     'Fuel',
     'Repairs',
     'Services',
     'Tyres',
     'Incidents',
-    'Documents',
     'Expenses',
     'Months',
     'Reports',
     'Translations',
     'Help',
   ]);
+  expect(grouped('transport_manager')).toEqual([
+    null,
+    'Fleet',
+    'Daily work',
+    'Money',
+    'Reports and history',
+    'Help',
+  ]);
+  expect(grouped('clerk')).toEqual([null, 'Daily work', 'Money', 'Help']);
+  expect(grouped('super_admin')).toEqual([null, 'Administration', 'Help']);
   expect(labels('clerk')).toEqual([
     'Home',
     'Trips',
@@ -105,7 +116,8 @@ it('does not let a clerk open users, or a senior manager change records', () => 
 
 it('gives every role a home item', () => {
   for (const role of staffRoles) {
-    expect(menuFor(role)[0]).toEqual({ href: '/', label: 'Home' });
+    expect(menuFor(role)[0]).toMatchObject({ href: '/', label: 'Home' });
+    expect(canOpen(role, '/account')).toBe(true);
   }
 });
 
@@ -143,6 +155,7 @@ it('checks every screen for every role', () => {
     { href: '/history', roles: ['senior_manager'] },
     { href: '/translations', roles: [...staffRoles] },
     { href: '/help', roles: [...staffRoles] },
+    { href: '/account', roles: [...staffRoles] },
   ];
 
   for (const screen of screens) {
