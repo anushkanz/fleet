@@ -31,8 +31,11 @@ test('a clerk can change language and review translations', async ({ page }) => 
     .getByRole('link', { name: 'පරිවර්තන' })
     .click();
   await expect(page.getByRole('heading', { name: 'පරිවර්තන' })).toBeVisible(wait);
+  await page.getByLabel('සොයන්න').fill('Home');
+  await page.getByRole('button', { name: 'පෙරහන' }).click();
   await expect(page.getByText('Home', { exact: true }).first()).toBeVisible(wait);
 
   await chooseLanguage(page, 'en');
   await expect(page.getByRole('heading', { name: 'Translations' })).toBeVisible(wait);
+  await expect(page.getByText('Home', { exact: true }).first()).toBeVisible(wait);
 });

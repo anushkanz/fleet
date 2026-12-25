@@ -1,6 +1,6 @@
 # User guide
 
-Staff work in the staff app. Each screen has a ? button that opens its help article. Help can also be searched from the Help screen. After sign-in, choose English, Sinhala or Tamil. The default is English. Any signed-in user can review and change the Sinhala and Tamil text on Translations.
+Staff work in the staff app. Each screen has a ? button that opens its help article. Help can also be searched from the Help screen. After sign-in, choose English, Sinhala or Tamil. The default is English. Any signed-in user can review and change the Sinhala and Tamil text on Translations. Search and page through the list to reach every key.
 
 There is no sign-up page. An administrator creates accounts. There is no Drivers screen. A transport manager keeps driver records through the API or Import.
 

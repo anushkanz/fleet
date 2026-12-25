@@ -3,5 +3,5 @@
   "title": "Translations",
   "summary": "Choose a language and review Sinhala and Tamil text.",
   "screens": ["/translations"],
-  "body": "After you sign in, choose English, Sinhala or Tamil. The default is English. The choice is kept for your account.\n\nOpen Translations to review and change the Sinhala and Tamil text. English stays as the source. A change is kept in the history and is never deleted."
+  "body": "After you sign in, choose English, Sinhala or Tamil. The default is English. The choice is kept for your account.\n\nOpen Translations to review and change the Sinhala and Tamil text. English stays as the source. Search finds a string, and Next and Previous move through the list. Every key stays reachable. A change is kept in the history and is never deleted."
 }
