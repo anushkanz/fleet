@@ -32,7 +32,7 @@
 | Create vehicle | `/vehicles/new` | Add a vehicle |
 | Vehicle | `/vehicles/{id}` | Vehicle page with Details and Documents tabs |
 | Import | `/import` | Download templates, preview a spreadsheet, import and undo |
-| Jobs | `/jobs` | Calendar by vehicle and by driver |
+| Jobs | `/jobs` | Calendar by vehicle and by driver, and driver leave |
 | Assign job | `/jobs/new` | Assign a job |
 | Job | `/jobs/{id}` | Change or cancel a job |
 | Trips | `/trips` | Paper book entry: choose a vehicle, enter one line per trip, attach the page photo |
@@ -59,7 +59,7 @@
 - Users, Lists and Settings are offered to a super admin and an administrator. An administrator cannot change an administrator or a super admin.
 - Vehicles is offered to a transport manager. The list can be searched and filtered. The vehicle page shows details and documents, including expiry.
 - Import is offered to a transport manager. Templates download as CSV or Excel. Preview lists every problem by row. An unused import can be undone.
-- Jobs is offered to a transport manager. The calendar can be shown by vehicle or by driver. Blocked vehicles and drivers show why. Warnings must be confirmed.
+- Jobs is offered to a transport manager. The calendar can be shown by vehicle or by driver. Blocked vehicles and drivers show why. Warnings must be confirmed. The Jobs screen can mark a driver on leave or not working, which blocks assignment until the driver is marked working again.
 - Trips is offered to a transport manager and a clerk. The screen chooses a vehicle, fills the last end mileage, saves each good line on its own, and keeps the page photo as evidence. Unsaved lines stay in the browser for that user until saved or sign-out. A dropped save is sent again once. A transport manager reviews a saved trip on its page.
 - Fuel is offered to a transport manager and a clerk. The screen lists fills for a chosen vehicle, with km per litre. A coupon fill shows the coupon number or code.
 - Repairs is offered to a transport manager and a clerk. Opening a repair marks the vehicle under repair. The repair page adds a garage bill, closes the repair, or cancels it.

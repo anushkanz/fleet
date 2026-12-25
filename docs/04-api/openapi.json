@@ -51,6 +51,9 @@
                                                                     "null"
                                                                 ]
                                                             },
+                                                            "not_working": {
+                                                                "type": "boolean"
+                                                            },
                                                             "contact_details": {
                                                                 "type": "string"
                                                             },
@@ -72,6 +75,7 @@
                                                             "name",
                                                             "cancelled",
                                                             "cancellation_reason",
+                                                            "not_working",
                                                             "contact_details",
                                                             "licence_number",
                                                             "licence_classes",
@@ -98,13 +102,17 @@
                                                                     "string",
                                                                     "null"
                                                                 ]
+                                                            },
+                                                            "not_working": {
+                                                                "type": "boolean"
                                                             }
                                                         },
                                                         "required": [
                                                             "id",
                                                             "name",
                                                             "cancelled",
-                                                            "cancellation_reason"
+                                                            "cancellation_reason",
+                                                            "not_working"
                                                         ]
                                                     }
                                                 ]
@@ -181,6 +189,9 @@
                                                                 "null"
                                                             ]
                                                         },
+                                                        "not_working": {
+                                                            "type": "boolean"
+                                                        },
                                                         "contact_details": {
                                                             "type": "string"
                                                         },
@@ -202,6 +213,7 @@
                                                         "name",
                                                         "cancelled",
                                                         "cancellation_reason",
+                                                        "not_working",
                                                         "contact_details",
                                                         "licence_number",
                                                         "licence_classes",
@@ -228,13 +240,17 @@
                                                                 "string",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "not_working": {
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
                                                         "id",
                                                         "name",
                                                         "cancelled",
-                                                        "cancellation_reason"
+                                                        "cancellation_reason",
+                                                        "not_working"
                                                     ]
                                                 }
                                             ]
@@ -323,6 +339,9 @@
                                                                 "null"
                                                             ]
                                                         },
+                                                        "not_working": {
+                                                            "type": "boolean"
+                                                        },
                                                         "contact_details": {
                                                             "type": "string"
                                                         },
@@ -344,6 +363,7 @@
                                                         "name",
                                                         "cancelled",
                                                         "cancellation_reason",
+                                                        "not_working",
                                                         "contact_details",
                                                         "licence_number",
                                                         "licence_classes",
@@ -367,13 +387,17 @@
                                                                 "string",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "not_working": {
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
                                                         "id",
                                                         "name",
                                                         "cancelled",
-                                                        "cancellation_reason"
+                                                        "cancellation_reason",
+                                                        "not_working"
                                                     ]
                                                 }
                                             ]
@@ -466,6 +490,9 @@
                                                                 "null"
                                                             ]
                                                         },
+                                                        "not_working": {
+                                                            "type": "boolean"
+                                                        },
                                                         "contact_details": {
                                                             "type": "string"
                                                         },
@@ -487,6 +514,7 @@
                                                         "name",
                                                         "cancelled",
                                                         "cancellation_reason",
+                                                        "not_working",
                                                         "contact_details",
                                                         "licence_number",
                                                         "licence_classes",
@@ -513,13 +541,17 @@
                                                                 "string",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "not_working": {
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
                                                         "id",
                                                         "name",
                                                         "cancelled",
-                                                        "cancellation_reason"
+                                                        "cancellation_reason",
+                                                        "not_working"
                                                     ]
                                                 }
                                             ]
@@ -633,6 +665,9 @@
                                                                 "null"
                                                             ]
                                                         },
+                                                        "not_working": {
+                                                            "type": "boolean"
+                                                        },
                                                         "contact_details": {
                                                             "type": "string"
                                                         },
@@ -654,6 +689,7 @@
                                                         "name",
                                                         "cancelled",
                                                         "cancellation_reason",
+                                                        "not_working",
                                                         "contact_details",
                                                         "licence_number",
                                                         "licence_classes",
@@ -680,13 +716,17 @@
                                                                 "string",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "not_working": {
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
                                                         "id",
                                                         "name",
                                                         "cancelled",
-                                                        "cancellation_reason"
+                                                        "cancellation_reason",
+                                                        "not_working"
                                                     ]
                                                 }
                                             ]
@@ -723,6 +763,318 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/drivers/{driver}/not-working": {
+            "post": {
+                "operationId": "driver.markNotWorking",
+                "tags": [
+                    "Driver"
+                ],
+                "parameters": [
+                    {
+                        "name": "driver",
+                        "in": "path",
+                        "required": true,
+                        "description": "The driver ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "driver": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "cancelled": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "cancellation_reason": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "not_working": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "contact_details": {
+                                                            "type": "string"
+                                                        },
+                                                        "licence_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "licence_classes": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "licence_expiry": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "cancelled",
+                                                        "cancellation_reason",
+                                                        "not_working",
+                                                        "contact_details",
+                                                        "licence_number",
+                                                        "licence_classes",
+                                                        "licence_expiry"
+                                                    ]
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "cancelled": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "cancellation_reason": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "not_working": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "cancelled",
+                                                        "cancellation_reason",
+                                                        "not_working"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "driver"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/drivers/{driver}/working": {
+            "post": {
+                "operationId": "driver.markWorking",
+                "tags": [
+                    "Driver"
+                ],
+                "parameters": [
+                    {
+                        "name": "driver",
+                        "in": "path",
+                        "required": true,
+                        "description": "The driver ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "driver": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "cancelled": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "cancellation_reason": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "not_working": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "contact_details": {
+                                                            "type": "string"
+                                                        },
+                                                        "licence_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "licence_classes": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "licence_expiry": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "cancelled",
+                                                        "cancellation_reason",
+                                                        "not_working",
+                                                        "contact_details",
+                                                        "licence_number",
+                                                        "licence_classes",
+                                                        "licence_expiry"
+                                                    ]
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "cancelled": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "cancellation_reason": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "not_working": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "cancelled",
+                                                        "cancellation_reason",
+                                                        "not_working"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "driver"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"

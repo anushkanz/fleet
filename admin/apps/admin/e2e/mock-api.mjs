@@ -344,6 +344,7 @@ let drivers = [
     licence_expiry: '2027-06-30',
     cancelled: false,
     cancellation_reason: null,
+    not_working: false,
   },
 ];
 let jobs = [];
@@ -859,6 +860,16 @@ const server = http.createServer(async (req, res) => {
     return json(res, 200, { drivers });
   }
 
+  const leaveMatch = path.match(/^\/drivers\/([^/]+)\/(not-working|working)$/);
+  if (req.method === 'POST' && leaveMatch) {
+    const driver = drivers.find((entry) => entry.id === leaveMatch[1]);
+    if (!driver) {
+      return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+    }
+    driver.not_working = leaveMatch[2] === 'not-working';
+    return json(res, 200, { driver });
+  }
+
   if (req.method === 'GET' && path === '/jobs') {
     return json(res, 200, { jobs });
   }
@@ -876,6 +887,13 @@ const server = http.createServer(async (req, res) => {
     if (vehicle.status === 'under_repair') {
       return json(res, 409, {
         message: 'This vehicle is under repair.',
+        code: 'conflict',
+        errors: {},
+      });
+    }
+    if (driver.not_working) {
+      return json(res, 409, {
+        message: 'This driver is on leave or not working.',
         code: 'conflict',
         errors: {},
       });
@@ -1159,6 +1177,7 @@ const server = http.createServer(async (req, res) => {
             licence_expiry: cells[4],
             cancelled: false,
             cancellation_reason: null,
+            not_working: false,
           },
         ];
       }

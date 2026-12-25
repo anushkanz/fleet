@@ -9,12 +9,17 @@ Driver profiles. Drivers have no login. There are no driver screens. The staff a
 | `POST` | `/api/v1/drivers` | `drivers.manage` | Create a driver |
 | `PATCH` | `/api/v1/drivers/{id}` | `drivers.manage` | Edit a driver that is not cancelled |
 | `POST` | `/api/v1/drivers/{id}/cancel` | `drivers.manage` | Cancel with a reason. There is no delete route |
+| `POST` | `/api/v1/drivers/{id}/not-working` | `drivers.manage` | Mark the driver on leave or not working |
+| `POST` | `/api/v1/drivers/{id}/working` | `drivers.manage` | Mark the driver working again |
 
 - Fields: name, contact details, licence number, licence classes and licence expiry.
 - Contact details and licence classes are stored as entered. There is no separate login, email or password.
 - Licence expiry is a business date in Asia/Colombo. A licence is valid through that date and expired only after it.
-- Personal details are visible only with `drivers.manage`. A clerk can read a driver id, name and cancelled flag for trip entry. Every other role is refused.
-- Only a transport manager can change drivers.
+- Personal details are visible only with `drivers.manage`. A clerk can read a driver id, name, cancelled flag and whether the driver is on leave or not working. Every other role is refused.
+- Only a transport manager can change drivers, including marking leave or not working.
+- For now leave is a flag, not a date range. Overtime and allowances are not recorded here.
+- A driver on leave or not working cannot be assigned to a job. Marking working again allows assignment.
+- A cancelled driver cannot be marked on leave or working.
 - Cancelled with a reason, never deleted. A cancelled driver cannot be edited.
 - Every change is kept in the history.
 - There is no Drivers menu, list, profile, create or edit screen.
@@ -27,7 +32,7 @@ Driver profiles hold a name, contact details, licence number, licence classes an
 **Who can see the data**
 
 - A transport manager, with `drivers.manage`, can list and open every driver, including contact details and licence fields.
-- A clerk can list and open a driver id, name and cancelled flag. Contact details and licence fields stay hidden.
+- A clerk can list and open a driver id, name, cancelled flag and whether the driver is on leave or not working. Contact details and licence fields stay hidden.
 - A super admin, an administrator and a senior manager cannot list or open drivers.
 - A driver report and a report export show trip count and kilometres for each driver. They do not include contact details or licence fields.
 
