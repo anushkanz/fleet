@@ -33,7 +33,7 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - A clerk and a transport manager can list, create and correct trips.
 - A clerk can see vehicles, drivers and jobs that the transport manager created, and cannot edit them. Driver contact and licence details stay with `drivers.manage`.
 - Paper book entry is one line per trip. Each good line is saved on its own. A problem line stays on the screen. A photo of the page is kept as evidence on each trip saved from that page.
-- A paper book line may also hold litres, cost, fuel mileage, method, full tank or not, the last four digits of a card when paid by card, and a supplier or a new supplier name. When litres and cost are both filled, Save line also saves a standalone fuel fill. The fill is not tied to the trip. If litres and cost are both empty, or only one of them is filled, Save line saves the trip only and does not save a fuel fill.
+- A paper book line may also hold litres, cost, fuel mileage, method, full tank or not, the last four digits of a card when paid by card, the coupon number or code when paid by coupon, and a supplier or a new supplier name. When litres and cost are both filled, Save line also saves a standalone fuel fill. The fill is not tied to the trip. If litres and cost are both empty, or only one of them is filled, Save line saves the trip only and does not save a fuel fill.
 - Unsaved paper book lines stay in the browser for that signed-in person until they are saved or the person signs out. If a save does not get through, it is sent again once with the same Idempotency-Key.
 - After a trip is saved, a notice stays until the transport manager opens that trip and chooses Review. Review clears the notice for the trip and its photo. After review, a clerk cannot correct that trip.
 - Trips are cancelled with a reason, never deleted.
@@ -68,7 +68,7 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - The fuel date is a calendar date in Asia/Colombo. Mileage is whole km. Cost is whole cents in LKR. Litres may have up to two decimal places.
 - A fill records litres, cost, whether the tank was full, and the method: card, coupon or cash.
 - A card payment must include the last four digits. Only those four digits are kept.
-- A coupon payment stores the method only.
+- A coupon payment stores the coupon number or code. For now a coupon is only that number or code. It does not affect any transaction beyond the usual fuel fill cost. Coupon stock, issue, use and return wait until suppliers are chosen.
 - Km per litre after two full-tank fills is `(second mileage − first mileage) ÷ every litre added after the first full tank, including part fills`.
 - If litres exceed the tank size, the fill is saved and a warning is shown.
 - Unusual use is any drop in km per litre against that vehicle's earlier full-tank fills. The fill is saved and a warning is shown.
@@ -92,7 +92,7 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - When the second review step is on, it applies to new expenses only, and the transport manager does both reviews.
 - The same person can enter, first-review and second-review an expense. The Expenses screen and the Invoices screen can filter records entered and reviewed by the same person.
 - A clerk cannot correct an invoice after any of its expenses has been reviewed.
-- Fuel is paid by card, coupon or cash. A coupon's cost counts when it is used.
+- Fuel is paid by card, coupon or cash. A coupon fill still records litres and cost, and still creates the usual fuel expense. The coupon number or code does not create a second transaction.
 - A fuel fill creates one expense, never two. The expense uses a category named Fuel, created if it is missing. The description is the method and litres, for example Cash 40.50 L. The clerk or transport manager chooses or adds the supplier when the fill is saved. The expense starts as Invoice missing.
 - Changing a fuel record changes its expense until that expense is reviewed. After review, a later fuel correction leaves the expense unchanged.
 - When a fuel fill is cancelled, its expense is cancelled with the same reason.

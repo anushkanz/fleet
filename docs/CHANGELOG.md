@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Coupon fills: a coupon payment stores a number or code. The code does not create coupon stock or a second expense. The fill still records litres and cost and still creates the usual fuel expense (#46).
 - Go-live: a checklist and a one-month pilot for 10 vehicles, plus a staff user guide. Help articles cover every screen, including Documents and History while those menu pages are still being built (#43).
 - Security check: every API route is tested for every staff role, CI audits API and staff-app dependencies, and driver data export and removal steps are documented. Driver records stay cancelled with a reason and are never deleted (#42).
 - Report export: a senior manager and a transport manager can export every report to Excel or PDF, with or without charts. Every export runs in the background, includes the figures and the entries and invoices behind each total, can be downloaded on Reports, also sends an email, and is kept for 30 days (#40).

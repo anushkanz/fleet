@@ -101,6 +101,7 @@ it('fills empty fuel fields on an older draft', () => {
     method: '',
     full_tank: '',
     card_last_four: '',
+    coupon_code: '',
     tripSaved: false,
   });
 });

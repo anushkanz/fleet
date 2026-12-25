@@ -120,6 +120,7 @@ it('updates the linked expense until it is reviewed and leaves it unchanged afte
         'cost' => 130000,
         'full_tank' => true,
         'method' => 'coupon',
+        'coupon_code' => 'CPN-200',
         'supplier_name' => 'Lane Fuel',
     ])->assertOk();
 
@@ -138,6 +139,7 @@ it('updates the linked expense until it is reviewed and leaves it unchanged afte
         'cost' => 140000,
         'full_tank' => true,
         'method' => 'coupon',
+        'coupon_code' => 'CPN-200',
         'supplier_name' => 'Lane Fuel',
     ])->assertOk();
 

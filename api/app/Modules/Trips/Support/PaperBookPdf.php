@@ -104,6 +104,7 @@ class PaperBookPdf
             'Method',
             'Full tank',
             'Card last four',
+            'Coupon',
             'Cancelled',
         ]);
     }
@@ -118,6 +119,7 @@ class PaperBookPdf
             $fill->method->value,
             $fill->full_tank ? 'Yes' : 'No',
             $fill->card_last_four ?? '',
+            $fill->coupon_code ?? '',
             $fill->isCancelled() ? 'Cancelled' : '',
         ]);
     }
