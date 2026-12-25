@@ -80,6 +80,7 @@ export function PaperBook({
   const [draftReady, setDraftReady] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);
   const [fuelNotice, setFuelNotice] = useState<string | null>(null);
+  const [reason, setReason] = useState('');
   const isBrowser = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -197,6 +198,7 @@ export function PaperBook({
           job: line.job,
           mismatch_reason: line.mismatch_reason,
           photo: photoId ?? undefined,
+          reason,
           idempotencyKey: line.idempotencyKey,
         }),
       );
@@ -230,6 +232,7 @@ export function PaperBook({
         card_last_four: line.card_last_four,
         supplier: line.supplier,
         supplier_name: line.supplier_name,
+        reason,
       };
       const fuel = await saveFuelFillAction(fuelInput);
       if (!fuel.ok) {
@@ -319,6 +322,18 @@ export function PaperBook({
             {photoError && <Notice look="danger">{photoError}</Notice>}
           </div>
           {fuelNotice && <Notice look="warning">{fuelNotice}</Notice>}
+          <label htmlFor="closed-month-reason" className="font-medium">
+            Reason
+          </label>
+          <input
+            id="closed-month-reason"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            className="min-h-11 max-w-md rounded-control border border-line bg-surface px-3"
+          />
+          <p className="text-sm text-muted">
+            Needed when the month is closed. Kept in the change history.
+          </p>
 
           <div className="min-w-0 overflow-x-auto">
             <table className="min-w-full border-collapse text-sm">

@@ -150,11 +150,11 @@ class TripController
     }
 
     /**
-     * @return array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null, photo?: string|null}
+     * @return array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null, photo?: string|null, reason?: string|null}
      */
     private function validated(Request $request): array
     {
-        /** @var array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null, photo?: string|null} $validated */
+        /** @var array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null, photo?: string|null, reason?: string|null} $validated */
         $validated = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
             'vehicle' => ['required', 'string'],
@@ -166,6 +166,7 @@ class TripController
             'job' => ['sometimes', 'nullable', 'string'],
             'mismatch_reason' => ['sometimes', 'nullable', Rule::enum(MismatchReason::class)],
             'photo' => ['sometimes', 'nullable', 'string'],
+            'reason' => ['sometimes', 'nullable', 'string', 'max:255'],
         ]);
 
         $validated['start_mileage'] = (int) $validated['start_mileage'];

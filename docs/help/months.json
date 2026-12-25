@@ -1,7 +1,7 @@
 {
   "id": "months",
   "title": "Months",
-  "summary": "Month close for the transport manager.",
+  "summary": "Close a month, reopen it, and see later changes.",
   "screens": ["/months"],
-  "body": "This screen is being built. The transport manager will use it to close a month."
+  "body": "Open Months. A transport manager can close and reopen a month. A senior manager can open this screen to see closed months and later changes.\n\nA month is a calendar month in Asia/Colombo. Review every expense in that month first. Choose the year and month, then Close month.\n\nAfter close, only a transport manager can change a trip, fuel fill, invoice or expense dated in that month, and a reason is required. A new record in that month can still be saved with a reason. Later changes are listed on this screen.\n\nChoose Reopen month to open it again. A clerk can then enter records as usual."
 }

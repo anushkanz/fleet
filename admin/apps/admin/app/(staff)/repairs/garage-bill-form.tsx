@@ -68,6 +68,11 @@ export function GarageBillForm({
       <Field label="Description" name="description" required />
       <Field label="Amount LKR" name="amount" required />
       <FileUpload label="Invoice file" name="file" accept="application/pdf,image/*" required />
+      <Field
+        label="Reason"
+        name="reason"
+        hint="Needed when the month is closed. Kept in the change history."
+      />
       <Button type="submit" busy={pending}>
         Save garage bill
       </Button>

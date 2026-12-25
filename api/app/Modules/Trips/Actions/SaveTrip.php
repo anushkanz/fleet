@@ -7,6 +7,7 @@ use App\Modules\Drivers\Models\Driver;
 use App\Modules\Files\Models\StoredFile;
 use App\Modules\History\Actions\RecordHistory;
 use App\Modules\Jobs\Models\Job;
+use App\Modules\Months\Support\MonthLock;
 use App\Modules\Trips\Enums\MismatchReason;
 use App\Modules\Trips\Enums\TripUse;
 use App\Modules\Trips\Models\Trip;
@@ -24,10 +25,11 @@ class SaveTrip
     public function __construct(
         private readonly RecordHistory $history,
         private readonly SetVehicleMileage $setVehicleMileage,
+        private readonly MonthLock $months,
     ) {}
 
     /**
-     * @param  array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null, photo?: string|null}  $input
+     * @param  array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null, photo?: string|null, reason?: string|null}  $input
      * @return array{0: Trip, 1: bool}
      */
     public function create(array $input, User $user, string $idempotencyKey): array
@@ -44,6 +46,7 @@ class SaveTrip
                 return [$this->replay($existing, $hash), false];
             }
 
+            $lock = $this->months->guard($user, [$input['date']], $input['reason'] ?? null);
             [$vehicle, $driver, $job, $photo] = $this->resolve($input);
             $this->lockVehicles([$vehicle]);
             $vehicle = Vehicle::query()->whereKey($vehicle->id)->firstOrFail();
@@ -53,7 +56,8 @@ class SaveTrip
             $this->assertChain($vehicle);
             $this->syncMileage($vehicle);
             $trip->load(['vehicle', 'driver', 'job', 'photo']);
-            $this->history->handle('trip', (string) $trip->ulid, 'created', null, $this->snapshot($trip));
+            $this->history->handle('trip', (string) $trip->ulid, 'created', null, $this->snapshot($trip), $lock['reason']);
+            $this->months->listChange($user, $lock['months'], 'trip', (string) $trip->ulid, 'created', $lock['reason']);
 
             try {
                 TripIdempotencyKey::query()->create([
@@ -80,7 +84,7 @@ class SaveTrip
     }
 
     /**
-     * @param  array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null, photo?: string|null}  $input
+     * @param  array{date: string, vehicle: string, driver: string, start_mileage: int, end_mileage: int, details: string, use: string, job?: string|null, mismatch_reason?: string|null, photo?: string|null, reason?: string|null}  $input
      */
     public function update(Trip $trip, array $input, User $user): Trip
     {
@@ -96,6 +100,7 @@ class SaveTrip
                 throw new ConflictHttpException('This trip is reviewed.');
             }
 
+            $lock = $this->months->guard($user, [$trip->trip_date->toDateString(), $input['date']], $input['reason'] ?? null);
             $previousVehicle = $trip->vehicle;
             [$vehicle, $driver, $job, $photo] = $this->resolve($input);
             $this->lockVehicles([$previousVehicle, $vehicle]);
@@ -109,7 +114,8 @@ class SaveTrip
             }
             $this->syncMileage($vehicle);
             $trip->load(['vehicle', 'driver', 'job', 'photo']);
-            $this->history->handle('trip', (string) $trip->ulid, 'updated', $old, $this->snapshot($trip));
+            $this->history->handle('trip', (string) $trip->ulid, 'updated', $old, $this->snapshot($trip), $lock['reason']);
+            $this->months->listChange($user, $lock['months'], 'trip', (string) $trip->ulid, 'updated', $lock['reason']);
 
             return $trip;
         });
@@ -129,6 +135,7 @@ class SaveTrip
                 throw new ConflictHttpException('This trip is reviewed.');
             }
 
+            $lock = $this->months->guard($user, [$trip->trip_date->toDateString()], $reason);
             $vehicle = $trip->vehicle;
             $this->lockVehicles([$vehicle]);
 
@@ -141,6 +148,7 @@ class SaveTrip
             $this->syncMileage($vehicle);
             $trip->load(['vehicle', 'driver', 'job', 'photo']);
             $this->history->handle('trip', (string) $trip->ulid, 'cancelled', $old, $this->snapshot($trip), $reason);
+            $this->months->listChange($user, $lock['months'], 'trip', (string) $trip->ulid, 'cancelled', $lock['reason']);
 
             return $trip;
         });

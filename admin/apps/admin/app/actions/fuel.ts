@@ -25,6 +25,7 @@ export async function saveFuelFillAction(input: {
   card_last_four?: string;
   supplier?: string;
   supplier_name?: string;
+  reason?: string;
 }): Promise<FuelLineResult> {
   try {
     const api = await staffApi();
@@ -39,6 +40,7 @@ export async function saveFuelFillAction(input: {
       card_last_four: input.method === 'card' ? (input.card_last_four ?? null) : null,
       supplier: input.supplier || null,
       supplier_name: input.supplier_name?.trim() || null,
+      reason: input.reason || null,
     });
     revalidatePath('/fuel');
     revalidatePath('/trips');

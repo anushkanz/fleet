@@ -308,6 +308,8 @@ let pendingTwoStepEmail = 'admin@example.test';
 let invoices = [];
 let expenses = [];
 let repairs = [];
+let months = [];
+let monthChanges = [];
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://127.0.0.1');
@@ -1196,6 +1198,27 @@ const server = http.createServer(async (req, res) => {
         token,
       );
       expenses = [...expenses, created];
+      const closed = months.find(
+        (entry) =>
+          entry.closed &&
+          String(created.date).startsWith(`${entry.year}-${String(entry.month).padStart(2, '0')}`),
+      );
+      if (closed) {
+        monthChanges = [
+          {
+            id: `01JMCH${String(monthChanges.length).padStart(20, '0')}`,
+            year: closed.year,
+            month: closed.month,
+            record_type: 'expense',
+            record_id: created.id,
+            action: 'created',
+            reason: String(body.reason ?? ''),
+            who: personFor(token),
+            when: '2026-12-24T04:30:00+00:00',
+          },
+          ...monthChanges,
+        ];
+      }
       return json(res, 201, { expense: created });
     }
     if (req.method === 'POST' && path === '/invoices') {
@@ -1310,6 +1333,78 @@ const server = http.createServer(async (req, res) => {
         }
       }
       return json(res, 201, { invoice: created, warnings: [] });
+    }
+  }
+
+  if (path === '/months' || path.startsWith('/months/') || path === '/month-changes') {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    const canReadMonths = token === 'manager-token' || token === 'senior-token';
+    const canCloseMonths = token === 'manager-token';
+    if (req.method === 'GET' && path === '/months') {
+      if (!canReadMonths) {
+        return json(res, 403, {
+          message: 'This action is unauthorized.',
+          code: 'forbidden',
+          errors: {},
+        });
+      }
+      return json(res, 200, { months });
+    }
+    if (req.method === 'GET' && path === '/month-changes') {
+      if (!canReadMonths) {
+        return json(res, 403, {
+          message: 'This action is unauthorized.',
+          code: 'forbidden',
+          errors: {},
+        });
+      }
+      return json(res, 200, { changes: monthChanges });
+    }
+    if (req.method === 'POST' && path === '/months/close') {
+      if (!canCloseMonths) {
+        return json(res, 403, {
+          message: 'This action is unauthorized.',
+          code: 'forbidden',
+          errors: {},
+        });
+      }
+      const year = Number(body.year);
+      const month = Number(body.month);
+      const existing = months.find((entry) => entry.year === year && entry.month === month);
+      const closed = {
+        id: existing?.id ?? `01JMON${String(months.length).padStart(20, '0')}`,
+        year,
+        month,
+        closed: true,
+        closed_at: '2026-12-24T04:30:00+00:00',
+        closed_by: personFor(token),
+        reopened_at: null,
+        reopened_by: null,
+      };
+      months = existing
+        ? months.map((entry) => (entry.id === existing.id ? closed : entry))
+        : [closed, ...months];
+      return json(res, 200, { month: closed });
+    }
+    const reopenMatch = path.match(/^\/months\/([^/]+)\/reopen$/);
+    if (req.method === 'POST' && reopenMatch) {
+      if (!canCloseMonths) {
+        return json(res, 403, {
+          message: 'This action is unauthorized.',
+          code: 'forbidden',
+          errors: {},
+        });
+      }
+      const current = months.find((entry) => entry.id === reopenMatch[1]);
+      if (!current) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      current.closed = false;
+      current.reopened_at = '2026-12-24T04:30:00+00:00';
+      current.reopened_by = personFor(token);
+      return json(res, 200, { month: current });
     }
   }
 

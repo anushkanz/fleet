@@ -52,6 +52,7 @@ export async function createExpenseAction(
       description: String(form.get('description') ?? ''),
       amount,
       supplier: String(form.get('supplier') ?? ''),
+      reason: String(form.get('reason') ?? '').trim() || null,
     });
   } catch (error) {
     if (error instanceof ApiError) return messageFrom(error);
@@ -81,6 +82,7 @@ export async function createInvoiceAction(
       total,
       file: uploaded.id,
       lines,
+      reason: String(form.get('reason') ?? '').trim() || null,
     });
   } catch (error) {
     if (error instanceof ApiError) return messageFrom(error);
@@ -118,6 +120,7 @@ export async function attachInvoiceAction(
       total,
       file: uploaded.id,
       expenses,
+      reason: String(form.get('reason') ?? '').trim() || null,
     });
   } catch (error) {
     if (error instanceof ApiError) return messageFrom(error);

@@ -49,7 +49,7 @@ class ExpenseController
         $user = $request->user();
         abort_unless($user instanceof User, 401);
 
-        return response()->json(['expense' => $this->payload($action->create($this->validated($request), $user))], 201);
+        return response()->json(['expense' => $this->payload($action->create($this->validated($request), $user, true, true, $this->reason($request)))], 201);
     }
 
     public function update(Request $request, Expense $expense, SaveExpense $action): JsonResponse
@@ -58,7 +58,7 @@ class ExpenseController
         $user = $request->user();
         abort_unless($user instanceof User, 401);
 
-        return response()->json(['expense' => $this->payload($action->update($expense, $this->validated($request), $user))]);
+        return response()->json(['expense' => $this->payload($action->update($expense, $this->validated($request), $user, true, true, $this->reason($request)))]);
     }
 
     public function cancel(Request $request, Expense $expense, SaveExpense $action): JsonResponse
@@ -79,6 +79,17 @@ class ExpenseController
         abort_unless($request->user()?->can(StaffPermission::ExpensesReview->value), 403);
 
         return response()->json(['expense' => $this->payload($action->handle($expense))]);
+    }
+
+    private function reason(Request $request): ?string
+    {
+        $validated = $request->validate([
+            'reason' => ['sometimes', 'nullable', 'string', 'max:255'],
+        ]);
+
+        $reason = trim((string) ($validated['reason'] ?? ''));
+
+        return $reason === '' ? null : $reason;
     }
 
     /**

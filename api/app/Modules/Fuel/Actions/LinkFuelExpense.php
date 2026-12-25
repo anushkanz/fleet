@@ -83,16 +83,16 @@ class LinkFuelExpense
         return $this->lists->handle(ListName::ExpenseCategories, 'Fuel');
     }
 
-    public function created(FuelRecord $record): Expense
+    public function created(FuelRecord $record, ?string $reason = null): Expense
     {
         $record->load(['vehicle', 'supplier']);
-        $expense = $this->expenses->create($this->expenseInput($record), $this->user());
+        $expense = $this->expenses->create($this->expenseInput($record), $this->user(), true, true, $reason, true);
         $expense->forceFill(['fuel_record_id' => $record->id])->save();
 
         return $expense;
     }
 
-    public function updated(FuelRecord $record): void
+    public function updated(FuelRecord $record, ?string $reason = null): void
     {
         $expense = Expense::query()->where('fuel_record_id', $record->id)->first();
         if (! $expense instanceof Expense || $expense->isCancelled() || $expense->isReviewed()) {
@@ -100,7 +100,7 @@ class LinkFuelExpense
         }
 
         $record->load(['vehicle', 'supplier']);
-        $this->expenses->update($expense, $this->expenseInput($record), $this->user());
+        $this->expenses->update($expense, $this->expenseInput($record), $this->user(), true, true, $reason, true);
     }
 
     public function cancelled(FuelRecord $record, string $reason): void

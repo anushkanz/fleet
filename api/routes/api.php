@@ -18,6 +18,7 @@ use App\Modules\Jobs\Http\JobController;
 use App\Modules\Lists\Enums\ListName;
 use App\Modules\Lists\Http\ListItemController;
 use App\Modules\Lists\Http\SettingsController;
+use App\Modules\Months\Http\MonthController;
 use App\Modules\Operations\Http\FailedJobController;
 use App\Modules\Operations\Http\HealthController;
 use App\Modules\Reminders\Http\ReminderController;
@@ -95,6 +96,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('expenses/{expense}/cancel', [ExpenseController::class, 'cancel']);
     Route::post('expenses/{expense}/review', [ExpenseController::class, 'review']);
     Route::get('reminders', [ReminderController::class, 'show']);
+    Route::get('months', [MonthController::class, 'index']);
+    Route::post('months/close', [MonthController::class, 'close']);
+    Route::post('months/{month}/reopen', [MonthController::class, 'reopen']);
+    Route::get('month-changes', [MonthController::class, 'changes']);
     Route::get('repairs', [RepairController::class, 'index']);
     Route::post('repairs', [RepairController::class, 'store']);
     Route::get('repairs/{repair}', [RepairController::class, 'show']);

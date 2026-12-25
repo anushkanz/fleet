@@ -101,6 +101,7 @@ export async function createGarageBillAction(
           amount,
         },
       ],
+      reason: String(form.get('reason') ?? '').trim() || null,
     });
   } catch (error) {
     if (error instanceof ApiError) return messageFrom(error);

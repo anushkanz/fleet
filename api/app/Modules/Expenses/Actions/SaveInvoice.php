@@ -9,6 +9,7 @@ use App\Modules\Expenses\Support\ExpenseAccess;
 use App\Modules\Expenses\Support\ExpenseLookups;
 use App\Modules\History\Actions\RecordHistory;
 use App\Modules\Lists\Enums\ListName;
+use App\Modules\Months\Support\MonthLock;
 use App\Modules\Repairs\Models\Repair;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -20,29 +21,32 @@ class SaveInvoice
         private readonly RecordHistory $history,
         private readonly ExpenseLookups $lookups,
         private readonly SaveExpense $expenses,
+        private readonly MonthLock $months,
     ) {}
 
     /**
-     * @param  array{supplier: string, number: string, date: string, total: int, file: string, lines?: list<array{vehicle: string, category: string, description: string, amount: int}>, expenses?: list<string>, repair?: string|null}  $input
+     * @param  array{supplier: string, number: string, date: string, total: int, file: string, lines?: list<array{vehicle: string, category: string, description: string, amount: int}>, expenses?: list<string>, repair?: string|null, reason?: string|null}  $input
      * @return array{0: Invoice, 1: list<string>}
      */
     public function create(array $input, User $user): array
     {
         return DB::transaction(function () use ($input, $user): array {
+            $lock = $this->months->guard($user, $this->datesFor($input), $input['reason'] ?? null);
             $invoice = $this->write(new Invoice, $input);
             $this->attachRepair($invoice, $input);
             $this->syncLines($invoice, $input, $user);
             $this->assertAddsUp($invoice);
             $invoice->load(['supplier', 'file', 'repair', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
             $this->assertRepairVehicles($invoice);
-            $this->history->handle('invoice', (string) $invoice->ulid, 'created', null, $this->snapshot($invoice));
+            $this->history->handle('invoice', (string) $invoice->ulid, 'created', null, $this->snapshot($invoice), $lock['reason']);
+            $this->months->listChange($user, $lock['months'], 'invoice', (string) $invoice->ulid, 'created', $lock['reason']);
 
             return [$invoice, $this->warnings($invoice)];
         });
     }
 
     /**
-     * @param  array{supplier: string, number: string, date: string, total: int, file: string, lines?: list<array{vehicle: string, category: string, description: string, amount: int}>, expenses?: list<string>}  $input
+     * @param  array{supplier: string, number: string, date: string, total: int, file: string, lines?: list<array{vehicle: string, category: string, description: string, amount: int}>, expenses?: list<string>, reason?: string|null}  $input
      * @return array{0: Invoice, 1: list<string>}
      */
     public function update(Invoice $invoice, array $input, User $user): array
@@ -51,6 +55,7 @@ class SaveInvoice
             $invoice = Invoice::query()->whereKey($invoice->id)->lockForUpdate()->firstOrFail();
             $invoice->load(['supplier', 'file', 'repair', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
             $this->assertEditable($invoice, $user);
+            $lock = $this->months->guard($user, [$invoice->invoice_date->toDateString(), ...$this->datesFor($input, $invoice)], $input['reason'] ?? null);
 
             $old = $this->snapshot($invoice);
             $invoice = $this->write($invoice, $input);
@@ -58,7 +63,8 @@ class SaveInvoice
             $this->assertAddsUp($invoice);
             $this->assertRepairVehicles($invoice);
             $invoice->load(['supplier', 'file', 'repair', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
-            $this->history->handle('invoice', (string) $invoice->ulid, 'updated', $old, $this->snapshot($invoice));
+            $this->history->handle('invoice', (string) $invoice->ulid, 'updated', $old, $this->snapshot($invoice), $lock['reason']);
+            $this->months->listChange($user, $lock['months'], 'invoice', (string) $invoice->ulid, 'updated', $lock['reason']);
 
             return [$invoice, $this->warnings($invoice)];
         });
@@ -70,6 +76,11 @@ class SaveInvoice
             $invoice = Invoice::query()->whereKey($invoice->id)->lockForUpdate()->firstOrFail();
             $invoice->load(['supplier', 'file', 'repair', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
             $this->assertEditable($invoice, $user);
+            $dates = [$invoice->invoice_date->toDateString()];
+            foreach ($invoice->expenses as $expense) {
+                $dates[] = $expense->expense_date->toDateString();
+            }
+            $lock = $this->months->guard($user, $dates, $reason);
 
             if ($invoice->isCancelled()) {
                 throw new ConflictHttpException('This invoice is already cancelled.');
@@ -83,12 +94,13 @@ class SaveInvoice
 
             foreach ($invoice->expenses as $expense) {
                 if (! $expense->isCancelled()) {
-                    $this->expenses->cancel($expense, $reason, $user, false);
+                    $this->expenses->cancel($expense, $reason, $user, false, true);
                 }
             }
 
             $invoice->load(['supplier', 'file', 'repair', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
             $this->history->handle('invoice', (string) $invoice->ulid, 'cancelled', $old, $this->snapshot($invoice), $reason);
+            $this->months->listChange($user, $lock['months'], 'invoice', (string) $invoice->ulid, 'cancelled', $lock['reason']);
 
             return $invoice;
         });
@@ -151,7 +163,7 @@ class SaveInvoice
     }
 
     /**
-     * @param  array{date: string, supplier: string, lines?: list<array{vehicle: string, category: string, description: string, amount: int}>, expenses?: list<string>}  $input
+     * @param  array{date: string, supplier: string, lines?: list<array{vehicle: string, category: string, description: string, amount: int}>, expenses?: list<string>, reason?: string|null}  $input
      */
     private function syncLines(Invoice $invoice, array $input, User $user): void
     {
@@ -190,16 +202,16 @@ class SaveInvoice
             ];
 
             if ($expense instanceof Expense) {
-                $this->expenses->update($expense, $payload, $user, false, false);
+                $this->expenses->update($expense, $payload, $user, false, false, $input['reason'] ?? null, true);
                 $kept[] = $expense->id;
             } else {
-                $created = $this->expenses->create($payload, $user, false, false);
+                $created = $this->expenses->create($payload, $user, false, false, $input['reason'] ?? null, true);
                 $kept[] = $created->id;
             }
         }
 
         foreach ($invoice->expenses()->whereNull('cancelled_at')->whereNotIn('id', $kept)->get() as $extra) {
-            $this->expenses->cancel($extra, 'Removed from the invoice', $user, false);
+            $this->expenses->cancel($extra, 'Removed from the invoice', $user, false, true);
         }
     }
 
@@ -292,6 +304,28 @@ class SaveInvoice
                 'total' => ['The invoice lines must add up to the total.'],
             ]);
         }
+    }
+
+    /**
+     * @param  array{date: string, expenses?: list<string>}  $input
+     * @return list<string>
+     */
+    private function datesFor(array $input, ?Invoice $invoice = null): array
+    {
+        $dates = [$input['date']];
+        if ($invoice instanceof Invoice) {
+            foreach ($invoice->expenses as $expense) {
+                $dates[] = $expense->expense_date->toDateString();
+            }
+        }
+        foreach ($input['expenses'] ?? [] as $ulid) {
+            $expense = Expense::query()->where('ulid', $ulid)->first();
+            if ($expense instanceof Expense) {
+                $dates[] = $expense->expense_date->toDateString();
+            }
+        }
+
+        return $dates;
     }
 
     private function assertEditable(Invoice $invoice, User $user): void

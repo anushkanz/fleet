@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Month close: a transport manager closes a calendar month in Asia/Colombo after every expense in that month is reviewed. The close covers expenses, invoices, trips and fuel. Later changes need a reason, are listed for senior managers, and the transport manager can reopen the month (#34).
 - Home page: a transport manager and a clerk see today's jobs, missing invoices and vehicles under repair; a transport manager also sees document and licence reminders; a senior manager starts on Reports (#37).
 - Reminders and the daily email: at the set Asia/Colombo time the transport manager receives one email with missing invoices and with documents and licences at 30, 14 and 7 days. Sending is skipped until the daily email time is saved. A failed email is retried and shown in the failed job list (#36).
 - Repairs and garage bills: a clerk or transport manager can open a repair, which marks the vehicle under repair, link a garage bill invoice, and close the repair so the vehicle is available again (#35).
