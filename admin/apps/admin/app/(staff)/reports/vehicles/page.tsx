@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
 import { canOpen } from '@/lib/menu';
+import { vehicleExpensePie } from '@/lib/report-charts';
 import {
   chartValue,
   formatFigure,
@@ -36,6 +37,7 @@ export default async function VehicleReportsPage({
     vehicle: search.vehicle,
     group: search.group,
     driver: search.driver,
+    chart: search.chart,
   };
   const [lookups, loaded, exports] = await Promise.all([
     loadLookups(),
@@ -59,6 +61,7 @@ export default async function VehicleReportsPage({
         vehicle={search.vehicle}
         group={search.group}
         driver={search.driver}
+        chart={search.chart}
       />
       {'error' in loaded ? (
         <Notice look="danger">{loaded.error}</Notice>
@@ -73,6 +76,20 @@ export default async function VehicleReportsPage({
               currentLabel: formatFigure('money', vehicle.current.expense_total_cents),
               previousLabel: formatFigure('money', vehicle.previous.expense_total_cents),
             }))}
+            pies={[
+              vehicleExpensePie(
+                loaded.report.vehicles.map((vehicle) => ({
+                  label: vehicle.registration_number,
+                  current: chartValue(vehicle.current, 'expense_total_cents'),
+                  previous: chartValue(vehicle.previous, 'expense_total_cents'),
+                  currentLabel: formatFigure('money', vehicle.current.expense_total_cents),
+                  previousLabel: formatFigure('money', vehicle.previous.expense_total_cents),
+                })),
+              ),
+            ]}
+            chart={search.chart}
+            path="/reports/vehicles"
+            query={reportQuery(period, filters)}
           />
           {loaded.report.vehicles.length === 0 ? (
             <p className="text-muted">{t('No vehicles.')}</p>
@@ -94,7 +111,7 @@ export default async function VehicleReportsPage({
                     <tr key={vehicle.id} className="border-b border-line">
                       <td className="py-2 pr-3">
                         <Link
-                          href={`/reports/vehicles/${vehicle.id}?${reportQuery(period, filters)}`}
+                          href={`/reports/vehicles/${vehicle.id}?${reportQuery(period, { group: filters.group, driver: filters.driver, chart: filters.chart })}`}
                           className="text-accent underline"
                         >
                           {vehicle.registration_number}
@@ -104,7 +121,7 @@ export default async function VehicleReportsPage({
                       {summaryFigureRows.map((row) => (
                         <td key={row.key} className="py-2 pr-3">
                           <Link
-                            href={`/reports/vehicles/${vehicle.id}?${reportQuery(period, { ...filters, open: row.open })}`}
+                            href={`/reports/vehicles/${vehicle.id}?${reportQuery(period, { group: filters.group, driver: filters.driver, chart: filters.chart, open: row.open })}`}
                             className="text-accent underline"
                           >
                             {t(row.label)}: {formatFigure(row.kind, vehicle.current[row.key])}

@@ -58,7 +58,7 @@ Report figures, screens and exports for a senior manager and a transport manager
 | Renewals | `/reports/renewals` | Transport manager, senior manager |
 | Vehicle use | `/reports/use` | Transport manager, senior manager |
 
-- Each report shows a graph, a table, and the previous period.
+- Each report shows a graph, a table, and the previous period. Staff can view the graph as bars, columns or a pie. The chosen type stays in the address as `chart`. A pie uses this period only, and only rows that share a unit. Fuel use has no pie, because it has one unusual-fill count.
 - A total opens the entries behind it. A senior manager can open an invoice from that list.
 - A senior manager can view reports and cannot change records.
 - Each report screen can start an Excel or PDF export, with or without charts, and lists that person's exports for download.

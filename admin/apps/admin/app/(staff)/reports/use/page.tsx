@@ -2,7 +2,8 @@ import { getTranslator } from '@/lib/i18n';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
 import { canOpen } from '@/lib/menu';
-import { periodFromSearch, type ReportSearch, type UseReport } from '@/lib/reports';
+import { comparisonPie } from '@/lib/report-charts';
+import { periodFromSearch, reportQuery, type ReportSearch, type UseReport } from '@/lib/reports';
 import { readUser } from '@/lib/session';
 import { ScreenHeading } from '../../../screen-heading';
 import { ReportChart } from '../chart';
@@ -27,6 +28,7 @@ export default async function VehicleUseReportsPage({
     vehicle: search.vehicle,
     group: search.group,
     driver: search.driver,
+    chart: search.chart,
   };
   const [lookups, loaded, exports] = await Promise.all([
     loadLookups(),
@@ -50,6 +52,7 @@ export default async function VehicleUseReportsPage({
         vehicle={search.vehicle}
         group={search.group}
         driver={search.driver}
+        chart={search.chart}
       />
       {'error' in loaded ? (
         <Notice look="danger">{loaded.error}</Notice>
@@ -80,6 +83,34 @@ export default async function VehicleUseReportsPage({
                 previousLabel: String(loaded.report.previous.under_repair_days),
               },
             ]}
+            pies={[
+              comparisonPie(t('This period'), [
+                {
+                  label: t('Used days'),
+                  current: loaded.report.current.used_days,
+                  previous: loaded.report.previous.used_days,
+                  currentLabel: String(loaded.report.current.used_days),
+                  previousLabel: String(loaded.report.previous.used_days),
+                },
+                {
+                  label: t('Idle days'),
+                  current: loaded.report.current.idle_days,
+                  previous: loaded.report.previous.idle_days,
+                  currentLabel: String(loaded.report.current.idle_days),
+                  previousLabel: String(loaded.report.previous.idle_days),
+                },
+                {
+                  label: t('Under repair days'),
+                  current: loaded.report.current.under_repair_days,
+                  previous: loaded.report.previous.under_repair_days,
+                  currentLabel: String(loaded.report.current.under_repair_days),
+                  previousLabel: String(loaded.report.previous.under_repair_days),
+                },
+              ]),
+            ]}
+            chart={search.chart}
+            path="/reports/use"
+            query={reportQuery(period, filters)}
           />
           <section className="grid gap-3">
             <h2 className="text-lg font-medium">{t('Vehicles')}</h2>

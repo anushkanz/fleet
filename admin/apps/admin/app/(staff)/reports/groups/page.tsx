@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
 import { canOpen } from '@/lib/menu';
+import { vehicleExpensePie } from '@/lib/report-charts';
 import {
   chartValue,
   formatFigure,
@@ -36,6 +37,7 @@ export default async function GroupReportsPage({
     vehicle: search.vehicle,
     group: search.group,
     driver: search.driver,
+    chart: search.chart,
   };
   const [lookups, loaded, exports] = await Promise.all([
     loadLookups(),
@@ -59,6 +61,7 @@ export default async function GroupReportsPage({
         vehicle={search.vehicle}
         group={search.group}
         driver={search.driver}
+        chart={search.chart}
       />
       {'error' in loaded ? (
         <Notice look="danger">{loaded.error}</Notice>
@@ -73,6 +76,20 @@ export default async function GroupReportsPage({
               currentLabel: formatFigure('money', group.current.expense_total_cents),
               previousLabel: formatFigure('money', group.previous.expense_total_cents),
             }))}
+            pies={[
+              vehicleExpensePie(
+                loaded.report.groups.map((group) => ({
+                  label: group.name,
+                  current: chartValue(group.current, 'expense_total_cents'),
+                  previous: chartValue(group.previous, 'expense_total_cents'),
+                  currentLabel: formatFigure('money', group.current.expense_total_cents),
+                  previousLabel: formatFigure('money', group.previous.expense_total_cents),
+                })),
+              ),
+            ]}
+            chart={search.chart}
+            path="/reports/groups"
+            query={reportQuery(period, filters)}
           />
           {loaded.report.groups.length === 0 ? (
             <p className="text-muted">{t('No groups.')}</p>
@@ -96,7 +113,7 @@ export default async function GroupReportsPage({
                       {summaryFigureRows.map((row) => (
                         <td key={row.key} className="py-2 pr-3">
                           <Link
-                            href={`/reports?${reportQuery(period, { ...filters, group: group.id, open: row.open })}`}
+                            href={`/reports?${reportQuery(period, { ...filters, group: group.id, open: row.open, chart: filters.chart })}`}
                             className="text-accent underline"
                           >
                             {t(row.label)}: {formatFigure(row.kind, group.current[row.key])}

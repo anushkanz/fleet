@@ -2,7 +2,12 @@ import { getTranslator } from '@/lib/i18n';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
 import { canOpen } from '@/lib/menu';
-import { periodFromSearch, type FuelUseReport, type ReportSearch } from '@/lib/reports';
+import {
+  periodFromSearch,
+  reportQuery,
+  type FuelUseReport,
+  type ReportSearch,
+} from '@/lib/reports';
 import { readUser } from '@/lib/session';
 import { ScreenHeading } from '../../../screen-heading';
 import { ReportChart } from '../chart';
@@ -27,6 +32,7 @@ export default async function FuelUseReportsPage({
     vehicle: search.vehicle,
     group: search.group,
     driver: search.driver,
+    chart: search.chart,
   };
   const [lookups, loaded, exports] = await Promise.all([
     loadLookups(),
@@ -50,6 +56,7 @@ export default async function FuelUseReportsPage({
         vehicle={search.vehicle}
         group={search.group}
         driver={search.driver}
+        chart={search.chart}
       />
       {'error' in loaded ? (
         <Notice look="danger">{loaded.error}</Notice>
@@ -66,6 +73,9 @@ export default async function FuelUseReportsPage({
                 previousLabel: String(loaded.report.previous.unusual_count),
               },
             ]}
+            chart={search.chart}
+            path="/reports/fuel"
+            query={reportQuery(period, filters)}
           />
           <section className="grid gap-3">
             <h2 className="text-lg font-medium">{t('Unusual fills')}</h2>

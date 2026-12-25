@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
 import { canOpen } from '@/lib/menu';
+import { driverPies } from '@/lib/report-charts';
 import {
   claimStatusLabel,
   fineStatusLabel,
@@ -40,6 +41,7 @@ export default async function DriverReportsPage({
     vehicle: search.vehicle,
     group: search.group,
     driver: search.driver,
+    chart: search.chart,
   };
   const [lookups, loaded, exports] = await Promise.all([
     loadLookups(),
@@ -63,6 +65,7 @@ export default async function DriverReportsPage({
         vehicle={search.vehicle}
         group={search.group}
         driver={search.driver}
+        chart={search.chart}
       />
       {'error' in loaded ? (
         <Notice look="danger">{loaded.error}</Notice>
@@ -86,6 +89,10 @@ export default async function DriverReportsPage({
                 previousLabel: String(driver.previous.kilometres),
               },
             ])}
+            pies={driverPies(loaded.report.drivers)}
+            chart={search.chart}
+            path="/reports/drivers"
+            query={reportQuery(period, { ...filters, open: search.open })}
           />
           {loaded.report.drivers.length === 0 ? (
             <p className="text-muted">{t('No drivers.')}</p>
@@ -96,14 +103,14 @@ export default async function DriverReportsPage({
                   <p className="font-medium">{driver.name}</p>
                   <p>
                     <Link
-                      href={`/reports/drivers?${reportQuery(period, { ...filters, driver: driver.id, open: 'trips' })}`}
+                      href={`/reports/drivers?${reportQuery(period, { ...filters, driver: driver.id, open: 'trips', chart: filters.chart })}`}
                       className="text-accent underline"
                     >
                       {t('Trips')}: {driver.current.trip_count}
                     </Link>
                     {' · '}
                     <Link
-                      href={`/reports/drivers?${reportQuery(period, { ...filters, driver: driver.id, open: 'trips' })}`}
+                      href={`/reports/drivers?${reportQuery(period, { ...filters, driver: driver.id, open: 'trips', chart: filters.chart })}`}
                       className="text-accent underline"
                     >
                       {t('Kilometres')}: {driver.current.kilometres}

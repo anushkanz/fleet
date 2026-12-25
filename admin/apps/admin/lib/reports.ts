@@ -225,6 +225,7 @@ export type ReportSearch = {
   driver?: string;
   open?: string;
   exported?: string;
+  chart?: string;
 };
 
 export const summaryFigureRows: {
@@ -319,7 +320,13 @@ export function periodFromSearch(search: ReportSearch, today = colomboToday()): 
 
 export function reportQuery(
   period: ReportPeriod,
-  filters: { vehicle?: string; group?: string; driver?: string; open?: string } = {},
+  filters: {
+    vehicle?: string;
+    group?: string;
+    driver?: string;
+    open?: string;
+    chart?: string;
+  } = {},
 ): string {
   const params = new URLSearchParams();
   params.set('from', period.from);
@@ -328,6 +335,7 @@ export function reportQuery(
   if (filters.group) params.set('group', filters.group);
   if (filters.driver) params.set('driver', filters.driver);
   if (filters.open) params.set('open', filters.open);
+  if (filters.chart === 'column' || filters.chart === 'pie') params.set('chart', filters.chart);
   return params.toString();
 }
 

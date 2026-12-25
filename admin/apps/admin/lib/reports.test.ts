@@ -34,6 +34,18 @@ it('builds the report query from the period and filters', () => {
   expect(apiReportPath('/reports/fleet', { from: '2026-12-10', to: '2026-12-16' })).toBe(
     '/reports/fleet?from=2026-12-10&to=2026-12-16',
   );
+  expect(
+    reportQuery(
+      { from: '2026-12-10', to: '2026-12-16' },
+      { vehicle: 'veh', group: 'grp', driver: 'drv', open: 'trips', chart: 'pie' },
+    ),
+  ).toBe('from=2026-12-10&to=2026-12-16&vehicle=veh&group=grp&driver=drv&open=trips&chart=pie');
+  expect(reportQuery({ from: '2026-12-10', to: '2026-12-16' }, { chart: 'bar' })).toBe(
+    'from=2026-12-10&to=2026-12-16',
+  );
+  expect(
+    apiReportPath('/reports/fleet', { from: '2026-12-10', to: '2026-12-16' }, { vehicle: 'veh' }),
+  ).toBe('/reports/fleet?from=2026-12-10&to=2026-12-16&vehicle=veh');
 });
 
 it('shows money in LKR and leaves an empty price per litre blank', () => {

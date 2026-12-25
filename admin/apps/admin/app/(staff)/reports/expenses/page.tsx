@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
 import { canOpen } from '@/lib/menu';
+import { expenseCategoryPie } from '@/lib/report-charts';
 import {
   expenseFigureRows,
   formatFigure,
@@ -36,13 +37,15 @@ export default async function ExpenseReportsPage({
     vehicle: search.vehicle,
     group: search.group,
     driver: search.driver,
+    chart: search.chart,
   };
   const [lookups, loaded, exports] = await Promise.all([
     loadLookups(),
     loadReport<ExpensesReport>('/reports/expenses', search),
     loadExports(),
   ]);
-  const href = (open: string) => `/reports/expenses?${reportQuery(period, { ...filters, open })}`;
+  const href = (open: string) =>
+    `/reports/expenses?${reportQuery(period, { ...filters, open, chart: filters.chart })}`;
 
   return (
     <main className="grid min-w-0 gap-6">
@@ -60,6 +63,7 @@ export default async function ExpenseReportsPage({
         vehicle={search.vehicle}
         group={search.group}
         driver={search.driver}
+        chart={search.chart}
       />
       {'error' in loaded ? (
         <Notice look="danger">{loaded.error}</Notice>
@@ -88,6 +92,10 @@ export default async function ExpenseReportsPage({
                 };
               }),
             ]}
+            pies={[expenseCategoryPie(loaded.report.categories)]}
+            chart={search.chart}
+            path="/reports/expenses"
+            query={reportQuery(period, { ...filters, open: search.open })}
           />
           <section className="grid gap-3">
             <h2 className="text-lg font-medium">{t('Figures')}</h2>
