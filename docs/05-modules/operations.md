@@ -11,5 +11,6 @@ Health, queues and the scheduler.
 - Horizon runs the Redis queues. The Horizon dashboard stays closed; administrators use the failed job routes.
 - `php artisan horizon` is the worker. `php artisan schedule:work` runs the scheduler.
 - `php artisan fleet:scheduler-heartbeat` records that the scheduler is running. The schedule calls it every minute. A heartbeat older than three minutes fails the health check.
+- The schedule also calls `php artisan fleet:send-daily-email` every minute. That command sends the daily reminders email at the set Asia/Colombo time.
 - A super admin and an administrator can list and retry failed jobs. Other roles cannot.
 - Used by the deploy and the uptime check. The reason for a failure is in the log.

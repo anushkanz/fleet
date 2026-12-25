@@ -23,5 +23,5 @@ Editable lists and the settings the later modules use.
 
 - Used list items are switched off, not deleted.
 - Settings start empty until an administrator saves them. The second review step starts off. When it is turned on, it applies to expenses saved after that change.
-- Daily email time is Asia/Colombo.
+- Daily email time is Asia/Colombo. The daily reminders email uses that time. Reminder days in Settings are stored for later use and are not used by that email.
 - Every change is kept in the history.
