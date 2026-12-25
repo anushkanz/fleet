@@ -10,6 +10,7 @@ use App\Modules\Fuel\Enums\FuelMethod;
 use App\Modules\Fuel\Models\FuelRecord;
 use App\Modules\Imports\Enums\ImportKind;
 use App\Modules\Imports\Models\SpreadsheetImport;
+use App\Modules\Incidents\Models\Incident;
 use App\Modules\Jobs\Models\Job;
 use App\Modules\Lists\Enums\ListName;
 use App\Modules\Lists\Models\ListItem;
@@ -184,6 +185,15 @@ function permissionRecords(): array
         'life_months' => 36,
     ]);
 
+    $incident = Incident::query()->create([
+        'incident_date' => '2026-12-12',
+        'vehicle_id' => $vehicle->id,
+        'driver_id' => $driver->id,
+        'place' => 'Galle Road',
+        'description' => 'Minor bump',
+        'police_station' => 'Colombo',
+    ]);
+
     $import = SpreadsheetImport::query()->create([
         'kind' => ImportKind::Vehicles,
         'imported_by' => $owner->id,
@@ -223,6 +233,7 @@ function permissionRecords(): array
         'service_plan' => (string) $servicePlan->ulid,
         'service_record' => (string) $serviceRecord->ulid,
         'vehicle_part' => (string) $vehiclePart->ulid,
+        'incident' => (string) $incident->ulid,
         'import' => (string) $import->ulid,
         'month' => (string) $month->ulid,
         'export' => (string) $export->ulid,
@@ -373,6 +384,17 @@ function permissionMatrix(array $ids): array
         permissionCase('PATCH api/v1/vehicle-parts/{vehiclePart}', 'PATCH', '/api/v1/vehicle-parts/'.$ids['vehicle_part'], $entry),
         permissionCase('POST api/v1/vehicle-parts/{vehiclePart}/replace', 'POST', '/api/v1/vehicle-parts/'.$ids['vehicle_part'].'/replace', $entry),
         permissionCase('POST api/v1/vehicle-parts/{vehiclePart}/cancel', 'POST', '/api/v1/vehicle-parts/'.$ids['vehicle_part'].'/cancel', $entry),
+        permissionCase('GET api/v1/incidents', 'GET', '/api/v1/incidents', $entry),
+        permissionCase('POST api/v1/incidents', 'POST', '/api/v1/incidents', $entry),
+        permissionCase('GET api/v1/incidents/{incident}', 'GET', '/api/v1/incidents/'.$ids['incident'], $entry),
+        permissionCase('PATCH api/v1/incidents/{incident}', 'PATCH', '/api/v1/incidents/'.$ids['incident'], $entry),
+        permissionCase('POST api/v1/incidents/{incident}/cancel', 'POST', '/api/v1/incidents/'.$ids['incident'].'/cancel', $entry),
+        permissionCase('POST api/v1/incidents/{incident}/fine/pay', 'POST', '/api/v1/incidents/'.$ids['incident'].'/fine/pay', $entry),
+        permissionCase('POST api/v1/incidents/{incident}/fine/court', 'POST', '/api/v1/incidents/'.$ids['incident'].'/fine/court', $entry),
+        permissionCase('POST api/v1/incidents/{incident}/fine/close', 'POST', '/api/v1/incidents/'.$ids['incident'].'/fine/close', $entry),
+        permissionCase('POST api/v1/incidents/{incident}/claim/claimed', 'POST', '/api/v1/incidents/'.$ids['incident'].'/claim/claimed', $entry),
+        permissionCase('POST api/v1/incidents/{incident}/claim/paid', 'POST', '/api/v1/incidents/'.$ids['incident'].'/claim/paid', $entry),
+        permissionCase('POST api/v1/incidents/{incident}/claim/refuse', 'POST', '/api/v1/incidents/'.$ids['incident'].'/claim/refuse', $entry),
         permissionCase('GET api/v1/fuel', 'GET', '/api/v1/fuel', $entry),
         permissionCase('POST api/v1/fuel', 'POST', '/api/v1/fuel', $entry),
         permissionCase('GET api/v1/fuel/{fuel}', 'GET', '/api/v1/fuel/'.$ids['fuel'], $entry),

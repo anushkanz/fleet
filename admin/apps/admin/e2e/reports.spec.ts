@@ -70,6 +70,7 @@ test('a transport manager can open every report', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Driver reports' })).toBeVisible();
   await page.getByRole('link', { name: 'Trips: 1' }).click();
   await expect(page.getByText('2026-12-12 · WP CAB-1234 · Nimal Perera · 40 km')).toBeVisible();
+  await expect(page.getByText('2026-12-12 · Galle Road · Minor bump')).toBeVisible();
 
   await page
     .getByRole('navigation', { name: 'Reports' })

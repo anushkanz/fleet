@@ -4,6 +4,12 @@ import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
 import { canOpen } from '@/lib/menu';
 import {
+  claimStatusLabel,
+  fineStatusLabel,
+  type ClaimStatus,
+  type FineStatus,
+} from '@/lib/incidents';
+import {
   periodFromSearch,
   reportQuery,
   type DriversReport,
@@ -45,7 +51,9 @@ export default async function DriverReportsPage({
     <main className="grid min-w-0 gap-6">
       <ScreenHeading title={t('Driver reports')} screen="/reports/drivers" />
       <p className="text-muted">
-        {t('Trip count and kilometres for each driver. Open a total to see the trips behind it.')}
+        {t(
+          'Trip count and kilometres for each driver. Open a total to see the trips behind it. Each driver also lists fines and incidents.',
+        )}
       </p>
       <ReportNav current="/reports/drivers" period={period} filters={filters} />
       <ReportFilters
@@ -115,6 +123,36 @@ export default async function DriverReportsPage({
                     lookups={lookups}
                     role={user.role}
                   />
+                  <h3 className="font-medium">{t('Incidents')}</h3>
+                  {driver.entries.incidents.length === 0 ? (
+                    <p className="text-muted">{t('No incidents.')}</p>
+                  ) : (
+                    <ul className="grid gap-1 text-sm">
+                      {driver.entries.incidents.map((incident) => (
+                        <li key={incident.id}>
+                          {incident.date} · {incident.place} · {incident.description}
+                          {incident.fine_status
+                            ? ` · ${t('Fine')} ${t(fineStatusLabel(incident.fine_status as FineStatus))}`
+                            : ''}
+                          {incident.claim_status
+                            ? ` · ${t('Claim')} ${t(claimStatusLabel(incident.claim_status as ClaimStatus))}`
+                            : ''}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <h3 className="font-medium">{t('Cancelled incidents')}</h3>
+                  {driver.separate.cancelled_incidents.length === 0 ? (
+                    <p className="text-muted">{t('No cancelled incidents.')}</p>
+                  ) : (
+                    <ul className="grid gap-1 text-sm">
+                      {driver.separate.cancelled_incidents.map((incident) => (
+                        <li key={incident.id}>
+                          {incident.date} · {incident.place} · {incident.description}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>

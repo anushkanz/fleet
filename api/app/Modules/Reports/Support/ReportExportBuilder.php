@@ -206,6 +206,8 @@ class ReportExportBuilder
         $rows = [];
         $trips = [];
         $cancelled = [];
+        $incidents = [];
+        $cancelledIncidents = [];
         $charts = [];
         foreach ($this->items($report['drivers']) as $driver) {
             $current = $this->row($driver['current']);
@@ -225,6 +227,12 @@ class ReportExportBuilder
             foreach ($this->items($separate['cancelled_trips'] ?? []) as $trip) {
                 $cancelled[] = $this->tripRow($trip, $lookups);
             }
+            foreach ($this->items($entries['incidents'] ?? []) as $incident) {
+                $incidents[] = $this->incidentRow($incident, $lookups);
+            }
+            foreach ($this->items($separate['cancelled_incidents'] ?? []) as $incident) {
+                $cancelledIncidents[] = $this->incidentRow($incident, $lookups);
+            }
             $charts[] = [
                 'label' => (string) $driver['name'].' trips',
                 'current' => (int) $current['trip_count'],
@@ -243,6 +251,8 @@ class ReportExportBuilder
                 ],
                 ['name' => 'Trips', 'headers' => $this->tripHeaders(), 'rows' => $trips],
                 ['name' => 'Cancelled trips', 'headers' => $this->tripHeaders(), 'rows' => $cancelled],
+                ['name' => 'Incidents', 'headers' => $this->incidentHeaders(), 'rows' => $incidents],
+                ['name' => 'Cancelled incidents', 'headers' => $this->incidentHeaders(), 'rows' => $cancelledIncidents],
             ],
             $charts,
         ];
@@ -590,6 +600,34 @@ class ReportExportBuilder
             $this->driverName($lookups, (string) $trip['driver']),
             (string) $trip['kilometres'],
             $trip['cancelled'] ? 'Yes' : 'No',
+        ];
+    }
+
+    /** @return list<string> */
+    private function incidentHeaders(): array
+    {
+        return ['Date', 'Vehicle', 'Driver', 'Place', 'Description', 'Fine status', 'Fine amount LKR', 'Claim status', 'Cancelled'];
+    }
+
+    /**
+     * @param  array<string, mixed>  $incident
+     * @param  array{vehicles: list<array{id: string|null, registration_number: string, group: array{id: string|null, name: string}}>, groups: list<array{id: string|null, name: string}>, drivers: list<array{id: string|null, name: string}>}  $lookups
+     * @return list<string>
+     */
+    private function incidentRow(array $incident, array $lookups): array
+    {
+        $amount = $incident['fine_amount'] ?? null;
+
+        return [
+            (string) $incident['date'],
+            $this->vehicleName($lookups, (string) $incident['vehicle']),
+            $this->driverName($lookups, (string) $incident['driver']),
+            (string) $incident['place'],
+            (string) $incident['description'],
+            (string) ($incident['fine_status'] ?? ''),
+            $amount === null ? '' : number_format(((int) $amount) / 100, 2, '.', ''),
+            (string) ($incident['claim_status'] ?? ''),
+            $incident['cancelled'] ? 'Yes' : 'No',
         ];
     }
 

@@ -586,6 +586,7 @@ function accountForToken(token) {
 let invoices = [];
 let expenses = [];
 let repairs = [];
+let incidents = [];
 let serviceTypePlans = [];
 let servicePlans = [];
 let serviceRecords = [];
@@ -2096,6 +2097,183 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  if (path === '/incidents' || path.startsWith('/incidents/')) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canEnterTrips(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    if (req.method === 'GET' && path === '/incidents') {
+      const vehicle = url.searchParams.get('vehicle');
+      const listed = vehicle
+        ? incidents.filter((entry) => entry.vehicle.id === vehicle)
+        : incidents;
+      return json(res, 200, { incidents: listed });
+    }
+    const incidentMatch = path.match(/^\/incidents\/([^/]+)$/);
+    if (req.method === 'GET' && incidentMatch) {
+      const incident = incidents.find((entry) => entry.id === incidentMatch[1]);
+      if (!incident) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      return json(res, 200, { incident });
+    }
+    if (req.method === 'POST' && path === '/incidents') {
+      const vehicle = vehicles.find((entry) => entry.id === body.vehicle);
+      const driver = drivers.find((entry) => entry.id === body.driver);
+      if (!vehicle || !driver) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { vehicle: ['Choose a vehicle.'] },
+        });
+      }
+      const fileIds = Array.isArray(body.files) ? body.files : [];
+      const incidentFiles = fileIds
+        .map((id) => files.find((entry) => entry.id === id))
+        .filter(Boolean)
+        .map((file) => ({ id: file.id, original_name: file.original_name }));
+      let fine = null;
+      if (body.fine) {
+        const issuedBy = String(body.fine.issued_by ?? 'police');
+        let supplierName = issuedBy === 'court' ? 'Court' : 'Police';
+        if (issuedBy === 'other') {
+          const named = listItem('suppliers', body.fine.supplier);
+          supplierName = named?.name ?? String(body.fine.supplier_name ?? 'Other party');
+        }
+        const photo = files.find((entry) => entry.id === body.fine.photo);
+        fine = {
+          amount: Number(body.fine.amount ?? 0),
+          issued_by: issuedBy,
+          supplier: { id: '01JSUPFINE000000000000000', name: supplierName },
+          photo: {
+            id: photo?.id ?? String(body.fine.photo ?? ''),
+            original_name: photo?.original_name ?? 'fine.pdf',
+          },
+          status: 'open',
+          close_details: null,
+          expense: {
+            id: `01JEXPFINE${String(incidents.length).padStart(16, '0')}`,
+            amount: 0,
+            cancelled: false,
+          },
+        };
+      }
+      const created = {
+        id: `01JINC${String(incidents.length).padStart(20, '0')}`,
+        date: String(body.date ?? ''),
+        vehicle: { id: vehicle.id, registration_number: vehicle.registration_number },
+        driver: { id: driver.id, name: driver.name },
+        place: String(body.place ?? ''),
+        description: String(body.description ?? ''),
+        police_station: String(body.police_station ?? ''),
+        files: incidentFiles,
+        fine,
+        claim: body.claim ? { status: 'open' } : null,
+        cancelled: false,
+        cancellation_reason: null,
+      };
+      incidents = [...incidents, created];
+      return json(res, 201, { incident: created });
+    }
+    const payMatch = path.match(/^\/incidents\/([^/]+)\/fine\/pay$/);
+    if (req.method === 'POST' && payMatch) {
+      const incident = incidents.find((entry) => entry.id === payMatch[1]);
+      if (!incident?.fine) {
+        return json(res, 409, {
+          message: 'This incident has no fine.',
+          code: 'conflict',
+          errors: {},
+        });
+      }
+      incident.fine.status = 'paid';
+      if (incident.fine.expense) incident.fine.expense.amount = incident.fine.amount;
+      return json(res, 200, { incident });
+    }
+    const courtMatch = path.match(/^\/incidents\/([^/]+)\/fine\/court$/);
+    if (req.method === 'POST' && courtMatch) {
+      const incident = incidents.find((entry) => entry.id === courtMatch[1]);
+      if (!incident?.fine) {
+        return json(res, 409, {
+          message: 'This incident has no fine.',
+          code: 'conflict',
+          errors: {},
+        });
+      }
+      incident.fine.status = 'court_appearance_needed';
+      return json(res, 200, { incident });
+    }
+    const closeMatch = path.match(/^\/incidents\/([^/]+)\/fine\/close$/);
+    if (req.method === 'POST' && closeMatch) {
+      const incident = incidents.find((entry) => entry.id === closeMatch[1]);
+      if (!incident?.fine) {
+        return json(res, 409, {
+          message: 'This incident has no fine.',
+          code: 'conflict',
+          errors: {},
+        });
+      }
+      incident.fine.status = 'closed_without_payment';
+      incident.fine.close_details = String(body.details ?? '');
+      return json(res, 200, { incident });
+    }
+    const claimedMatch = path.match(/^\/incidents\/([^/]+)\/claim\/claimed$/);
+    if (req.method === 'POST' && claimedMatch) {
+      const incident = incidents.find((entry) => entry.id === claimedMatch[1]);
+      if (!incident?.claim) {
+        return json(res, 409, {
+          message: 'This incident has no claim.',
+          code: 'conflict',
+          errors: {},
+        });
+      }
+      incident.claim.status = 'claimed';
+      return json(res, 200, { incident });
+    }
+    const claimPaidMatch = path.match(/^\/incidents\/([^/]+)\/claim\/paid$/);
+    if (req.method === 'POST' && claimPaidMatch) {
+      const incident = incidents.find((entry) => entry.id === claimPaidMatch[1]);
+      if (!incident?.claim) {
+        return json(res, 409, {
+          message: 'This incident has no claim.',
+          code: 'conflict',
+          errors: {},
+        });
+      }
+      incident.claim.status = 'got_paid';
+      return json(res, 200, { incident });
+    }
+    const refuseMatch = path.match(/^\/incidents\/([^/]+)\/claim\/refuse$/);
+    if (req.method === 'POST' && refuseMatch) {
+      const incident = incidents.find((entry) => entry.id === refuseMatch[1]);
+      if (!incident?.claim) {
+        return json(res, 409, {
+          message: 'This incident has no claim.',
+          code: 'conflict',
+          errors: {},
+        });
+      }
+      incident.claim.status = 'refused';
+      return json(res, 200, { incident });
+    }
+    const cancelMatch = path.match(/^\/incidents\/([^/]+)\/cancel$/);
+    if (req.method === 'POST' && cancelMatch) {
+      const incident = incidents.find((entry) => entry.id === cancelMatch[1]);
+      if (!incident) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      incident.cancelled = true;
+      incident.cancellation_reason = String(body.reason ?? '');
+      if (incident.fine?.expense) incident.fine.expense.cancelled = true;
+      return json(res, 200, { incident });
+    }
+  }
+
   if (path === '/repairs' || path.startsWith('/repairs/')) {
     if (!token) {
       return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
@@ -2344,8 +2522,24 @@ const server = http.createServer(async (req, res) => {
               name: reportDriver.name,
               current: { trip_count: 1, kilometres: 40 },
               previous: { trip_count: 0, kilometres: 0 },
-              entries: { trips: [reportTrip] },
-              separate: { cancelled_trips: [] },
+              entries: {
+                trips: [reportTrip],
+                incidents: [
+                  {
+                    id: '01JINCREPORT000000000000',
+                    date: '2026-12-12',
+                    vehicle: reportVehicle.id,
+                    driver: reportDriver.id,
+                    place: 'Galle Road',
+                    description: 'Minor bump',
+                    fine_status: 'open',
+                    fine_amount: 250000,
+                    claim_status: 'open',
+                    cancelled: false,
+                  },
+                ],
+              },
+              separate: { cancelled_trips: [], cancelled_incidents: [] },
             },
           ],
         },

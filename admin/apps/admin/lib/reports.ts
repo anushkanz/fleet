@@ -106,13 +106,26 @@ export type GroupsReport = {
 
 export type DriverFigures = { trip_count: number; kilometres: number };
 
+export type IncidentEntry = {
+  id: string;
+  date: string;
+  vehicle: string;
+  driver: string;
+  place: string;
+  description: string;
+  fine_status: string | null;
+  fine_amount: number | null;
+  claim_status: string | null;
+  cancelled: boolean;
+};
+
 export type DriverReportRow = {
   id: string;
   name: string;
   current: DriverFigures;
   previous: DriverFigures;
-  entries: { trips: TripEntry[] };
-  separate: { cancelled_trips: TripEntry[] };
+  entries: { trips: TripEntry[]; incidents: IncidentEntry[] };
+  separate: { cancelled_trips: TripEntry[]; cancelled_incidents: IncidentEntry[] };
 };
 
 export type DriversReport = {
