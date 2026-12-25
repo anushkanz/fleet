@@ -151,6 +151,7 @@ export type ReportSearch = {
   group?: string;
   driver?: string;
   open?: string;
+  exported?: string;
 };
 
 export const summaryFigureRows: {

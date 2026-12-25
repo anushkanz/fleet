@@ -1,5 +1,6 @@
 import { ApiError } from '@fleet/api-client';
 import { staffApi } from '@/lib/api';
+import type { ReportExport } from '@/lib/report-exports';
 import {
   apiReportPath,
   periodFromSearch,
@@ -10,6 +11,12 @@ import {
 export async function loadLookups(): Promise<ReportLookups> {
   const api = await staffApi();
   return api<ReportLookups>('GET', '/reports/lookups');
+}
+
+export async function loadExports(): Promise<ReportExport[]> {
+  const api = await staffApi();
+  const { exports } = await api<{ exports: ReportExport[] }>('GET', '/reports/exports');
+  return exports;
 }
 
 export async function loadReport<T>(

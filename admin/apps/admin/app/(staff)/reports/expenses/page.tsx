@@ -14,8 +14,9 @@ import { readUser } from '@/lib/session';
 import { ScreenHeading } from '../../../screen-heading';
 import { ReportChart } from '../chart';
 import { ExpenseEntries } from '../entries';
+import { ReportExportPanel } from '../export-panel';
 import { ReportFilters } from '../filters';
-import { loadLookups, loadReport } from '../load';
+import { loadExports, loadLookups, loadReport } from '../load';
 import { ReportNav } from '../nav';
 
 export default async function ExpenseReportsPage({
@@ -34,9 +35,10 @@ export default async function ExpenseReportsPage({
     group: search.group,
     driver: search.driver,
   };
-  const [lookups, loaded] = await Promise.all([
+  const [lookups, loaded, exports] = await Promise.all([
     loadLookups(),
     loadReport<ExpensesReport>('/reports/expenses', search),
+    loadExports(),
   ]);
   const href = (open: string) => `/reports/expenses?${reportQuery(period, { ...filters, open })}`;
 
@@ -194,6 +196,14 @@ export default async function ExpenseReportsPage({
           </section>
         </>
       )}
+      <ReportExportPanel
+        report="expenses"
+        period={period}
+        filters={filters}
+        returnTo="/reports/expenses"
+        exports={exports}
+        exported={search.exported}
+      />
     </main>
   );
 }

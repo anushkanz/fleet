@@ -8,7 +8,7 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 | --- | --- | --- |
 | Super admin | Everything an administrator can, and manage administrators | Change trips or expenses |
 | Administrator | Users, permissions, lists, settings | Change trips or expenses |
-| Transport manager | Vehicles, drivers, jobs, trips, fuel, repairs, documents, expenses; review expenses; close months; view reports | Change the history |
+| Transport manager | Vehicles, drivers, jobs, trips, fuel, repairs, documents, expenses; review expenses; close months; view and export reports | Change the history |
 | Clerk | Enter trips, fuel, expenses, invoices and repairs; correct them until reviewed | Assign jobs, change vehicles, review expenses |
 | Senior manager | View and export reports, open invoices, see the history | Change records |
 
@@ -150,6 +150,12 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - An expense is unreviewed until the first review is done and, when the second review step was on, until the second review is done.
 - Missing invoices are shown separately. Reports also show the expense total with invoice, the expense total without invoice, and the difference.
 - A total equals the sum of the entries behind it.
+- A senior manager and a transport manager may export every report to Excel and PDF. A clerk, a super admin and an administrator may not.
+- An export includes the report figures and the entries and invoices behind each total.
+- The person exporting chooses whether to include charts.
+- Every export runs in the background.
+- When an export is ready, the person can download it on the Reports screen and also receives an email.
+- Every export is kept for 30 days.
 
 ## Records
 

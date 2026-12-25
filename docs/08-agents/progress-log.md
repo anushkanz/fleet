@@ -48,3 +48,4 @@ One line per merged issue.
 | 2026-12-25 | #41 | Encrypted daily backups, restore script and logged restore test |
 | 2026-12-25 | #38 | Report figures API for fleet, vehicle, group, driver and expense reports |
 | 2026-12-25 | #39 | Report screens with graphs, tables and entries behind each total |
+| 2026-12-25 | #40 | Excel and PDF report export in the background, with download and email |

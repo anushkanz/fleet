@@ -1,6 +1,6 @@
 # Reports
 
-Report figures and screens for a senior manager and a transport manager.
+Report figures, screens and exports for a senior manager and a transport manager.
 
 | Method | Path | Who | Purpose |
 | --- | --- | --- | --- |
@@ -11,6 +11,10 @@ Report figures and screens for a senior manager and a transport manager.
 | `GET` | `/api/v1/reports/groups` | `reports.view` | The same figures for each vehicle group |
 | `GET` | `/api/v1/reports/drivers` | `reports.view` | Trip count and kilometres for each driver |
 | `GET` | `/api/v1/reports/expenses` | `reports.view` | Expense totals by category |
+| `POST` | `/api/v1/reports/exports` | `reports.export` | Queue an Excel or PDF export. The file is written in the background |
+| `GET` | `/api/v1/reports/exports` | `reports.export` | List this person's exports |
+| `GET` | `/api/v1/reports/exports/{id}` | `reports.export` | Read one of this person's exports |
+| `GET` | `/api/v1/reports/exports/{id}/file` | `reports.export` | Download a ready export |
 
 - Query: `from` and `to` are required Asia/Colombo dates. Optional filters: `vehicle`, `group`, `driver`.
 - The previous period is the same number of days immediately before `from`.
@@ -21,6 +25,18 @@ Report figures and screens for a senior manager and a transport manager.
 - Main totals use reviewed expenses and records that are not cancelled. Cancelled trips, fills and expenses, and unreviewed expenses, are listed separately.
 - Missing invoices are listed separately. Each report also returns the entries behind its totals.
 - A clerk, a super admin and an administrator cannot read these routes.
+
+## Export
+
+- A senior manager and a transport manager may export. A clerk, a super admin and an administrator may not.
+- Body: `report` (`fleet`, `vehicles`, `vehicle`, `groups`, `drivers` or `expenses`), `format` (`xlsx` or `pdf`), `include_charts`, `from` and `to`. Optional filters: `vehicle`, `group`, `driver`. A vehicle report needs `vehicle`.
+- Every export is queued. The API answers `202`.
+- The file includes the report figures and the entries and invoices behind each total.
+- When charts are included, the Excel file has a Charts sheet and the PDF draws the same comparisons.
+- When the file is ready, the person can download it and receives an email with a link to Reports.
+- Each person lists and downloads only their own exports.
+- `fleet:purge-report-exports` runs daily. After 30 days the file is removed and the export is marked expired.
+- Starting an export is written in the change history.
 
 ## Screens
 
@@ -36,4 +52,4 @@ Report figures and screens for a senior manager and a transport manager.
 - Each report shows a graph, a table, and the previous period.
 - A total opens the entries behind it. A senior manager can open an invoice from that list.
 - A senior manager can view reports and cannot change records.
-- Excel and PDF export belong to the next issue.
+- Each report screen can start an Excel or PDF export, with or without charts, and lists that person's exports for download.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Report export: a senior manager and a transport manager can export every report to Excel or PDF, with or without charts. Every export runs in the background, includes the figures and the entries and invoices behind each total, can be downloaded on Reports, also sends an email, and is kept for 30 days (#40).
 - Report screens: a senior manager and a transport manager can view fleet, vehicle, group, driver and expense reports with graphs and tables. A total opens the entries and invoices behind it. A senior manager can view and cannot change records (#39).
 - Report figures: a senior manager and a transport manager can read fleet, vehicle, group, driver and expense reports for any Asia/Colombo period, compared with the previous period. Totals count fuel once from the linked expense, show fill cost and price per litre separately, and keep cancelled records and unreviewed expenses out of the main totals (#38).
 - Backups: at 02:00 Asia/Colombo the system writes an encrypted backup of the database and uploaded files, keeps copies for 30 days, and a system administrator can restore. A restore test is logged. Live R2 waits until deploy is enabled (#41).
