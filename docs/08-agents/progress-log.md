@@ -53,3 +53,4 @@ One line per merged issue.
 | 2026-12-25 | #43 | Go-live checklist, 10-vehicle pilot plan and staff user guide |
 | 2026-12-25 | #46 | Coupon fills store a number or code. Coupon stock waits until suppliers are chosen |
 | 2026-12-25 | #48 | Driver leave or not working flag. Assignment blocked while set. Overtime and allowances wait |
+| 2026-12-25 | #49 | A vehicle leaving the fleet is cancelled with a reason. Hire and donor details wait |
