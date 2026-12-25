@@ -70,6 +70,10 @@ class AssignmentCheck
             throw new ConflictHttpException('This driver has an expired licence.');
         }
 
+        if ($driver->not_working) {
+            throw new ConflictHttpException('This driver is on leave or not working.');
+        }
+
         if ($this->booked('vehicle_id', $vehicle->id, $plannedStart, $plannedEnd, $ignore)) {
             throw new ConflictHttpException('This vehicle is already booked.');
         }

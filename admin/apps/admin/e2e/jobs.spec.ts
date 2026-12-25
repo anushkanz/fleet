@@ -61,6 +61,11 @@ test('a transport manager can assign, change and cancel a job from the calendar'
   await expect(page.getByRole('link', { name: 'By vehicle' })).toBeVisible();
   await page.getByRole('link', { name: 'By driver' }).click();
   await expect(page.getByRole('link', { name: 'By driver' })).toBeVisible();
+  const driverLeave = page.getByRole('listitem').filter({ hasText: 'Nimal Perera' });
+  await driverLeave.getByRole('button', { name: 'Mark on leave' }).click();
+  await expect(driverLeave.getByText('On leave or not working')).toBeVisible();
+  await driverLeave.getByRole('button', { name: 'Mark working' }).click();
+  await expect(driverLeave.getByRole('button', { name: 'Mark on leave' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Assign job' }).click();
   await expect(page.getByRole('heading', { name: 'Assign job' })).toBeVisible();

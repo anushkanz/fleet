@@ -23,6 +23,7 @@ export type Driver = {
   licence_expiry: string;
   cancelled: boolean;
   cancellation_reason: string | null;
+  not_working: boolean;
 };
 
 export type JobActionState = {
@@ -132,6 +133,7 @@ export function vehicleNotes(vehicle: Vehicle, documents: VehicleDocument[]): st
 export function driverNotes(driver: Driver, today = colomboToday()): string[] {
   const notes: string[] = [];
   if (driver.cancelled) notes.push('This driver is cancelled.');
+  if (driver.not_working) notes.push('This driver is on leave or not working.');
   if (driver.licence_expiry < today) notes.push('This driver has an expired licence.');
   return notes;
 }

@@ -5,6 +5,7 @@ namespace App\Modules\Drivers\Http;
 use App\Modules\Access\Enums\StaffPermission;
 use App\Modules\Drivers\Actions\CancelDriver;
 use App\Modules\Drivers\Actions\CreateDriver;
+use App\Modules\Drivers\Actions\SetDriverWorking;
 use App\Modules\Drivers\Actions\UpdateDriver;
 use App\Modules\Drivers\Models\Driver;
 use Illuminate\Http\JsonResponse;
@@ -58,6 +59,20 @@ class DriverController
         return response()->json(['driver' => $this->payload($action->handle($driver, $validated['reason']))]);
     }
 
+    public function markNotWorking(Request $request, Driver $driver, SetDriverWorking $action): JsonResponse
+    {
+        abort_unless($request->user()?->can(StaffPermission::DriversManage->value), 403);
+
+        return response()->json(['driver' => $this->payload($action->handle($driver, true))]);
+    }
+
+    public function markWorking(Request $request, Driver $driver, SetDriverWorking $action): JsonResponse
+    {
+        abort_unless($request->user()?->can(StaffPermission::DriversManage->value), 403);
+
+        return response()->json(['driver' => $this->payload($action->handle($driver, false))]);
+    }
+
     /** @return array{name: string, contact_details: string, licence_number: string, licence_classes: array<int|string, string>, licence_expiry: string} */
     private function validated(Request $request): array
     {
@@ -94,6 +109,7 @@ class DriverController
             'name' => $driver->name,
             'cancelled' => $driver->isCancelled(),
             'cancellation_reason' => $driver->cancellation_reason,
+            'not_working' => $driver->not_working,
         ];
 
         if (! $personal) {

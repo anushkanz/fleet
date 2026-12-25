@@ -30,7 +30,7 @@ The Documents and History menu items open a page that says the screen is being b
 ## Daily work
 
 - A clerk and a transport manager enter trips, fuel, repairs, invoices and expenses.
-- A transport manager assigns jobs, reviews trips and expenses, and closes a month after every expense in that month is reviewed.
+- A transport manager assigns jobs, marks a driver on leave or not working, reviews trips and expenses, and closes a month after every expense in that month is reviewed.
 - A senior manager reads reports, opens invoices from a total, sees later changes on Months, and exports Excel or PDF.
 - A super admin and an administrator manage users, lists and settings. They do not change trips or expenses.
 

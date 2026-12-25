@@ -92,7 +92,11 @@ it('shows why a vehicle or driver is blocked or needs a warning', () => {
     licence_expiry: '2026-12-23',
     cancelled: false,
     cancellation_reason: null,
+    not_working: false,
   };
   expect(driverNotes(driver, '2026-12-24')).toEqual(['This driver has an expired licence.']);
   expect(driverNotes({ ...driver, licence_expiry: '2026-12-24' }, '2026-12-24')).toEqual([]);
+  expect(
+    driverNotes({ ...driver, licence_expiry: '2026-12-24', not_working: true }, '2026-12-24'),
+  ).toEqual(['This driver is on leave or not working.']);
 });

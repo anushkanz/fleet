@@ -74,6 +74,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('drivers/{driver}', [DriverController::class, 'show']);
     Route::patch('drivers/{driver}', [DriverController::class, 'update']);
     Route::post('drivers/{driver}/cancel', [DriverController::class, 'cancel']);
+    Route::post('drivers/{driver}/not-working', [DriverController::class, 'markNotWorking']);
+    Route::post('drivers/{driver}/working', [DriverController::class, 'markWorking']);
     Route::get('jobs', [JobController::class, 'index']);
     Route::post('jobs', [JobController::class, 'store']);
     Route::get('jobs/{job}', [JobController::class, 'show']);

@@ -22,6 +22,7 @@ class CreateDriver
                 'licence_number' => $input['licence_number'],
                 'licence_classes' => array_values($input['licence_classes']),
                 'licence_expiry' => $input['licence_expiry'],
+                'not_working' => false,
             ]);
 
             $this->history->handle('driver', (string) $driver->ulid, 'created', null, $this->snapshot($driver));
@@ -39,6 +40,7 @@ class CreateDriver
             'licence_number' => $driver->licence_number,
             'licence_classes' => $driver->licence_classes,
             'licence_expiry' => $driver->licence_expiry->toDateString(),
+            'not_working' => $driver->not_working,
             'cancelled' => $driver->isCancelled(),
         ];
     }

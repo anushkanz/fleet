@@ -252,6 +252,8 @@ function permissionMatrix(array $ids): array
         permissionCase('GET api/v1/drivers/{driver}', 'GET', '/api/v1/drivers/'.$ids['driver'], $entry),
         permissionCase('PATCH api/v1/drivers/{driver}', 'PATCH', '/api/v1/drivers/'.$ids['driver'], $manager),
         permissionCase('POST api/v1/drivers/{driver}/cancel', 'POST', '/api/v1/drivers/'.$ids['driver'].'/cancel', $manager),
+        permissionCase('POST api/v1/drivers/{driver}/not-working', 'POST', '/api/v1/drivers/'.$ids['driver'].'/not-working', $manager),
+        permissionCase('POST api/v1/drivers/{driver}/working', 'POST', '/api/v1/drivers/'.$ids['driver'].'/working', $manager),
         permissionCase('GET api/v1/jobs', 'GET', '/api/v1/jobs', $entry),
         permissionCase('POST api/v1/jobs', 'POST', '/api/v1/jobs', $manager),
         permissionCase('GET api/v1/jobs/{job}', 'GET', '/api/v1/jobs/'.$ids['job'], $entry),

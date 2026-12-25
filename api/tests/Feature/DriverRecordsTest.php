@@ -46,6 +46,7 @@ it('lets a transport manager keep a driver with the required fields', function (
         ->assertJsonPath('driver.licence_classes', ['B', 'C'])
         ->assertJsonPath('driver.licence_expiry', '2027-06-30')
         ->assertJsonPath('driver.cancelled', false)
+        ->assertJsonPath('driver.not_working', false)
         ->assertJsonMissingPath('driver.email')
         ->assertJsonMissingPath('driver.password');
 
@@ -138,6 +139,7 @@ it('lets a clerk read driver names without personal details and stops them chang
         ->assertOk()
         ->assertJsonPath('drivers.0.id', $id)
         ->assertJsonPath('drivers.0.name', 'Nimal Perera')
+        ->assertJsonPath('drivers.0.not_working', false)
         ->assertJsonMissingPath('drivers.0.contact_details')
         ->assertJsonMissingPath('drivers.0.licence_number');
     $this->getJson('/api/v1/drivers/'.$id)
@@ -149,6 +151,50 @@ it('lets a clerk read driver names without personal details and stops them chang
     $this->patchJson('/api/v1/drivers/'.$id, driverPayload())->assertForbidden();
     $this->postJson('/api/v1/drivers/'.$id.'/cancel', ['reason' => 'No'])->assertForbidden();
 });
+
+it('lets a transport manager mark a driver on leave or not working and then working again', function () {
+    driversActor(StaffRole::TransportManager);
+    $id = $this->postJson('/api/v1/drivers', driverPayload())->json('driver.id');
+
+    $this->postJson('/api/v1/drivers/'.$id.'/not-working')
+        ->assertOk()
+        ->assertJsonPath('driver.not_working', true);
+
+    $this->postJson('/api/v1/drivers/'.$id.'/not-working')->assertStatus(409);
+
+    $this->postJson('/api/v1/drivers/'.$id.'/working')
+        ->assertOk()
+        ->assertJsonPath('driver.not_working', false);
+
+    $this->postJson('/api/v1/drivers/'.$id.'/working')->assertStatus(409);
+
+    expect(HistoryEntry::query()->where('record_type', 'driver')->where('record_id', $id)->orderBy('id')->pluck('action')->all())
+        ->toBe(['created', 'not_working', 'working']);
+});
+
+it('refuses to mark a cancelled driver on leave or working', function () {
+    driversActor(StaffRole::TransportManager);
+    $id = $this->postJson('/api/v1/drivers', driverPayload())->json('driver.id');
+    $this->postJson('/api/v1/drivers/'.$id.'/cancel', ['reason' => 'Left the organisation'])->assertOk();
+
+    $this->postJson('/api/v1/drivers/'.$id.'/not-working')->assertStatus(409);
+    $this->postJson('/api/v1/drivers/'.$id.'/working')->assertStatus(409);
+});
+
+it('stops a clerk and every other role except the transport manager from marking leave', function (StaffRole $role) {
+    driversActor(StaffRole::TransportManager);
+    $id = $this->postJson('/api/v1/drivers', driverPayload())->json('driver.id');
+
+    driversActor($role);
+
+    $this->postJson('/api/v1/drivers/'.$id.'/not-working')->assertForbidden();
+    $this->postJson('/api/v1/drivers/'.$id.'/working')->assertForbidden();
+})->with([
+    StaffRole::Clerk,
+    StaffRole::SuperAdmin,
+    StaffRole::Administrator,
+    StaffRole::SeniorManager,
+]);
 
 it('asks a signed-out visitor to sign in', function () {
     $this->getJson('/api/v1/drivers')->assertUnauthorized();

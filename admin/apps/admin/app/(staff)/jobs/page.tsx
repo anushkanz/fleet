@@ -15,6 +15,7 @@ import { canOpen } from '@/lib/menu';
 import { readUser } from '@/lib/session';
 import type { Vehicle } from '@/lib/vehicles';
 import { ScreenHeading } from '../../screen-heading';
+import { DriverLeave } from './driver-leave';
 
 export default async function JobsPage({
   searchParams,
@@ -137,6 +138,7 @@ export default async function JobsPage({
           </table>
         </div>
       )}
+      <DriverLeave drivers={drivers} />
     </main>
   );
 }

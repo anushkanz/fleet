@@ -44,7 +44,9 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - A vehicle that is under repair, already booked, or has expired insurance or revenue licence cannot be assigned.
 - A vehicle with no current insurance or revenue licence can be assigned. The transport manager sees a warning and must confirm. The same person confirms. There is no second approver.
 - A disposed vehicle, a cancelled vehicle, or a cancelled driver can be assigned. The transport manager sees a warning and must confirm.
-- A driver licence that is expired cannot be assigned. A driver who is already booked cannot be assigned.
+- A driver licence that is expired cannot be assigned. A driver who is already booked cannot be assigned. A driver marked on leave or not working cannot be assigned.
+- For now a transport manager only adds or removes whether a driver is on leave or not working. Driver leave dates stay in a separate system. Overtime and allowances wait for a later change.
+- A driver marked on leave or not working can be marked working again. A cancelled driver cannot be marked. Drivers are never deleted.
 - If one job ends at the same time another starts, that is not a double-booking.
 - Planned start and end are dates with times. Times are stored in UTC. Business time is Asia/Colombo.
 - One office, one project. The transport manager assigns directly. Warning confirmation is not a second approval step.

@@ -200,6 +200,13 @@ it('blocks under repair, expired documents, expired licences and overlapping boo
     $this->postJson('/api/v1/jobs', jobPayload($expiredLicence))->assertStatus(409)
         ->assertJsonPath('message', 'This driver has an expired licence.');
 
+    $onLeave = jobsReadyPair('WP CAB-7778');
+    $this->postJson('/api/v1/drivers/'.$onLeave['driver'].'/not-working')->assertOk();
+    $this->postJson('/api/v1/jobs', jobPayload($onLeave))->assertStatus(409)
+        ->assertJsonPath('message', 'This driver is on leave or not working.');
+    $this->postJson('/api/v1/drivers/'.$onLeave['driver'].'/working')->assertOk();
+    $this->postJson('/api/v1/jobs', jobPayload($onLeave))->assertCreated();
+
     $validToday = jobsReadyPair('WP CAB-6666', '2026-12-24');
     $this->postJson('/api/v1/jobs', jobPayload($validToday))->assertCreated();
 });
