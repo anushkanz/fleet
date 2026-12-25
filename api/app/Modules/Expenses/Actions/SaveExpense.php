@@ -10,6 +10,7 @@ use App\Modules\Expenses\Support\ExpenseLookups;
 use App\Modules\History\Actions\RecordHistory;
 use App\Modules\Lists\Enums\ListName;
 use App\Modules\Lists\Models\Setting;
+use App\Modules\Months\Support\MonthLock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
@@ -19,14 +20,16 @@ class SaveExpense
     public function __construct(
         private readonly RecordHistory $history,
         private readonly ExpenseLookups $lookups,
+        private readonly MonthLock $months,
     ) {}
 
     /**
      * @param  array{date: string, vehicle: string, category: string, description: string, amount: int, supplier: string, invoice?: string|null}  $input
      */
-    public function create(array $input, User $user, bool $recordHistory = true, bool $checkTotal = true): Expense
+    public function create(array $input, User $user, bool $recordHistory = true, bool $checkTotal = true, ?string $reason = null, bool $skipMonthLock = false): Expense
     {
-        $write = function () use ($input, $user, $recordHistory, $checkTotal): Expense {
+        $write = function () use ($input, $user, $recordHistory, $checkTotal, $reason, $skipMonthLock): Expense {
+            $lock = $skipMonthLock ? ['reason' => null, 'months' => []] : $this->months->guard($user, [$input['date']], $reason);
             $expense = $this->write(new Expense, $input);
             $expense->forceFill([
                 'entered_by_user_id' => $user->id,
@@ -37,8 +40,9 @@ class SaveExpense
             }
             $expense->load(['vehicle', 'category', 'supplier', 'invoice', 'enteredBy', 'reviewedBy', 'secondReviewedBy']);
             if ($recordHistory) {
-                $this->history->handle('expense', (string) $expense->ulid, 'created', null, $this->snapshot($expense));
+                $this->history->handle('expense', (string) $expense->ulid, 'created', null, $this->snapshot($expense), $lock['reason']);
             }
+            $this->months->listChange($user, $lock['months'], 'expense', (string) $expense->ulid, 'created', $lock['reason']);
 
             return $expense;
         };
@@ -49,12 +53,13 @@ class SaveExpense
     /**
      * @param  array{date: string, vehicle: string, category: string, description: string, amount: int, supplier: string, invoice?: string|null}  $input
      */
-    public function update(Expense $expense, array $input, User $user, bool $recordHistory = true, bool $checkTotal = true): Expense
+    public function update(Expense $expense, array $input, User $user, bool $recordHistory = true, bool $checkTotal = true, ?string $reason = null, bool $skipMonthLock = false): Expense
     {
-        $write = function () use ($expense, $input, $user, $recordHistory, $checkTotal): Expense {
+        $write = function () use ($expense, $input, $user, $recordHistory, $checkTotal, $reason, $skipMonthLock): Expense {
             $expense = Expense::query()->whereKey($expense->id)->lockForUpdate()->firstOrFail();
             $expense->load(['vehicle', 'category', 'supplier', 'invoice.file', 'enteredBy', 'reviewedBy', 'secondReviewedBy']);
             $this->assertEditable($expense, $user);
+            $lock = $skipMonthLock ? ['reason' => null, 'months' => []] : $this->months->guard($user, [$expense->expense_date->toDateString(), $input['date']], $reason);
 
             $old = $this->snapshot($expense);
             $expense = $this->write($expense, $input);
@@ -63,8 +68,9 @@ class SaveExpense
             }
             $expense->load(['vehicle', 'category', 'supplier', 'invoice.file', 'enteredBy', 'reviewedBy', 'secondReviewedBy']);
             if ($recordHistory) {
-                $this->history->handle('expense', (string) $expense->ulid, 'updated', $old, $this->snapshot($expense));
+                $this->history->handle('expense', (string) $expense->ulid, 'updated', $old, $this->snapshot($expense), $lock['reason']);
             }
+            $this->months->listChange($user, $lock['months'], 'expense', (string) $expense->ulid, 'updated', $lock['reason']);
 
             return $expense;
         };
@@ -72,12 +78,13 @@ class SaveExpense
         return DB::transactionLevel() > 0 ? $write() : DB::transaction($write);
     }
 
-    public function cancel(Expense $expense, string $reason, User $user, bool $recordHistory = true): Expense
+    public function cancel(Expense $expense, string $reason, User $user, bool $recordHistory = true, bool $skipMonthLock = false): Expense
     {
-        $write = function () use ($expense, $reason, $user, $recordHistory): Expense {
+        $write = function () use ($expense, $reason, $user, $recordHistory, $skipMonthLock): Expense {
             $expense = Expense::query()->whereKey($expense->id)->lockForUpdate()->firstOrFail();
             $expense->load(['vehicle', 'category', 'supplier', 'invoice.file', 'enteredBy', 'reviewedBy', 'secondReviewedBy']);
             $this->assertEditable($expense, $user);
+            $lock = $skipMonthLock ? ['reason' => $reason, 'months' => []] : $this->months->guard($user, [$expense->expense_date->toDateString()], $reason);
 
             if ($expense->isCancelled()) {
                 throw new ConflictHttpException('This expense is already cancelled.');
@@ -96,6 +103,7 @@ class SaveExpense
             if ($recordHistory) {
                 $this->history->handle('expense', (string) $expense->ulid, 'cancelled', $old, $this->snapshot($expense), $reason);
             }
+            $this->months->listChange($user, $lock['months'], 'expense', (string) $expense->ulid, 'cancelled', $lock['reason']);
 
             return $expense;
         };

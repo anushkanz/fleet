@@ -2,6 +2,7 @@
 
 namespace App\Modules\Fuel\Http;
 
+use App\Models\User;
 use App\Modules\Access\Enums\StaffPermission;
 use App\Modules\Fuel\Actions\SaveFuelRecord;
 use App\Modules\Fuel\Enums\FuelMethod;
@@ -40,14 +41,20 @@ class FuelRecordController
     {
         $this->authorizeFuel($request);
 
-        return response()->json(['fuel' => $this->payload($action->create($this->validated($request)))], 201);
+        $user = $request->user();
+        abort_unless($user instanceof User, 401);
+
+        return response()->json(['fuel' => $this->payload($action->create($this->validated($request), $user))], 201);
     }
 
     public function update(Request $request, FuelRecord $fuel, SaveFuelRecord $action): JsonResponse
     {
         $this->authorizeFuel($request);
 
-        return response()->json(['fuel' => $this->payload($action->update($fuel, $this->validated($request)))]);
+        $user = $request->user();
+        abort_unless($user instanceof User, 401);
+
+        return response()->json(['fuel' => $this->payload($action->update($fuel, $this->validated($request), $user))]);
     }
 
     public function cancel(Request $request, FuelRecord $fuel, SaveFuelRecord $action): JsonResponse
@@ -58,7 +65,10 @@ class FuelRecordController
             'reason' => ['required', 'string', 'max:255'],
         ]);
 
-        return response()->json(['fuel' => $this->payload($action->cancel($fuel, $validated['reason']))]);
+        $user = $request->user();
+        abort_unless($user instanceof User, 401);
+
+        return response()->json(['fuel' => $this->payload($action->cancel($fuel, $validated['reason'], $user))]);
     }
 
     private function authorizeFuel(Request $request): void
@@ -88,6 +98,7 @@ class FuelRecordController
             'card_last_four' => ['nullable', 'string', 'regex:/^\d{4}$/'],
             'supplier' => ['nullable', 'string'],
             'supplier_name' => ['nullable', 'string', 'max:255'],
+            'reason' => ['sometimes', 'nullable', 'string', 'max:255'],
         ]);
 
         $validated['mileage'] = (int) $validated['mileage'];

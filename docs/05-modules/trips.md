@@ -22,6 +22,7 @@ Trip records, mileage rules and the paper book screens.
 - A job on a trip does not have to use the same vehicle and driver.
 - A photo of the paper page is stored as evidence on each trip saved from that page.
 - A saved trip needs review until a transport manager reviews it.
+- After a month is closed, only the transport manager may create, correct or cancel a trip dated in that month, and a reason is required.
 - This API saves one trip at a time. The same `Idempotency-Key` for the same user returns the first saved trip. The same key with a different body is refused.
 - A clerk and a transport manager can list, create and correct trips. A clerk can read vehicles, driver names and jobs, and cannot change them. Driver contact and licence details stay hidden from a clerk.
 - A super admin, an administrator and a senior manager cannot change trips.

@@ -98,6 +98,13 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - When a fuel fill is cancelled, its expense is cancelled with the same reason.
 - The transport manager reviews expenses now. Reviewing is a separate permission, so a higher manager can take it over later.
 - After a month is closed, a change needs a reason and is shown to senior managers.
+- A month is a calendar month in Asia/Colombo, from the first day to the last day.
+- Closing a month covers expenses, invoices, trips and fuel.
+- Every expense in that month must be reviewed before the month can be closed. Cancelled expenses are left out. When the second review step was on for an expense, that second review must also be done.
+- After close, only the transport manager may still change a trip, fuel fill, invoice or expense dated in that month, and a reason is required.
+- A new record dated in a closed month can still be saved by the transport manager, with a reason.
+- The transport manager can reopen a closed month. After reopen, the usual entry rules apply again.
+- Later changes in a closed month are listed for senior managers.
 
 ## Reminders
 

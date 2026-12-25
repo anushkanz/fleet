@@ -26,6 +26,7 @@ export async function saveTripLineAction(input: {
   job?: string;
   mismatch_reason?: string;
   photo?: string;
+  reason?: string;
   idempotencyKey: string;
 }): Promise<TripLineResult> {
   try {
@@ -44,6 +45,7 @@ export async function saveTripLineAction(input: {
         job: input.job || null,
         mismatch_reason: input.mismatch_reason || null,
         photo: input.photo || null,
+        reason: input.reason || null,
       },
       { 'Idempotency-Key': input.idempotencyKey },
     );
@@ -80,6 +82,7 @@ export async function updateTripAction(
       job: String(form.get('job') ?? '') || null,
       mismatch_reason: String(form.get('mismatch_reason') ?? '') || null,
       photo: String(form.get('photo') ?? '') || null,
+      reason: String(form.get('reason') ?? '').trim() || null,
     });
   } catch (error) {
     if (error instanceof ApiError) return error.message;

@@ -29,7 +29,14 @@ it('shows every role only the screens the business rules allow', () => {
     'Invoices',
     'Help',
   ]);
-  expect(labels('senior_manager')).toEqual(['Home', 'Invoices', 'Reports', 'History', 'Help']);
+  expect(labels('senior_manager')).toEqual([
+    'Home',
+    'Invoices',
+    'Months',
+    'Reports',
+    'History',
+    'Help',
+  ]);
 });
 
 it('does not let a clerk open users, or a senior manager change records', () => {

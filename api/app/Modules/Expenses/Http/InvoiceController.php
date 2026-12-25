@@ -100,6 +100,7 @@ class InvoiceController
             'expenses' => ['sometimes', 'array'],
             'expenses.*' => ['string'],
             'repair' => ['sometimes', 'nullable', 'string'],
+            'reason' => ['sometimes', 'nullable', 'string', 'max:255'],
         ]);
 
         $validated['total'] = (int) $validated['total'];

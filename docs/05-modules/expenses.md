@@ -22,6 +22,7 @@ Invoice and expense records.
 - Same supplier, invoice number and amount: the invoice is saved and `warnings` includes `duplicate`.
 - Review is on each expense. An expense that is still Invoice missing can be reviewed.
 - A clerk can correct an expense until it is reviewed. A clerk can correct an invoice until any of its expenses is reviewed. A transport manager can still change it after review.
+- After a month is closed, only the transport manager may create, correct or cancel an expense or invoice dated in that month, and a reason is required.
 - When the second review step is on, it applies to new expenses only. The transport manager does both reviews. The same person may enter and review.
 - A senior manager can open invoices and cannot change invoices or expenses. A super admin and an administrator cannot use these routes.
 - A clerk and a transport manager can read expense categories and suppliers.

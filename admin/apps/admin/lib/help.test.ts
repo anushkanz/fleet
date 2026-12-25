@@ -23,6 +23,7 @@ it('loads every help article from docs/help', () => {
   expect(articleForScreen('/expenses/{id}')?.id).toBe('expenses');
   expect(articleForScreen('/repairs')?.id).toBe('repairs');
   expect(articleForScreen('/repairs/{id}')?.id).toBe('repairs');
+  expect(articleForScreen('/months')?.id).toBe('months');
   expect(articleForScreen('/')?.id).toBe('home');
 });
 

@@ -2,10 +2,12 @@
 
 namespace App\Modules\Fuel\Actions;
 
+use App\Models\User;
 use App\Modules\Fuel\Enums\FuelMethod;
 use App\Modules\Fuel\Models\FuelRecord;
 use App\Modules\Fuel\Support\FuelLitres;
 use App\Modules\History\Actions\RecordHistory;
+use App\Modules\Months\Support\MonthLock;
 use App\Modules\Vehicles\Models\Vehicle;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -16,30 +18,33 @@ class SaveFuelRecord
     public function __construct(
         private readonly RecordHistory $history,
         private readonly LinkFuelExpense $link,
+        private readonly MonthLock $months,
     ) {}
 
     /**
-     * @param  array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null, supplier?: string|null, supplier_name?: string|null}  $input
+     * @param  array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null, supplier?: string|null, supplier_name?: string|null, reason?: string|null}  $input
      */
-    public function create(array $input): FuelRecord
+    public function create(array $input, User $user): FuelRecord
     {
-        return DB::transaction(function () use ($input): FuelRecord {
+        return DB::transaction(function () use ($input, $user): FuelRecord {
+            $lock = $this->months->guard($user, [$input['date']], $input['reason'] ?? null);
             $vehicle = $this->vehicle($input['vehicle']);
             $record = $this->write(new FuelRecord, $input, $vehicle);
             $record->load(['vehicle', 'supplier']);
-            $this->history->handle('fuel', (string) $record->ulid, 'created', null, $this->snapshot($record));
-            $this->link->created($record);
+            $this->history->handle('fuel', (string) $record->ulid, 'created', null, $this->snapshot($record), $lock['reason']);
+            $this->months->listChange($user, $lock['months'], 'fuel', (string) $record->ulid, 'created', $lock['reason']);
+            $this->link->created($record, $lock['reason']);
 
             return $record;
         });
     }
 
     /**
-     * @param  array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null, supplier?: string|null, supplier_name?: string|null}  $input
+     * @param  array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null, supplier?: string|null, supplier_name?: string|null, reason?: string|null}  $input
      */
-    public function update(FuelRecord $record, array $input): FuelRecord
+    public function update(FuelRecord $record, array $input, User $user): FuelRecord
     {
-        return DB::transaction(function () use ($record, $input): FuelRecord {
+        return DB::transaction(function () use ($record, $input, $user): FuelRecord {
             $record = FuelRecord::query()->whereKey($record->id)->lockForUpdate()->firstOrFail();
             $record->load(['vehicle', 'supplier']);
 
@@ -47,20 +52,22 @@ class SaveFuelRecord
                 throw new ConflictHttpException('This fuel record is cancelled.');
             }
 
+            $lock = $this->months->guard($user, [$record->fuel_date->toDateString(), $input['date']], $input['reason'] ?? null);
             $old = $this->snapshot($record);
             $vehicle = $this->vehicle($input['vehicle']);
             $record = $this->write($record, $input, $vehicle);
             $record->load(['vehicle', 'supplier']);
-            $this->history->handle('fuel', (string) $record->ulid, 'updated', $old, $this->snapshot($record));
-            $this->link->updated($record);
+            $this->history->handle('fuel', (string) $record->ulid, 'updated', $old, $this->snapshot($record), $lock['reason']);
+            $this->months->listChange($user, $lock['months'], 'fuel', (string) $record->ulid, 'updated', $lock['reason']);
+            $this->link->updated($record, $lock['reason']);
 
             return $record;
         });
     }
 
-    public function cancel(FuelRecord $record, string $reason): FuelRecord
+    public function cancel(FuelRecord $record, string $reason, User $user): FuelRecord
     {
-        return DB::transaction(function () use ($record, $reason): FuelRecord {
+        return DB::transaction(function () use ($record, $reason, $user): FuelRecord {
             $record = FuelRecord::query()->whereKey($record->id)->lockForUpdate()->firstOrFail();
             $record->load(['vehicle', 'supplier']);
 
@@ -68,6 +75,7 @@ class SaveFuelRecord
                 throw new ConflictHttpException('This fuel record is already cancelled.');
             }
 
+            $lock = $this->months->guard($user, [$record->fuel_date->toDateString()], $reason);
             $this->link->cancelled($record, $reason);
 
             $old = $this->snapshot($record);
@@ -77,6 +85,7 @@ class SaveFuelRecord
             ])->save();
             $record->load(['vehicle', 'supplier']);
             $this->history->handle('fuel', (string) $record->ulid, 'cancelled', $old, $this->snapshot($record), $reason);
+            $this->months->listChange($user, $lock['months'], 'fuel', (string) $record->ulid, 'cancelled', $lock['reason']);
 
             return $record;
         });

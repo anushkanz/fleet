@@ -45,6 +45,7 @@
 | Invoices | `/invoices` | List invoices |
 | Enter invoice | `/invoices/new` | Enter an invoice with split lines and a file |
 | Invoice | `/invoices/{id}` | Open an invoice, its lines and the attached file |
+| Months | `/months` | Close or reopen a month, and see later changes |
 | Help | `/help` | Search the help articles. Each screen has a ? button |
 
 - The session token is kept in an httpOnly cookie. It never reaches browser storage.
@@ -58,6 +59,7 @@
 - Repairs is offered to a transport manager and a clerk. Opening a repair marks the vehicle under repair. The repair page adds a garage bill, closes the repair, or cancels it.
 - Expenses is offered to a transport manager and a clerk. The screen enters an expense and attaches a missing invoice. The expense page shows the invoice beside the entry. A transport manager reviews each expense there. Both the Expenses and Invoices lists can filter records entered and reviewed by the same person.
 - Invoices is offered to a clerk and a senior manager. A clerk enters an invoice with split lines and a file. A senior manager can open invoices.
+- Months is offered to a transport manager and a senior manager. A transport manager closes and reopens a month. Both roles see later changes.
 - There is no Drivers screen. Drivers stay API-only and are chosen on the job and trip screens.
 - Home shows today's jobs, missing invoices and vehicles under repair for a transport manager and a clerk. A transport manager also sees document and licence reminders at 30, 14 and 7 days. A senior manager starts on Reports.
 - The layout works on a phone and a desktop.

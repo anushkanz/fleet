@@ -83,6 +83,11 @@ export function ExpenseForm({
             </option>
           ))}
       </select>
+      <Field
+        label="Reason"
+        name="reason"
+        hint="Needed when the month is closed. Kept in the change history."
+      />
       <Button type="submit" disabled={pending}>
         Save expense
       </Button>

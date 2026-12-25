@@ -30,6 +30,11 @@ export function MissingInvoiceForm({ expenses, today }: { expenses: Expense[]; t
       <Field label="Invoice number" name="number" required />
       <Field label="Invoice date" name="date" type="date" required defaultValue={today} />
       <FileUpload label="Invoice file" name="file" required />
+      <Field
+        label="Reason"
+        name="reason"
+        hint="Needed when the month is closed. Kept in the change history."
+      />
       <Button type="submit" disabled={pending}>
         Save invoice
       </Button>
