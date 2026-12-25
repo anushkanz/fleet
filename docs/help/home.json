@@ -1,7 +1,7 @@
 {
   "id": "home",
   "title": "Home",
-  "summary": "The starting page after sign-in.",
+  "summary": "Today's jobs, reminders, missing invoices and vehicles under repair.",
   "screens": ["/"],
-  "body": "Home shows that you are signed in and the name of your account.\n\nUse the menu to open the screens your role may use. The menu shows only those screens."
+  "body": "Home is the starting page after sign-in, except for a senior manager, who starts on Reports.\n\nA transport manager and a clerk see today's jobs, missing invoices and vehicles under repair. A transport manager also sees reminders for documents and licences at 30, 14 and 7 days.\n\nOpen a job, expense or vehicle from the list when your role may open that screen. Use the menu for the other screens your role may use."
 }

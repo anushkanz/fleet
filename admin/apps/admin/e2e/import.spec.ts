@@ -9,7 +9,9 @@ async function signIn(page: import('@playwright/test').Page, email: string, twoS
     await page.getByLabel('Two-step code').fill('123456');
     await page.getByRole('button', { name: 'Continue' }).click();
   }
-  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: email === 'senior@example.test' ? 'Reports' : 'Home' }),
+  ).toBeVisible();
 }
 
 test('a transport manager can preview, import and undo a vehicle spreadsheet', async ({

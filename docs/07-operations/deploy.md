@@ -62,8 +62,9 @@ PostgreSQL, Redis and the API are not public. The browser talks only to the staf
 3. Run `deploy/server-setup.sh` on the server as root.
 4. GitHub secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`.
 5. A Cloudflare R2 bucket and an email sending account, filled in `/var/www/fleet/shared/.env`.
-6. Repository variable `DEPLOY_ENABLED` set to `true`.
-7. Merge `develop` into `main`.
+6. A separate R2 account for encrypted backups, with keys that cannot delete, and `BACKUP_ENCRYPTION_KEY` in the same `.env`.
+7. Repository variable `DEPLOY_ENABLED` set to `true`.
+8. Merge `develop` into `main`.
 
 ```bash
 scp -r deploy root@SERVER:/root/fleet-deploy
@@ -75,7 +76,7 @@ If Redis on the server has a password, set `REDIS_PASSWORD` as well.
 
 ## After a failed deploy
 
-The previous code is live again. Read the dump name in the deploy log. Restoring the database is a separate, deliberate step: see the backup issue when that work is built.
+The previous code is live again. Read the dump name in the deploy log. Restoring the database and uploaded files is a separate, deliberate step: a system administrator runs `bash scripts/restore-backup.sh` as described in [backups.md](../05-modules/backups.md).
 
 ## Checks
 

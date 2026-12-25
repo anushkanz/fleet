@@ -3,6 +3,7 @@
 namespace App\Modules\Vehicles\Http;
 
 use App\Modules\Access\Enums\StaffPermission;
+use App\Modules\Fuel\Support\FuelLitres;
 use App\Modules\Vehicles\Actions\CancelVehicle;
 use App\Modules\Vehicles\Actions\CreateVehicle;
 use App\Modules\Vehicles\Actions\UpdateVehicle;
@@ -16,7 +17,7 @@ class VehicleController
 {
     public function index(Request $request): JsonResponse
     {
-        abort_unless($request->user()?->can(StaffPermission::VehiclesManage->value), 403);
+        abort_unless($this->canRead($request), 403);
 
         $vehicles = Vehicle::query()
             ->with(['vehicleType', 'vehicleGroup', 'fuelType'])
@@ -30,7 +31,7 @@ class VehicleController
 
     public function show(Request $request, Vehicle $vehicle): JsonResponse
     {
-        abort_unless($request->user()?->can(StaffPermission::VehiclesManage->value), 403);
+        abort_unless($this->canRead($request), 403);
 
         $vehicle->load(['vehicleType', 'vehicleGroup', 'fuelType']);
 
@@ -50,6 +51,7 @@ class VehicleController
             'status' => ['sometimes', Rule::enum(VehicleStatus::class)],
             'tank_size' => ['required', 'integer', 'min:1'],
             'current_mileage' => ['required', 'integer', 'min:0'],
+            'weekly_quota_litres' => ['sometimes', 'nullable', 'numeric', 'gt:0', 'decimal:0,2'],
         ]);
 
         return response()->json(['vehicle' => $this->payload($action->handle($validated))], 201);
@@ -68,6 +70,7 @@ class VehicleController
             'status' => ['required', Rule::enum(VehicleStatus::class)],
             'tank_size' => ['required', 'integer', 'min:1'],
             'current_mileage' => ['required', 'integer', 'min:0'],
+            'weekly_quota_litres' => ['sometimes', 'nullable', 'numeric', 'gt:0', 'decimal:0,2'],
         ]);
 
         return response()->json(['vehicle' => $this->payload($action->handle($vehicle, $validated))]);
@@ -82,6 +85,18 @@ class VehicleController
         ]);
 
         return response()->json(['vehicle' => $this->payload($action->handle($vehicle, $validated['reason']))]);
+    }
+
+    private function canRead(Request $request): bool
+    {
+        $user = $request->user();
+        if ($user === null) {
+            return false;
+        }
+
+        return $user->can(StaffPermission::VehiclesManage->value)
+            || $user->can(StaffPermission::TripsManage->value)
+            || $user->can(StaffPermission::TripsEnter->value);
     }
 
     /** @return array<string, mixed> */
@@ -106,6 +121,7 @@ class VehicleController
             'status' => $vehicle->status->value,
             'tank_size' => $vehicle->tank_size,
             'current_mileage' => $vehicle->current_mileage,
+            'weekly_quota_litres' => $vehicle->weekly_quota_hundredths === null ? null : FuelLitres::format($vehicle->weekly_quota_hundredths),
             'cancelled' => $vehicle->isCancelled(),
             'cancellation_reason' => $vehicle->cancellation_reason,
         ];

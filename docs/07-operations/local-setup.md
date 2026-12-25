@@ -4,7 +4,7 @@ This runs the project on your own computer, without Docker. It takes about 15 mi
 
 GitHub settings for the build loop are in [github-setup.md](github-setup.md).
 
-**What you get today:** the API starts, connects to the database and passes its tests. Roles and permissions can be seeded, a super admin is created from the command line, files stay on the local disk, Horizon can run the queues, the staff app has sign-in, users, lists, settings and help, full-system tests can start the API and staff app together, and the deploy scripts are in the repository. The server is not deployed from this Mac.
+**What you get today:** the API starts, connects to the database and passes its tests. Roles and permissions can be seeded, a super admin is created from the command line, files stay on the local disk, Horizon can run the queues, the staff app has sign-in, users, lists, settings and help, full-system tests can start the API and staff app together, encrypted local backups can be written and restore-tested, and the deploy scripts are in the repository. The server is not deployed from this Mac.
 
 This Mac already has the tools, the `~/TWG/fleet` folder, Node.js 22 and the `fleet` databases. Start at [If this folder already exists](#if-this-folder-already-exists).
 
@@ -101,7 +101,7 @@ composer test
 All tests should pass. Then start the API:
 
 ```bash
-php artisan serve
+composer serve
 ```
 
 Keep the API running, and in other Terminal windows start the queue worker and the scheduler:
@@ -113,15 +113,15 @@ php artisan schedule:work
 
 `schedule:work` records a heartbeat every minute. Until that first heartbeat, health shows `"scheduler":"failed"`. You can record one immediately with `php artisan fleet:scheduler-heartbeat`.
 
-Open http://127.0.0.1:8000/api/v1/health. It should show:
+Open http://127.0.0.1:8100/api/v1/health. It should show:
 
 ```json
 {"status":"ok","checks":{"database":"ok","redis":"ok","scheduler":"ok"}}
 ```
 
-Press Ctrl+C to stop each process. The address http://127.0.0.1:8000 on its own shows "Not found", which is correct: there are no pages in the API. The Horizon dashboard is closed; failed jobs are listed through the API.
+Press Ctrl+C to stop each process. The address http://127.0.0.1:8100 on its own shows "Not found", which is correct: there are no pages in the API. The Horizon dashboard is closed; failed jobs are listed through the API.
 
-If the Jewellery ERP is already using port 8000, start fleet with `php artisan serve --port=8010` and use 8010 in the address.
+`composer serve` reads `APP_PORT` from `api/.env`. The default local API port is 8100, so it does not clash with other projects on 8000.
 
 | Problem | Fix |
 | --- | --- |
@@ -144,7 +144,7 @@ cp apps/admin/.env.example apps/admin/.env.local
 pnpm dev
 ```
 
-Open http://127.0.0.1:3000. Sign in with the super admin email and the password the command printed. First sign-in asks you to set up two-step login. If you started the API on another port, change `API_BASE_URL` in `apps/admin/.env.local`. If the Jewellery ERP is using port 3000, start with `PORT=3010 pnpm --filter @fleet/admin dev` and open http://127.0.0.1:3010.
+Open http://127.0.0.1:3100. Sign in with the super admin email and the password the command printed. First sign-in asks you to set up two-step login. `apps/admin/.env.local` sets `PORT=3100` and `API_BASE_URL=http://127.0.0.1:8100`, so the staff app does not clash with other projects on 3000.
 
 ## Get later changes
 

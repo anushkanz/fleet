@@ -1,7 +1,7 @@
 {
   "id": "expenses",
   "title": "Expenses",
-  "summary": "Expense records.",
-  "screens": ["/expenses"],
-  "body": "This screen is being built. A transport manager and a clerk will use it for expenses. Reviewing expenses is a separate permission."
+  "summary": "Enter an expense, attach a missing invoice, and review each expense.",
+  "screens": ["/expenses", "/expenses/{id}"],
+  "body": "Open Expenses. A transport manager and a clerk can use this screen.\n\nEnter the date, vehicle, category, description, amount in LKR and supplier, then Save expense. If there is no invoice yet, the payment is still saved and marked Invoice missing.\n\nMissing invoices lists those expenses. Tick the ones that belong on the same invoice, enter the invoice number and date, attach the invoice file, then Save invoice. The expenses must use the same supplier. After the invoice is saved, those expenses are no longer Invoice missing.\n\nSaved expenses lists every expense, including cancelled ones. Open an expense to see the invoice beside the entry. If the invoice is still missing, the page says Invoice missing. A transport manager chooses Review. When the second review step was on when the expense was saved, the transport manager reviews it twice. A clerk can correct an expense only until it is reviewed.\n\nEntered and reviewed by the same person filters the list to those records.\n\nIf the month is closed, only a transport manager can save or change an expense in that month, and a reason is needed."
 }

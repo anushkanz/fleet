@@ -168,9 +168,23 @@ it('stops every role except the transport manager from using vehicle routes', fu
 })->with([
     StaffRole::SuperAdmin,
     StaffRole::Administrator,
-    StaffRole::Clerk,
     StaffRole::SeniorManager,
 ]);
+
+it('lets a clerk read vehicles and stops them changing vehicles', function () {
+    vehiclesActor(StaffRole::TransportManager);
+    $lists = vehicleLists();
+    $id = $this->postJson('/api/v1/vehicles', vehiclePayload($lists))->json('vehicle.id');
+
+    vehiclesActor(StaffRole::Clerk);
+
+    $this->getJson('/api/v1/vehicles')->assertOk()->assertJsonPath('vehicles.0.id', $id)
+        ->assertJsonPath('vehicles.0.current_mileage', 12000);
+    $this->getJson('/api/v1/vehicles/'.$id)->assertOk()->assertJsonPath('vehicle.id', $id);
+    $this->postJson('/api/v1/vehicles', vehiclePayload($lists, ['registration_number' => 'WP CAB-0001']))->assertForbidden();
+    $this->patchJson('/api/v1/vehicles/'.$id, vehiclePayload($lists))->assertForbidden();
+    $this->postJson('/api/v1/vehicles/'.$id.'/cancel', ['reason' => 'No'])->assertForbidden();
+});
 
 it('asks a signed-out visitor to sign in', function () {
     $this->getJson('/api/v1/vehicles')->assertUnauthorized();

@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const appPort = process.env.E2E_APP_PORT ?? '3020';
+const appPort = process.env.E2E_APP_PORT ?? '3120';
 
 export default defineConfig({
   testDir: '.',

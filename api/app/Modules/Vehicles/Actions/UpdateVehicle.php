@@ -2,6 +2,7 @@
 
 namespace App\Modules\Vehicles\Actions;
 
+use App\Modules\Fuel\Support\FuelLitres;
 use App\Modules\History\Actions\RecordHistory;
 use App\Modules\Lists\Enums\ListName;
 use App\Modules\Vehicles\Enums\VehicleStatus;
@@ -21,7 +22,7 @@ class UpdateVehicle
     ) {}
 
     /**
-     * @param  array{registration_number: string, vehicle_type: string, vehicle_group: string, fuel_type: string, ownership: string, status: string, tank_size: int, current_mileage: int}  $input
+     * @param  array{registration_number: string, vehicle_type: string, vehicle_group: string, fuel_type: string, ownership: string, status: string, tank_size: int, current_mileage: int, weekly_quota_litres?: mixed}  $input
      */
     public function handle(Vehicle $vehicle, array $input): Vehicle
     {
@@ -53,6 +54,9 @@ class UpdateVehicle
                 'status' => VehicleStatus::from($input['status']),
                 'tank_size' => $input['tank_size'],
                 'current_mileage' => $input['current_mileage'],
+                'weekly_quota_hundredths' => array_key_exists('weekly_quota_litres', $input)
+                    ? $this->quotaHundredths($input['weekly_quota_litres'])
+                    : $vehicle->weekly_quota_hundredths,
             ])->save();
 
             $vehicle->load(['vehicleType', 'vehicleGroup', 'fuelType']);
@@ -80,5 +84,14 @@ class UpdateVehicle
                 'registration_number' => ['This registration number is already used.'],
             ]);
         }
+    }
+
+    private function quotaHundredths(mixed $litres): ?int
+    {
+        if ($litres === null || $litres === '') {
+            return null;
+        }
+
+        return FuelLitres::hundredths($litres);
     }
 }

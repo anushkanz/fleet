@@ -20,8 +20,23 @@ it('shows every role only the screens the business rules allow', () => {
     'Months',
     'Help',
   ]);
-  expect(labels('clerk')).toEqual(['Home', 'Trips', 'Fuel', 'Expenses', 'Invoices', 'Help']);
-  expect(labels('senior_manager')).toEqual(['Home', 'Invoices', 'Reports', 'History', 'Help']);
+  expect(labels('clerk')).toEqual([
+    'Home',
+    'Trips',
+    'Fuel',
+    'Repairs',
+    'Expenses',
+    'Invoices',
+    'Help',
+  ]);
+  expect(labels('senior_manager')).toEqual([
+    'Home',
+    'Invoices',
+    'Months',
+    'Reports',
+    'History',
+    'Help',
+  ]);
 });
 
 it('does not let a clerk open users, or a senior manager change records', () => {
@@ -47,6 +62,15 @@ it('does not let a clerk open users, or a senior manager change records', () => 
   expect(canOpen('senior_manager', '/drivers')).toBe(false);
   expect(canOpen('clerk', '/jobs')).toBe(false);
   expect(canOpen('clerk', '/vehicles')).toBe(false);
+  expect(canOpen('clerk', '/fuel')).toBe(true);
+  expect(canOpen('transport_manager', '/fuel')).toBe(true);
+  expect(canOpen('administrator', '/fuel')).toBe(false);
+  expect(canOpen('senior_manager', '/fuel')).toBe(false);
+  expect(canOpen('super_admin', '/fuel')).toBe(false);
+  expect(canOpen('clerk', '/trips')).toBe(true);
+  expect(canOpen('clerk', '/trips/example')).toBe(true);
+  expect(canOpen('transport_manager', '/trips/example')).toBe(true);
+  expect(canOpen('administrator', '/trips/example')).toBe(false);
   expect(canOpen('senior_manager', '/settings')).toBe(false);
 });
 

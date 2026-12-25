@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { TOKEN_COOKIE } from './lib/session';
+import { startPath } from './lib/home';
+import { TOKEN_COOKIE, USER_COOKIE } from './lib/session';
 
 const publicPaths = ['/sign-in', '/two-step', '/forgot-password', '/set-password', '/help'];
 
@@ -14,7 +15,15 @@ export function proxy(request: NextRequest) {
   }
 
   if (signedIn && (pathname === '/sign-in' || pathname === '/forgot-password')) {
-    return NextResponse.redirect(new URL('/', request.url));
+    let role = '';
+    try {
+      role =
+        (JSON.parse(request.cookies.get(USER_COOKIE)?.value ?? '{}') as { role?: string }).role ??
+        '';
+    } catch {
+      role = '';
+    }
+    return NextResponse.redirect(new URL(startPath(role), request.url));
   }
 
   return NextResponse.next();

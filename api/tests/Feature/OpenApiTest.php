@@ -18,6 +18,10 @@ it('keeps a generated OpenAPI document for the staff API', function () {
             '/vehicles',
             '/drivers',
             '/jobs',
+            '/trips',
+            '/trips/print',
+            '/invoices',
+            '/expenses',
             '/vehicles/{vehicle}/documents',
         ]);
 });

@@ -125,9 +125,30 @@ it('stops every role except the transport manager from seeing driver personal de
 })->with([
     StaffRole::SuperAdmin,
     StaffRole::Administrator,
-    StaffRole::Clerk,
     StaffRole::SeniorManager,
 ]);
+
+it('lets a clerk read driver names without personal details and stops them changing drivers', function () {
+    driversActor(StaffRole::TransportManager);
+    $id = $this->postJson('/api/v1/drivers', driverPayload())->json('driver.id');
+
+    driversActor(StaffRole::Clerk);
+
+    $this->getJson('/api/v1/drivers')
+        ->assertOk()
+        ->assertJsonPath('drivers.0.id', $id)
+        ->assertJsonPath('drivers.0.name', 'Nimal Perera')
+        ->assertJsonMissingPath('drivers.0.contact_details')
+        ->assertJsonMissingPath('drivers.0.licence_number');
+    $this->getJson('/api/v1/drivers/'.$id)
+        ->assertOk()
+        ->assertJsonPath('driver.name', 'Nimal Perera')
+        ->assertJsonMissingPath('driver.contact_details')
+        ->assertJsonMissingPath('driver.licence_expiry');
+    $this->postJson('/api/v1/drivers', driverPayload(['licence_number' => 'B0000001']))->assertForbidden();
+    $this->patchJson('/api/v1/drivers/'.$id, driverPayload())->assertForbidden();
+    $this->postJson('/api/v1/drivers/'.$id.'/cancel', ['reason' => 'No'])->assertForbidden();
+});
 
 it('asks a signed-out visitor to sign in', function () {
     $this->getJson('/api/v1/drivers')->assertUnauthorized();

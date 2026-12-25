@@ -37,7 +37,7 @@ These were applied on 2026-12-24.
 | Allow GitHub Actions to create and approve pull requests | Off | The loop opens pull requests itself |
 | Collaborator `anutwgnz` | Write | Agents read issues and open pull requests |
 
-Do **not** require a human approval on `develop`. CI squash-merges a green pull request unless it is labelled `hold`.
+Do **not** require a human approval on `develop`. CI squash-merges a green pull request unless it is labelled `hold`. A skipped full-system test does not stop that merge.
 
 Owner path: Settings → General for the default branch and merge options. Settings → Actions → General for workflow permissions. Settings → Collaborators for access.
 
@@ -56,7 +56,8 @@ These are not needed to start the loop:
 - Deploy secrets and `DEPLOY_ENABLED` (the owner, after issue #15)
 - OpenAPI in `docs/04-api` (issue #7)
 - A Cloudflare R2 bucket and an email sending account (before the first deploy)
+- A separate R2 account for encrypted backups (before the first deploy)
 
 ## After this page
 
-The owner asked to carry on. The loop is running. M0 has merged to `main`. The next issue is #23.
+The owner asked to carry on. The loop is running. M1 has merged to `main`. The next issue is #25.

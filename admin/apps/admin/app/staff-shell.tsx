@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { signOutAction } from './actions/auth';
+import { SignOutForm } from './sign-out-form';
 import { menuFor } from '@/lib/menu';
 import { roleLabel } from '@/lib/roles';
 import type { StaffUser } from '@/lib/session';
@@ -26,11 +26,7 @@ export function StaffShell({ user, children }: { user: StaffUser; children: Reac
             </Link>
           ))}
         </nav>
-        <form action={signOutAction} className="mt-4">
-          <button type="submit" className="text-sm text-accent underline">
-            Sign out
-          </button>
-        </form>
+        <SignOutForm userId={user.id} />
       </aside>
       <div className="min-w-0 p-4 md:p-8">{children}</div>
     </div>

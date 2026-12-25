@@ -23,7 +23,7 @@ for name in required:
     if not (root / name).is_file():
         bad.append(f"missing {name}")
 
-for script in ["deploy/deploy.sh", "deploy/server-setup.sh", "scripts/package-release.sh", "scripts/test-deploy.sh"]:
+for script in ["deploy/deploy.sh", "deploy/server-setup.sh", "scripts/package-release.sh", "scripts/test-deploy.sh", "scripts/restore-backup.sh"]:
     path = root / script
     if path.is_file():
         check = subprocess.run(["bash", "-n", str(path)], capture_output=True, text=True)

@@ -12,7 +12,7 @@ class JobController
 {
     public function index(Request $request): JsonResponse
     {
-        abort_unless($request->user()?->can(StaffPermission::JobsManage->value), 403);
+        abort_unless($this->canRead($request), 403);
 
         $jobs = Job::query()->with(['vehicle', 'driver'])->orderBy('planned_start')->get();
 
@@ -23,7 +23,7 @@ class JobController
 
     public function show(Request $request, Job $job): JsonResponse
     {
-        abort_unless($request->user()?->can(StaffPermission::JobsManage->value), 403);
+        abort_unless($this->canRead($request), 403);
 
         $job->load(['vehicle', 'driver']);
 
@@ -72,6 +72,18 @@ class JobController
         ]);
 
         return $validated;
+    }
+
+    private function canRead(Request $request): bool
+    {
+        $user = $request->user();
+        if ($user === null) {
+            return false;
+        }
+
+        return $user->can(StaffPermission::JobsManage->value)
+            || $user->can(StaffPermission::TripsManage->value)
+            || $user->can(StaffPermission::TripsEnter->value);
     }
 
     /** @return array<string, mixed> */

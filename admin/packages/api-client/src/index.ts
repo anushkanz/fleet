@@ -28,8 +28,13 @@ function isFormData(body: unknown): body is FormData {
 
 /** Calls the API from the server side of the staff app. Never use it in browser code. */
 export function createApi({ baseUrl, token, clientIp, fetch: send = fetch }: ApiOptions) {
-  return async function api<T>(method: Method, path: string, body?: unknown): Promise<T> {
-    const headers: Record<string, string> = { Accept: 'application/json' };
+  return async function api<T>(
+    method: Method,
+    path: string,
+    body?: unknown,
+    extraHeaders?: Record<string, string>,
+  ): Promise<T> {
+    const headers: Record<string, string> = { Accept: 'application/json', ...extraHeaders };
     if (token) headers.Authorization = `Bearer ${token}`;
     if (clientIp) headers['X-Forwarded-For'] = clientIp;
     if (body !== undefined && !isFormData(body)) headers['Content-Type'] = 'application/json';

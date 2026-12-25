@@ -14,20 +14,23 @@ class DriverController
 {
     public function index(Request $request): JsonResponse
     {
-        abort_unless($request->user()?->can(StaffPermission::DriversManage->value), 403);
+        abort_unless($this->canRead($request), 403);
 
         $drivers = Driver::query()->orderBy('name')->get();
+        $personal = $request->user()?->can(StaffPermission::DriversManage->value) ?? false;
 
         return response()->json([
-            'drivers' => $drivers->map(fn (Driver $driver): array => $this->payload($driver))->values(),
+            'drivers' => $drivers->map(fn (Driver $driver): array => $this->payload($driver, $personal))->values(),
         ]);
     }
 
     public function show(Request $request, Driver $driver): JsonResponse
     {
-        abort_unless($request->user()?->can(StaffPermission::DriversManage->value), 403);
+        abort_unless($this->canRead($request), 403);
 
-        return response()->json(['driver' => $this->payload($driver)]);
+        $personal = $request->user()?->can(StaffPermission::DriversManage->value) ?? false;
+
+        return response()->json(['driver' => $this->payload($driver, $personal)]);
     }
 
     public function store(Request $request, CreateDriver $action): JsonResponse
@@ -71,18 +74,38 @@ class DriverController
         return $validated;
     }
 
-    /** @return array<string, mixed> */
-    private function payload(Driver $driver): array
+    private function canRead(Request $request): bool
     {
-        return [
+        $user = $request->user();
+        if ($user === null) {
+            return false;
+        }
+
+        return $user->can(StaffPermission::DriversManage->value)
+            || $user->can(StaffPermission::TripsManage->value)
+            || $user->can(StaffPermission::TripsEnter->value);
+    }
+
+    /** @return array<string, mixed> */
+    private function payload(Driver $driver, bool $personal = true): array
+    {
+        $payload = [
             'id' => $driver->ulid,
             'name' => $driver->name,
+            'cancelled' => $driver->isCancelled(),
+            'cancellation_reason' => $driver->cancellation_reason,
+        ];
+
+        if (! $personal) {
+            return $payload;
+        }
+
+        return [
+            ...$payload,
             'contact_details' => $driver->contact_details,
             'licence_number' => $driver->licence_number,
             'licence_classes' => $driver->licence_classes,
             'licence_expiry' => $driver->licence_expiry->toDateString(),
-            'cancelled' => $driver->isCancelled(),
-            'cancellation_reason' => $driver->cancellation_reason,
         ];
     }
 }

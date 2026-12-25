@@ -1,7 +1,7 @@
 {
   "id": "fuel",
   "title": "Fuel",
-  "summary": "Fuel records.",
+  "summary": "See fuel fills for a vehicle and the km per litre.",
   "screens": ["/fuel"],
-  "body": "This screen is being built. A transport manager and a clerk will use it for fuel records."
+  "body": "Open Fuel. A transport manager and a clerk can use this screen.\n\nChoose a vehicle, then choose Show fills. The list shows each fill: date, mileage, litres, cost, method, whether the tank was full, and km per litre after two full-tank fills. A cancelled fill is marked. A warning is shown when litres exceed the tank, km per litre drops, or a weekly quota is passed. The fill is still kept.\n\nA fill can be entered on a paper book line with litres and cost. Open Trips for that. A transport manager can also see the same list on the vehicle page.\n\nIf the month is closed, only a transport manager can save a fill in that month, and a reason is needed."
 }

@@ -30,3 +30,19 @@ One line per merged issue.
 | 2026-12-24 | #22 | Job calendar and assignment screens |
 | 2026-12-24 | #19 | No driver screens. Drivers stay API-only |
 | 2026-12-24 | #23 | Spreadsheet import for vehicles, drivers and documents |
+| 2026-12-24 | #85 | CI squash-merges a green pull request when full-system tests are skipped |
+| 2026-12-25 | #24 | Trips and mileage rules API |
+| 2026-12-25 | #25 | Paper book entry screen |
+| 2026-12-25 | #26 | Keep unsaved paper book lines when the connection drops |
+| 2026-12-25 | #27 | Fuel records API |
+| 2026-12-25 | #28 | Fuel screens: paper book litres and cost, fuel list with km per litre |
+| 2026-12-25 | #29 | Printable paper book PDF for one vehicle and a date range |
+| 2026-12-25 | #30 | Invoices and expenses API |
+| 2026-12-25 | #32 | Expense and invoice screens |
+| 2026-12-25 | #31 | Link fuel costs to expenses |
+| 2026-12-25 | #33 | Expense review and second step |
+| 2026-12-25 | #35 | Repairs and garage bills |
+| 2026-12-25 | #36 | Reminders and the daily email |
+| 2026-12-25 | #37 | Home page |
+| 2026-12-25 | #34 | Month close for trips, fuel, invoices and expenses |
+| 2026-12-25 | #41 | Encrypted daily backups, restore script and logged restore test |

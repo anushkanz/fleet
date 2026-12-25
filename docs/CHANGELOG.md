@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Backups: at 02:00 Asia/Colombo the system writes an encrypted backup of the database and uploaded files, keeps copies for 30 days, and a system administrator can restore. A restore test is logged. Live R2 waits until deploy is enabled (#41).
+- Month close: a transport manager closes a calendar month in Asia/Colombo after every expense in that month is reviewed. The close covers expenses, invoices, trips and fuel. Later changes need a reason, are listed for senior managers, and the transport manager can reopen the month (#34).
+- Home page: a transport manager and a clerk see today's jobs, missing invoices and vehicles under repair; a transport manager also sees document and licence reminders; a senior manager starts on Reports (#37).
+- Reminders and the daily email: at the set Asia/Colombo time the transport manager receives one email with missing invoices and with documents and licences at 30, 14 and 7 days. Sending is skipped until the daily email time is saved. A failed email is retried and shown in the failed job list (#36).
+- Repairs and garage bills: a clerk or transport manager can open a repair, which marks the vehicle under repair, link a garage bill invoice, and close the repair so the vehicle is available again (#35).
+- Expense review: a transport manager reviews each expense, including Invoice missing; the second step applies to new expenses only; the same person may enter and review; Expenses and Invoices can filter those records (#33).
+- Fuel costs create one expense: a fill needs a supplier, uses a Fuel category, starts as Invoice missing, follows later fuel corrections until reviewed, and is cancelled with the fill (#31).
+- Expense and invoice screens: a clerk can enter an invoice with split lines and a file; a transport manager and a clerk can enter an expense and attach a missing invoice (#32).
+- Invoices and expenses API: one invoice covers many lines and vehicles, lines add up to the total, money is whole cents, a duplicate warns, and an expense without an invoice is saved as Invoice missing (#30).
+- Printable paper book: a clerk or transport manager can print one vehicle and date range as a PDF, with trip lines and a fuel section (#29).
+- Fuel screens: paper book lines have litres and cost, and can save a fuel fill with the trip. The Fuel screen and the vehicle page list fills per vehicle with km per litre (#28).
+- Fuel records API: date, mileage, litres, cost, full tank or not, and card, coupon or cash. Only the last four digits of a card are kept. Km per litre is calculated between full-tank fills. A fill that exceeds the tank, drops km per litre, or goes over a weekly quota is saved with a warning (#27).
+- Local staff app, API and test ports are set in env so they do not clash with other projects. Local staff is 3100, local API 8100.
+- Unsaved paper book lines stay in the browser for the signed-in person until saved or sign-out. A dropped save is sent again once, without a duplicate trip. The line fields wait until those drafts are loaded so a save is not made with empty fields (#26).
+- Paper book entry: choose a vehicle, enter one trip per line, keep problem lines marked, attach the page photo as evidence, and let a transport manager review a saved trip. A clerk can read vehicles, driver names and jobs. The first trip start must match the vehicle current mileage or give a reason (#25).
+- Trips API: date, vehicle, driver, start and end mileage, details, official or private, and an optional job. End mileage cannot be lower than start. A start that differs from the last end mileage needs a reason. A retry uses an `Idempotency-Key` header. Correcting a trip rechecks the later trips. The vehicle current mileage follows the latest trip (#24).
+- CI squash-merges a green pull request into `develop` even when full-system tests are skipped (#85).
 - Import: CSV and Excel templates for vehicles, drivers and documents, preview by row, all-or-nothing save, and undo while unused (#23).
 - No driver screens: Drivers stay API-only. The placeholder Drivers menu and help article are removed (#19).
 - Job screens: calendar by vehicle and by driver, assign, change and cancel, blocked vehicles show why, and a help article (#22).

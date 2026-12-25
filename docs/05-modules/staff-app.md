@@ -11,7 +11,7 @@
 
 - The browser never calls the API. Pages and actions on the Next.js server do.
 - Every address sends `X-Robots-Tag: noindex` and pages carry the robots meta tag.
-- `localStorage` and `sessionStorage` are blocked by ESLint.
+- `localStorage` and `sessionStorage` are blocked by ESLint, except the paper book helper that keeps unsaved trip lines for the signed-in user. The session token never goes there.
 - `next build` makes a `standalone` folder, which is what the server runs.
 
 ## Sign-in and layout
@@ -22,7 +22,7 @@
 | Two-step | `/two-step` | First-time setup or the authenticator code |
 | Forgot password | `/forgot-password` | Ask for a set-password link |
 | Set password | `/set-password` | Set a password from that link |
-| Home | `/` | Signed-in starting page |
+| Home | `/` | Today's jobs, reminders, missing invoices and vehicles under repair |
 | Users | `/users` | List, create, edit, deactivate, reactivate and resend an invitation |
 | Create user | `/users/new` | Invite a user |
 | Edit user | `/users/{id}` | Change a user, or deactivate and reactivate |
@@ -35,6 +35,17 @@
 | Jobs | `/jobs` | Calendar by vehicle and by driver |
 | Assign job | `/jobs/new` | Assign a job |
 | Job | `/jobs/{id}` | Change or cancel a job |
+| Trips | `/trips` | Paper book entry: choose a vehicle, enter one line per trip, attach the page photo |
+| Trip | `/trips/{id}` | Open a saved trip, correct it until review, and let a transport manager review it |
+| Fuel | `/fuel` | List fuel fills for a vehicle, with km per litre |
+| Repairs | `/repairs` | Open a repair and list saved repairs |
+| Repair | `/repairs/{id}` | Close or cancel a repair and add a garage bill |
+| Expenses | `/expenses` | Enter an expense and attach a missing invoice |
+| Expense | `/expenses/{id}` | Open an expense, see the invoice beside it, and let a transport manager review it |
+| Invoices | `/invoices` | List invoices |
+| Enter invoice | `/invoices/new` | Enter an invoice with split lines and a file |
+| Invoice | `/invoices/{id}` | Open an invoice, its lines and the attached file |
+| Months | `/months` | Close or reopen a month, and see later changes |
 | Help | `/help` | Search the help articles. Each screen has a ? button |
 
 - The session token is kept in an httpOnly cookie. It never reaches browser storage.
@@ -43,7 +54,14 @@
 - Vehicles is offered to a transport manager. The list can be searched and filtered. The vehicle page shows details and documents, including expiry.
 - Import is offered to a transport manager. Templates download as CSV or Excel. Preview lists every problem by row. An unused import can be undone.
 - Jobs is offered to a transport manager. The calendar can be shown by vehicle or by driver. Blocked vehicles and drivers show why. Warnings must be confirmed.
-- There is no Drivers screen. Drivers stay API-only and are chosen on the job screens.
+- Trips is offered to a transport manager and a clerk. The screen chooses a vehicle, fills the last end mileage, saves each good line on its own, and keeps the page photo as evidence. Unsaved lines stay in the browser for that user until saved or sign-out. A dropped save is sent again once. A transport manager reviews a saved trip on its page.
+- Fuel is offered to a transport manager and a clerk. The screen lists fills for a chosen vehicle, with km per litre.
+- Repairs is offered to a transport manager and a clerk. Opening a repair marks the vehicle under repair. The repair page adds a garage bill, closes the repair, or cancels it.
+- Expenses is offered to a transport manager and a clerk. The screen enters an expense and attaches a missing invoice. The expense page shows the invoice beside the entry. A transport manager reviews each expense there. Both the Expenses and Invoices lists can filter records entered and reviewed by the same person.
+- Invoices is offered to a clerk and a senior manager. A clerk enters an invoice with split lines and a file. A senior manager can open invoices.
+- Months is offered to a transport manager and a senior manager. A transport manager closes and reopens a month. Both roles see later changes.
+- There is no Drivers screen. Drivers stay API-only and are chosen on the job and trip screens.
+- Home shows today's jobs, missing invoices and vehicles under repair for a transport manager and a clerk. A transport manager also sees document and licence reminders at 30, 14 and 7 days. A senior manager starts on Reports.
 - The layout works on a phone and a desktop.
 - File upload uses the shared field in `@fleet/ui`. Later screens attach files through the staff server.
 - Help articles are JSON in `docs/help`, checked against `docs/help/schema.json`. CI fails when an article is invalid or a screen has no article.
