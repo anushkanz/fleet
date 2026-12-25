@@ -14,6 +14,8 @@ use App\Modules\Jobs\Models\Job;
 use App\Modules\Lists\Enums\ListName;
 use App\Modules\Lists\Models\ListItem;
 use App\Modules\Months\Models\ClosedMonth;
+use App\Modules\Parts\Enums\PartKind;
+use App\Modules\Parts\Models\VehiclePart;
 use App\Modules\Repairs\Models\Repair;
 use App\Modules\Reports\Models\ReportExport;
 use App\Modules\Services\Models\ServicePlan;
@@ -172,6 +174,16 @@ function permissionRecords(): array
         'work_done' => 'Oil change',
     ]);
 
+    $vehiclePart = VehiclePart::query()->create([
+        'vehicle_id' => $vehicle->id,
+        'kind' => PartKind::Tyre,
+        'fitted_on' => '2026-12-01',
+        'fitted_mileage' => 12000,
+        'position' => 'Front left',
+        'life_km' => 40000,
+        'life_months' => 36,
+    ]);
+
     $import = SpreadsheetImport::query()->create([
         'kind' => ImportKind::Vehicles,
         'imported_by' => $owner->id,
@@ -210,6 +222,7 @@ function permissionRecords(): array
         'service_type_plan' => (string) $typePlan->ulid,
         'service_plan' => (string) $servicePlan->ulid,
         'service_record' => (string) $serviceRecord->ulid,
+        'vehicle_part' => (string) $vehiclePart->ulid,
         'import' => (string) $import->ulid,
         'month' => (string) $month->ulid,
         'export' => (string) $export->ulid,
@@ -354,6 +367,12 @@ function permissionMatrix(array $ids): array
         permissionCase('GET api/v1/service-records/{serviceRecord}', 'GET', '/api/v1/service-records/'.$ids['service_record'], $entry),
         permissionCase('PATCH api/v1/service-records/{serviceRecord}', 'PATCH', '/api/v1/service-records/'.$ids['service_record'], $entry),
         permissionCase('POST api/v1/service-records/{serviceRecord}/cancel', 'POST', '/api/v1/service-records/'.$ids['service_record'].'/cancel', $entry),
+        permissionCase('GET api/v1/vehicle-parts', 'GET', '/api/v1/vehicle-parts', $entry),
+        permissionCase('POST api/v1/vehicle-parts', 'POST', '/api/v1/vehicle-parts', $entry),
+        permissionCase('GET api/v1/vehicle-parts/{vehiclePart}', 'GET', '/api/v1/vehicle-parts/'.$ids['vehicle_part'], $entry),
+        permissionCase('PATCH api/v1/vehicle-parts/{vehiclePart}', 'PATCH', '/api/v1/vehicle-parts/'.$ids['vehicle_part'], $entry),
+        permissionCase('POST api/v1/vehicle-parts/{vehiclePart}/replace', 'POST', '/api/v1/vehicle-parts/'.$ids['vehicle_part'].'/replace', $entry),
+        permissionCase('POST api/v1/vehicle-parts/{vehiclePart}/cancel', 'POST', '/api/v1/vehicle-parts/'.$ids['vehicle_part'].'/cancel', $entry),
         permissionCase('GET api/v1/fuel', 'GET', '/api/v1/fuel', $entry),
         permissionCase('POST api/v1/fuel', 'POST', '/api/v1/fuel', $entry),
         permissionCase('GET api/v1/fuel/{fuel}', 'GET', '/api/v1/fuel/'.$ids['fuel'], $entry),

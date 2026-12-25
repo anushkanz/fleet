@@ -8839,12 +8839,55 @@
                                                             "status"
                                                         ]
                                                     }
+                                                },
+                                                "parts": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "vehicle": {
+                                                                "type": "string"
+                                                            },
+                                                            "kind": {
+                                                                "type": "string"
+                                                            },
+                                                            "position": {
+                                                                "type": "string"
+                                                            },
+                                                            "end_on": {
+                                                                "type": "string"
+                                                            },
+                                                            "end_mileage": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "array"
+                                                                ]
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "warning",
+                                                                    "ok",
+                                                                    "due"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "vehicle",
+                                                            "kind",
+                                                            "position",
+                                                            "end_on",
+                                                            "end_mileage",
+                                                            "status"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
                                                 "documents",
                                                 "licences",
-                                                "services"
+                                                "services",
+                                                "parts"
                                             ]
                                         }
                                     },
@@ -19849,6 +19892,1019 @@
                                     },
                                     "required": [
                                         "document"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/vehicle-parts": {
+            "get": {
+                "operationId": "vehiclePart.index",
+                "tags": [
+                    "VehiclePart"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "vehicle_parts": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "vehicle": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "registration_number": {
+                                                                "type": "string"
+                                                            },
+                                                            "current_mileage": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "registration_number",
+                                                            "current_mileage"
+                                                        ]
+                                                    },
+                                                    "kind": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "tyre",
+                                                            "battery"
+                                                        ]
+                                                    },
+                                                    "fitted_on": {
+                                                        "type": "string"
+                                                    },
+                                                    "fitted_mileage": {
+                                                        "type": "integer"
+                                                    },
+                                                    "position": {
+                                                        "type": "string"
+                                                    },
+                                                    "life_km": {
+                                                        "type": "integer"
+                                                    },
+                                                    "life_months": {
+                                                        "type": "integer"
+                                                    },
+                                                    "end_on": {
+                                                        "type": "string"
+                                                    },
+                                                    "end_mileage": {
+                                                        "type": "integer"
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "warning",
+                                                            "ok",
+                                                            "due"
+                                                        ]
+                                                    },
+                                                    "replaced": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "replaced_by": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "cancelled": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "cancellation_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "vehicle",
+                                                    "kind",
+                                                    "fitted_on",
+                                                    "fitted_mileage",
+                                                    "position",
+                                                    "life_km",
+                                                    "life_months",
+                                                    "end_on",
+                                                    "end_mileage",
+                                                    "status",
+                                                    "replaced",
+                                                    "replaced_by",
+                                                    "cancelled",
+                                                    "cancellation_reason"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "vehicle_parts"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "vehiclePart.store",
+                "tags": [
+                    "VehiclePart"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "vehicle_part": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "current_mileage": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number",
+                                                        "current_mileage"
+                                                    ]
+                                                },
+                                                "kind": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "tyre",
+                                                        "battery"
+                                                    ]
+                                                },
+                                                "fitted_on": {
+                                                    "type": "string"
+                                                },
+                                                "fitted_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "position": {
+                                                    "type": "string"
+                                                },
+                                                "life_km": {
+                                                    "type": "integer"
+                                                },
+                                                "life_months": {
+                                                    "type": "integer"
+                                                },
+                                                "end_on": {
+                                                    "type": "string"
+                                                },
+                                                "end_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "warning",
+                                                        "ok",
+                                                        "due"
+                                                    ]
+                                                },
+                                                "replaced": {
+                                                    "type": "boolean"
+                                                },
+                                                "replaced_by": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "kind",
+                                                "fitted_on",
+                                                "fitted_mileage",
+                                                "position",
+                                                "life_km",
+                                                "life_months",
+                                                "end_on",
+                                                "end_mileage",
+                                                "status",
+                                                "replaced",
+                                                "replaced_by",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "vehicle_part"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/vehicle-parts/{vehiclePart}": {
+            "get": {
+                "operationId": "vehiclePart.show",
+                "tags": [
+                    "VehiclePart"
+                ],
+                "parameters": [
+                    {
+                        "name": "vehiclePart",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vehicle part ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "vehicle_part": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "current_mileage": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number",
+                                                        "current_mileage"
+                                                    ]
+                                                },
+                                                "kind": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "tyre",
+                                                        "battery"
+                                                    ]
+                                                },
+                                                "fitted_on": {
+                                                    "type": "string"
+                                                },
+                                                "fitted_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "position": {
+                                                    "type": "string"
+                                                },
+                                                "life_km": {
+                                                    "type": "integer"
+                                                },
+                                                "life_months": {
+                                                    "type": "integer"
+                                                },
+                                                "end_on": {
+                                                    "type": "string"
+                                                },
+                                                "end_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "warning",
+                                                        "ok",
+                                                        "due"
+                                                    ]
+                                                },
+                                                "replaced": {
+                                                    "type": "boolean"
+                                                },
+                                                "replaced_by": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "kind",
+                                                "fitted_on",
+                                                "fitted_mileage",
+                                                "position",
+                                                "life_km",
+                                                "life_months",
+                                                "end_on",
+                                                "end_mileage",
+                                                "status",
+                                                "replaced",
+                                                "replaced_by",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "vehicle_part"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "vehiclePart.update",
+                "tags": [
+                    "VehiclePart"
+                ],
+                "parameters": [
+                    {
+                        "name": "vehiclePart",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vehicle part ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "vehicle_part": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "current_mileage": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number",
+                                                        "current_mileage"
+                                                    ]
+                                                },
+                                                "kind": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "tyre",
+                                                        "battery"
+                                                    ]
+                                                },
+                                                "fitted_on": {
+                                                    "type": "string"
+                                                },
+                                                "fitted_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "position": {
+                                                    "type": "string"
+                                                },
+                                                "life_km": {
+                                                    "type": "integer"
+                                                },
+                                                "life_months": {
+                                                    "type": "integer"
+                                                },
+                                                "end_on": {
+                                                    "type": "string"
+                                                },
+                                                "end_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "warning",
+                                                        "ok",
+                                                        "due"
+                                                    ]
+                                                },
+                                                "replaced": {
+                                                    "type": "boolean"
+                                                },
+                                                "replaced_by": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "kind",
+                                                "fitted_on",
+                                                "fitted_mileage",
+                                                "position",
+                                                "life_km",
+                                                "life_months",
+                                                "end_on",
+                                                "end_mileage",
+                                                "status",
+                                                "replaced",
+                                                "replaced_by",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "vehicle_part"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/vehicle-parts/{vehiclePart}/replace": {
+            "post": {
+                "operationId": "vehiclePart.replace",
+                "tags": [
+                    "VehiclePart"
+                ],
+                "parameters": [
+                    {
+                        "name": "vehiclePart",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vehicle part ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "vehicle_part": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "current_mileage": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number",
+                                                        "current_mileage"
+                                                    ]
+                                                },
+                                                "kind": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "tyre",
+                                                        "battery"
+                                                    ]
+                                                },
+                                                "fitted_on": {
+                                                    "type": "string"
+                                                },
+                                                "fitted_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "position": {
+                                                    "type": "string"
+                                                },
+                                                "life_km": {
+                                                    "type": "integer"
+                                                },
+                                                "life_months": {
+                                                    "type": "integer"
+                                                },
+                                                "end_on": {
+                                                    "type": "string"
+                                                },
+                                                "end_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "warning",
+                                                        "ok",
+                                                        "due"
+                                                    ]
+                                                },
+                                                "replaced": {
+                                                    "type": "boolean"
+                                                },
+                                                "replaced_by": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "kind",
+                                                "fitted_on",
+                                                "fitted_mileage",
+                                                "position",
+                                                "life_km",
+                                                "life_months",
+                                                "end_on",
+                                                "end_mileage",
+                                                "status",
+                                                "replaced",
+                                                "replaced_by",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "vehicle_part"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/vehicle-parts/{vehiclePart}/cancel": {
+            "post": {
+                "operationId": "vehiclePart.cancel",
+                "tags": [
+                    "VehiclePart"
+                ],
+                "parameters": [
+                    {
+                        "name": "vehiclePart",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vehicle part ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "vehicle_part": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "current_mileage": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number",
+                                                        "current_mileage"
+                                                    ]
+                                                },
+                                                "kind": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "tyre",
+                                                        "battery"
+                                                    ]
+                                                },
+                                                "fitted_on": {
+                                                    "type": "string"
+                                                },
+                                                "fitted_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "position": {
+                                                    "type": "string"
+                                                },
+                                                "life_km": {
+                                                    "type": "integer"
+                                                },
+                                                "life_months": {
+                                                    "type": "integer"
+                                                },
+                                                "end_on": {
+                                                    "type": "string"
+                                                },
+                                                "end_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "warning",
+                                                        "ok",
+                                                        "due"
+                                                    ]
+                                                },
+                                                "replaced": {
+                                                    "type": "boolean"
+                                                },
+                                                "replaced_by": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "kind",
+                                                "fitted_on",
+                                                "fitted_mileage",
+                                                "position",
+                                                "life_km",
+                                                "life_months",
+                                                "end_on",
+                                                "end_mileage",
+                                                "status",
+                                                "replaced",
+                                                "replaced_by",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "vehicle_part"
                                     ]
                                 }
                             }

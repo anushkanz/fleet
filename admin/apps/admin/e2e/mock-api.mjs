@@ -517,6 +517,26 @@ function applyTypePlans(vehicle) {
   }
 }
 
+function partLife(part, vehicle) {
+  const endOn = addMonths(part.fitted_on, part.life_months);
+  const endMileage = part.fitted_mileage + part.life_km;
+  const today = '2026-12-24';
+  const due = today >= endOn || vehicle.current_mileage >= endMileage;
+  if (due) return { end_on: endOn, end_mileage: endMileage, status: 'due' };
+  const days = daysUntil(endOn);
+  const kmUntil = endMileage - vehicle.current_mileage;
+  const warning = days <= 7 || kmUntil <= 1000;
+  return { end_on: endOn, end_mileage: endMileage, status: warning ? 'warning' : 'ok' };
+}
+
+function refreshPart(part) {
+  const vehicle = vehicles.find((entry) => entry.id === part.vehicle.id);
+  const life = partLife(part, vehicle ?? { current_mileage: part.fitted_mileage });
+  part.end_on = life.end_on;
+  part.end_mileage = life.end_mileage;
+  part.status = part.cancelled || part.replaced ? 'ok' : life.status;
+}
+
 function vehiclePayload(body, current) {
   const type = listItem('vehicle-types', body.vehicle_type) ?? current?.vehicle_type;
   const group = listItem('vehicle-groups', body.vehicle_group) ?? current?.vehicle_group;
@@ -569,6 +589,7 @@ let repairs = [];
 let serviceTypePlans = [];
 let servicePlans = [];
 let serviceRecords = [];
+let vehicleParts = [];
 let months = [];
 let monthChanges = [];
 
@@ -1824,8 +1845,107 @@ const server = http.createServer(async (req, res) => {
         documents: canManageVehicles(token) ? reminderDocuments : [],
         licences: canManageVehicles(token) ? licences : [],
         services,
+        parts: vehicleParts
+          .filter((part) => !part.cancelled && !part.replaced && part.status !== 'ok')
+          .map((part) => ({
+            vehicle: part.vehicle.registration_number,
+            kind: part.kind,
+            position: part.position,
+            end_on: part.end_on,
+            end_mileage: part.end_mileage,
+            status: part.status,
+          })),
       },
     });
+  }
+
+  if (path === '/vehicle-parts' || path.startsWith('/vehicle-parts/')) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canEnterTrips(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    if (req.method === 'GET' && path === '/vehicle-parts') {
+      return json(res, 200, { vehicle_parts: vehicleParts });
+    }
+    if (req.method === 'POST' && path === '/vehicle-parts') {
+      const vehicle = vehicles.find((entry) => entry.id === body.vehicle);
+      if (!vehicle) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { vehicle: ['Choose a vehicle.'] },
+        });
+      }
+      const created = {
+        id: `01JPRT${String(vehicleParts.length).padStart(20, '0')}`,
+        vehicle: {
+          id: vehicle.id,
+          registration_number: vehicle.registration_number,
+          current_mileage: vehicle.current_mileage,
+        },
+        kind: String(body.kind ?? 'tyre'),
+        fitted_on: String(body.fitted_on ?? ''),
+        fitted_mileage: Number(body.fitted_mileage ?? 0),
+        position: String(body.position ?? ''),
+        life_km: Number(body.life_km ?? 0),
+        life_months: Number(body.life_months ?? 0),
+        end_on: '2026-12-24',
+        end_mileage: 0,
+        status: 'ok',
+        replaced: false,
+        replaced_by: null,
+        cancelled: false,
+        cancellation_reason: null,
+      };
+      refreshPart(created);
+      vehicleParts = [...vehicleParts, created];
+      return json(res, 201, { vehicle_part: created });
+    }
+    const partReplace = path.match(/^\/vehicle-parts\/([^/]+)\/replace$/);
+    if (req.method === 'POST' && partReplace) {
+      const part = vehicleParts.find((entry) => entry.id === partReplace[1]);
+      if (!part) return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      const created = {
+        ...part,
+        id: `01JPRT${String(vehicleParts.length).padStart(20, '0')}`,
+        fitted_on: String(body.fitted_on ?? ''),
+        fitted_mileage: Number(body.fitted_mileage ?? 0),
+        position: String(body.position ?? ''),
+        life_km: Number(body.life_km ?? 0),
+        life_months: Number(body.life_months ?? 0),
+        replaced: false,
+        replaced_by: null,
+        cancelled: false,
+        cancellation_reason: null,
+      };
+      refreshPart(created);
+      part.replaced = true;
+      part.replaced_by = created.id;
+      part.status = 'ok';
+      vehicleParts = [...vehicleParts, created];
+      return json(res, 201, { vehicle_part: created });
+    }
+    const partCancel = path.match(/^\/vehicle-parts\/([^/]+)\/cancel$/);
+    if (req.method === 'POST' && partCancel) {
+      const part = vehicleParts.find((entry) => entry.id === partCancel[1]);
+      if (!part) return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      part.cancelled = true;
+      part.cancellation_reason = String(body.reason ?? '');
+      part.status = 'ok';
+      return json(res, 200, { vehicle_part: part });
+    }
+    const partMatch = path.match(/^\/vehicle-parts\/([^/]+)$/);
+    if (req.method === 'GET' && partMatch) {
+      const part = vehicleParts.find((entry) => entry.id === partMatch[1]);
+      if (!part) return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      return json(res, 200, { vehicle_part: part });
+    }
   }
 
   if (

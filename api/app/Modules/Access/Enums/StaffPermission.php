@@ -24,6 +24,8 @@ enum StaffPermission: string
     case RepairsEnter = 'repairs.enter';
     case ServicesManage = 'services.manage';
     case ServicesEnter = 'services.enter';
+    case PartsManage = 'parts.manage';
+    case PartsEnter = 'parts.enter';
     case DocumentsManage = 'documents.manage';
     case ExpensesManage = 'expenses.manage';
     case ExpensesEnter = 'expenses.enter';

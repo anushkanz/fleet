@@ -333,7 +333,8 @@ it('lets a clerk read service reminders and not document reminders', function ()
         ->assertOk()
         ->assertJsonPath('reminders.documents', [])
         ->assertJsonPath('reminders.licences', [])
-        ->assertJsonPath('reminders.services', []);
+        ->assertJsonPath('reminders.services', [])
+        ->assertJsonPath('reminders.parts', []);
 });
 
 it('stops every role except a transport manager and a clerk from reading reminders', function (StaffRole $role) {

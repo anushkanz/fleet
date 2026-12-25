@@ -18,7 +18,7 @@ There is no sign-up page. An administrator creates accounts. There is no Drivers
 | Home | yes | yes | yes | yes | starts on Reports |
 | Users, Lists, Settings | yes | yes | | | |
 | Vehicles, Import, Jobs, Documents | | | yes | | |
-| Trips, Fuel, Repairs, Services, Expenses | | | yes | yes | |
+| Trips, Fuel, Repairs, Services, Tyres, Expenses | | | yes | yes | |
 | Invoices | | | | yes | yes, view |
 | Months | | | close and reopen | | view |
 | Reports | | | view and export | | view and export |
@@ -30,7 +30,7 @@ The Documents and History menu items open a page that says the screen is being b
 
 ## Daily work
 
-- A clerk and a transport manager enter trips, fuel, repairs, services, invoices and expenses.
+- A clerk and a transport manager enter trips, fuel, repairs, services, tyres and batteries, invoices and expenses.
 - A transport manager assigns jobs, marks a driver on leave or not working, reviews trips and expenses, and closes a month after every expense in that month is reviewed.
 - A senior manager reads reports, including fuel use, renewals due and vehicle use, opens invoices from a total, sees later changes on Months, and exports Excel or PDF.
 - A super admin and an administrator manage users, lists and settings. They do not change trips or expenses.

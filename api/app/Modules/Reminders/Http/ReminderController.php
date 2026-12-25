@@ -3,6 +3,7 @@
 namespace App\Modules\Reminders\Http;
 
 use App\Modules\Access\Enums\StaffPermission;
+use App\Modules\Parts\Support\PartAccess;
 use App\Modules\Reminders\Support\DailyReminderDigest;
 use App\Modules\Services\Support\ServiceAccess;
 use Illuminate\Http\JsonResponse;
@@ -15,7 +16,8 @@ class ReminderController
         $user = $request->user();
         $canDocuments = (bool) $user?->can(StaffPermission::DocumentsManage->value);
         $canServices = ServiceAccess::canEnter($user);
-        abort_unless($canDocuments || $canServices, 403);
+        $canParts = PartAccess::canEnter($user);
+        abort_unless($canDocuments || $canServices || $canParts, 403);
 
         $collected = $digest->collect();
 
@@ -24,6 +26,7 @@ class ReminderController
                 'documents' => $canDocuments ? $collected['documents'] : [],
                 'licences' => $canDocuments ? $collected['licences'] : [],
                 'services' => $canServices ? $collected['services'] : [],
+                'parts' => $canParts ? $collected['parts'] : [],
             ],
         ]);
     }
