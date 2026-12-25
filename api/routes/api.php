@@ -101,6 +101,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('months/close', [MonthController::class, 'close']);
     Route::post('months/{month}/reopen', [MonthController::class, 'reopen']);
     Route::get('month-changes', [MonthController::class, 'changes']);
+    Route::get('reports/lookups', [ReportController::class, 'lookups']);
     Route::get('reports/fleet', [ReportController::class, 'fleet']);
     Route::get('reports/vehicles', [ReportController::class, 'vehicles']);
     Route::get('reports/vehicles/{vehicle}', [ReportController::class, 'vehicle']);

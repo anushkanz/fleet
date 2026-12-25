@@ -149,6 +149,11 @@ it('lets a senior manager and a transport manager read every report', function (
     $ready = reportReady();
     reportActor($role);
 
+    $this->getJson('/api/v1/reports/lookups')
+        ->assertOk()
+        ->assertJsonPath('vehicles.0.id', $ready['vehicle'])
+        ->assertJsonPath('groups.0.id', $ready['group'])
+        ->assertJsonPath('drivers.0.id', $ready['driver']);
     $this->getJson('/api/v1/reports/fleet?'.reportPeriod())->assertOk();
     $this->getJson('/api/v1/reports/vehicles?'.reportPeriod())->assertOk();
     $this->getJson('/api/v1/reports/vehicles/'.$ready['vehicle'].'?'.reportPeriod())->assertOk();
@@ -161,6 +166,7 @@ it('stops every other role from reading reports', function (StaffRole $role) {
     $ready = reportReady();
     reportActor($role);
 
+    $this->getJson('/api/v1/reports/lookups')->assertForbidden();
     $this->getJson('/api/v1/reports/fleet?'.reportPeriod())->assertForbidden();
     $this->getJson('/api/v1/reports/vehicles?'.reportPeriod())->assertForbidden();
     $this->getJson('/api/v1/reports/vehicles/'.$ready['vehicle'].'?'.reportPeriod())->assertForbidden();
@@ -173,6 +179,7 @@ it('asks a signed-out visitor to sign in for reports', function () {
     $ready = reportReady();
     $this->app['auth']->forgetGuards();
 
+    $this->getJson('/api/v1/reports/lookups')->assertUnauthorized();
     $this->getJson('/api/v1/reports/fleet?'.reportPeriod())->assertUnauthorized();
     $this->getJson('/api/v1/reports/vehicles?'.reportPeriod())->assertUnauthorized();
     $this->getJson('/api/v1/reports/vehicles/'.$ready['vehicle'].'?'.reportPeriod())->assertUnauthorized();

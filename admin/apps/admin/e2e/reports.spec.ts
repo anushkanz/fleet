@@ -1,0 +1,93 @@
+import { expect, test } from '@playwright/test';
+
+async function signIn(
+  page: import('@playwright/test').Page,
+  email:
+    'manager@example.test' | 'clerk@example.test' | 'admin@example.test' | 'senior@example.test',
+) {
+  await page.goto('/sign-in');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill('password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  if (email === 'admin@example.test' || email === 'senior@example.test') {
+    await page.getByLabel('Two-step code').fill('123456');
+    await page.getByRole('button', { name: 'Continue' }).click();
+  }
+  await expect(
+    page.getByRole('heading', { name: email === 'senior@example.test' ? 'Reports' : 'Home' }),
+  ).toBeVisible();
+}
+
+test('a senior manager can view reports, open a total, and cannot change records', async ({
+  page,
+}) => {
+  await signIn(page, 'senior@example.test');
+  await expect(page.getByRole('heading', { name: 'Reports' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'This period compared with the previous period' }),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Fuel price per litre LKR: 30.88' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save expense' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Review' })).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Trips: 1' }).click();
+  await expect(page.getByRole('heading', { name: 'Trips behind the total' })).toBeVisible();
+  await expect(page.getByText('2026-12-12 · WP CAB-1234 · Nimal Perera · 40 km')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Expenses with invoice LKR: 1000.00' }).click();
+  await expect(page.getByRole('heading', { name: 'Expenses with invoice' })).toBeVisible();
+  await page.getByRole('link', { name: 'Open invoice' }).click();
+  await expect(page.getByRole('heading', { name: 'Invoice', exact: true })).toBeVisible();
+  await expect(page.getByText('INV-100')).toBeVisible();
+});
+
+test('a transport manager can open every report', async ({ page }) => {
+  await signIn(page, 'manager@example.test');
+  await page
+    .getByRole('navigation', { name: 'Staff' })
+    .getByRole('link', { name: 'Reports' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Reports' })).toBeVisible();
+
+  await page
+    .getByRole('navigation', { name: 'Reports' })
+    .getByRole('link', { name: 'Vehicles' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Vehicle reports' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'WP CAB-1234' })).toBeVisible();
+
+  await page
+    .getByRole('navigation', { name: 'Reports' })
+    .getByRole('link', { name: 'Groups' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Group reports' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Colombo' })).toBeVisible();
+
+  await page
+    .getByRole('navigation', { name: 'Reports' })
+    .getByRole('link', { name: 'Drivers' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Driver reports' })).toBeVisible();
+  await page.getByRole('link', { name: 'Trips: 1' }).click();
+  await expect(page.getByText('2026-12-12 · WP CAB-1234 · Nimal Perera · 40 km')).toBeVisible();
+
+  await page
+    .getByRole('navigation', { name: 'Reports' })
+    .getByRole('link', { name: 'Expenses' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Expense reports' })).toBeVisible();
+  await page.getByRole('link', { name: 'Expense total LKR: 4750.50' }).click();
+  await expect(page.getByRole('heading', { name: 'Expenses behind the total' })).toBeVisible();
+});
+
+test('a clerk and an administrator cannot open reports', async ({ page }) => {
+  await signIn(page, 'clerk@example.test');
+  await page.goto('/reports');
+  await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Fleet' })).toBeVisible();
+
+  await signIn(page, 'admin@example.test');
+  await page.goto('/reports');
+  await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toHaveCount(0);
+});

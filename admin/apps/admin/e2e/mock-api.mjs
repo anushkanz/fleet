@@ -157,6 +157,142 @@ function canOpenFiles(token) {
   return canEnterTrips(token) || token === 'senior-token';
 }
 
+function canViewReports(token) {
+  return token === 'manager-token' || token === 'senior-token';
+}
+
+const reportVehicle = {
+  id: '01JVEHICLEREPORT000000000',
+  registration_number: 'WP CAB-1234',
+  group: { id: '01JGROUPCOL00000000000000', name: 'Colombo' },
+};
+const reportDriver = { id: '01JDRIVER00000000000000001', name: 'Nimal Perera' };
+const reportInvoiceId = '01JINVOICEREPORT000000000';
+const reportTrip = {
+  id: '01JTRIPREPORT000000000000',
+  date: '2026-12-12',
+  vehicle: reportVehicle.id,
+  driver: reportDriver.id,
+  kilometres: 40,
+  cancelled: false,
+};
+const reportFill = {
+  id: '01JFUELREPORT000000000000',
+  date: '2026-12-12',
+  vehicle: reportVehicle.id,
+  litres: '40.50',
+  fill_cost_cents: 125050,
+  price_per_litre_cents: 3088,
+  expense_id: '01JEXPENSEREPORTFUEL00000',
+  expense_amount_cents: 125050,
+  cancelled: false,
+};
+const reportExpenseWithInvoice = {
+  id: '01JEXPENSEREPORTINV000000',
+  date: '2026-12-11',
+  vehicle: reportVehicle.id,
+  category: 'Parking',
+  amount_cents: 100000,
+  invoice: reportInvoiceId,
+  invoice_missing: false,
+  reviewed: true,
+  cancelled: false,
+};
+const reportExpenseMissing = {
+  id: '01JEXPENSEREPORTMISS00000',
+  date: '2026-12-10',
+  vehicle: reportVehicle.id,
+  category: 'Parking',
+  amount_cents: 250000,
+  invoice: null,
+  invoice_missing: true,
+  reviewed: true,
+  cancelled: false,
+};
+const reportFuelExpense = {
+  id: '01JEXPENSEREPORTFUEL00000',
+  date: '2026-12-12',
+  vehicle: reportVehicle.id,
+  category: 'Fuel',
+  amount_cents: 125050,
+  invoice: null,
+  invoice_missing: true,
+  reviewed: true,
+  cancelled: false,
+};
+
+function reportFigures(scale = 1) {
+  return {
+    trip_count: 1 * scale,
+    kilometres: 40 * scale,
+    fuel_litres_hundredths: 4050 * scale,
+    fuel_litres: scale === 1 ? '40.50' : '0.00',
+    fuel_fill_cost_cents: 125050 * scale,
+    fuel_expense_cents: 125050 * scale,
+    fuel_price_per_litre_cents: scale === 1 ? 3088 : null,
+    expense_with_invoice_cents: 100000 * scale,
+    expense_without_invoice_cents: 375050 * scale,
+    expense_invoice_difference_cents: -275050 * scale,
+    expense_total_cents: 475050 * scale,
+  };
+}
+
+function emptyFigures() {
+  return {
+    trip_count: 0,
+    kilometres: 0,
+    fuel_litres_hundredths: 0,
+    fuel_litres: '0.00',
+    fuel_fill_cost_cents: 0,
+    fuel_expense_cents: 0,
+    fuel_price_per_litre_cents: null,
+    expense_with_invoice_cents: 0,
+    expense_without_invoice_cents: 0,
+    expense_invoice_difference_cents: 0,
+    expense_total_cents: 0,
+  };
+}
+
+function reportPeriodFrom(url) {
+  const from = url.searchParams.get('from');
+  const to = url.searchParams.get('to');
+  if (!from || !to) {
+    return { error: true };
+  }
+  return {
+    period: { from, to },
+    previous_period: { from: '2026-12-03', to: '2026-12-09' },
+    filters: {
+      vehicle: url.searchParams.get('vehicle'),
+      group: url.searchParams.get('group'),
+      driver: url.searchParams.get('driver'),
+    },
+  };
+}
+
+function summaryReport(url, vehicle) {
+  const meta = reportPeriodFrom(url);
+  if (meta.error) return meta;
+  return {
+    ...meta,
+    ...(vehicle ? { vehicle } : {}),
+    current: reportFigures(),
+    previous: emptyFigures(),
+    entries: {
+      trips: [reportTrip],
+      fuel: [reportFill],
+      expenses: [reportExpenseMissing, reportExpenseWithInvoice, reportFuelExpense],
+    },
+    missing_invoices: [reportExpenseMissing, reportFuelExpense],
+    separate: {
+      cancelled_trips: [],
+      cancelled_fuel: [],
+      cancelled_expenses: [],
+      unreviewed_expenses: [],
+    },
+  };
+}
+
 function tokenFor(user) {
   if (user.roles.includes('transport_manager')) return 'manager-token';
   if (user.roles.includes('clerk')) return 'clerk-token';
@@ -1123,6 +1259,23 @@ const server = http.createServer(async (req, res) => {
     const invoiceMatch = path.match(/^\/invoices\/([^/]+)$/);
     if (req.method === 'GET' && invoiceMatch) {
       const invoice = invoices.find((entry) => entry.id === invoiceMatch[1]);
+      if (!invoice && invoiceMatch[1] === reportInvoiceId) {
+        return json(res, 200, {
+          invoice: {
+            id: reportInvoiceId,
+            supplier: { id: '01JSUPCITY000000000000000', name: 'City Fuel' },
+            number: 'INV-100',
+            date: '2026-12-11',
+            total: 100000,
+            file: { id: '01JFILEREPORT000000000000', original_name: 'invoice.pdf' },
+            lines: [],
+            warnings: [],
+            cancelled: false,
+            cancellation_reason: null,
+            reviewed: true,
+          },
+        });
+      }
       if (!invoice) {
         return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
       }
@@ -1523,6 +1676,181 @@ const server = http.createServer(async (req, res) => {
       repair.cancelled = true;
       repair.cancellation_reason = String(body.reason ?? '');
       return json(res, 200, { repair });
+    }
+  }
+
+  if (path === '/reports/lookups' || path.startsWith('/reports/')) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canViewReports(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    if (req.method === 'GET' && path === '/reports/lookups') {
+      return json(res, 200, {
+        vehicles: [reportVehicle],
+        groups: [reportVehicle.group],
+        drivers: [reportDriver],
+      });
+    }
+    if (req.method === 'GET' && path === '/reports/fleet') {
+      const report = summaryReport(url);
+      if (report.error) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { from: ['The from field is required.'] },
+        });
+      }
+      return json(res, 200, { report });
+    }
+    if (req.method === 'GET' && path === '/reports/vehicles') {
+      const meta = reportPeriodFrom(url);
+      if (meta.error) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { from: ['The from field is required.'] },
+        });
+      }
+      return json(res, 200, {
+        report: {
+          ...meta,
+          vehicles: [
+            {
+              ...reportVehicle,
+              current: reportFigures(),
+              previous: emptyFigures(),
+            },
+          ],
+        },
+      });
+    }
+    const vehicleReport = path.match(/^\/reports\/vehicles\/([^/]+)$/);
+    if (req.method === 'GET' && vehicleReport) {
+      if (vehicleReport[1] !== reportVehicle.id) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      const report = summaryReport(url, {
+        id: reportVehicle.id,
+        registration_number: reportVehicle.registration_number,
+      });
+      if (report.error) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { from: ['The from field is required.'] },
+        });
+      }
+      return json(res, 200, { report });
+    }
+    if (req.method === 'GET' && path === '/reports/groups') {
+      const meta = reportPeriodFrom(url);
+      if (meta.error) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { from: ['The from field is required.'] },
+        });
+      }
+      return json(res, 200, {
+        report: {
+          ...meta,
+          groups: [
+            {
+              id: reportVehicle.group.id,
+              name: reportVehicle.group.name,
+              current: reportFigures(),
+              previous: emptyFigures(),
+            },
+          ],
+        },
+      });
+    }
+    if (req.method === 'GET' && path === '/reports/drivers') {
+      const meta = reportPeriodFrom(url);
+      if (meta.error) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { from: ['The from field is required.'] },
+        });
+      }
+      return json(res, 200, {
+        report: {
+          ...meta,
+          drivers: [
+            {
+              id: reportDriver.id,
+              name: reportDriver.name,
+              current: { trip_count: 1, kilometres: 40 },
+              previous: { trip_count: 0, kilometres: 0 },
+              entries: { trips: [reportTrip] },
+              separate: { cancelled_trips: [] },
+            },
+          ],
+        },
+      });
+    }
+    if (req.method === 'GET' && path === '/reports/expenses') {
+      const meta = reportPeriodFrom(url);
+      if (meta.error) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { from: ['The from field is required.'] },
+        });
+      }
+      return json(res, 200, {
+        report: {
+          ...meta,
+          current: {
+            expense_with_invoice_cents: 100000,
+            expense_without_invoice_cents: 375050,
+            expense_invoice_difference_cents: -275050,
+            expense_total_cents: 475050,
+          },
+          previous: {
+            expense_with_invoice_cents: 0,
+            expense_without_invoice_cents: 0,
+            expense_invoice_difference_cents: 0,
+            expense_total_cents: 0,
+          },
+          categories: [
+            {
+              id: '01JCATPARK000000000000000',
+              name: 'Parking',
+              expense_with_invoice_cents: 100000,
+              expense_without_invoice_cents: 250000,
+              expense_invoice_difference_cents: -150000,
+              expense_total_cents: 350000,
+            },
+            {
+              id: '01JCATFUEL000000000000000',
+              name: 'Fuel',
+              expense_with_invoice_cents: 0,
+              expense_without_invoice_cents: 125050,
+              expense_invoice_difference_cents: -125050,
+              expense_total_cents: 125050,
+            },
+          ],
+          previous_categories: [],
+          entries: {
+            expenses: [reportExpenseMissing, reportExpenseWithInvoice, reportFuelExpense],
+          },
+          missing_invoices: [reportExpenseMissing, reportFuelExpense],
+          separate: {
+            cancelled_trips: [],
+            cancelled_fuel: [],
+            cancelled_expenses: [],
+            unreviewed_expenses: [],
+          },
+        },
+      });
     }
   }
 

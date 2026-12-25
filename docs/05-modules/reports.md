@@ -1,9 +1,10 @@
 # Reports
 
-Report figures for a senior manager and a transport manager.
+Report figures and screens for a senior manager and a transport manager.
 
 | Method | Path | Who | Purpose |
 | --- | --- | --- | --- |
+| `GET` | `/api/v1/reports/lookups` | `reports.view` | Vehicles, groups and drivers for the report filters |
 | `GET` | `/api/v1/reports/fleet` | `reports.view` | Fleet summary for a period, compared with the previous period |
 | `GET` | `/api/v1/reports/vehicles` | `reports.view` | The same figures for each vehicle |
 | `GET` | `/api/v1/reports/vehicles/{id}` | `reports.view` | The same figures for one vehicle |
@@ -20,4 +21,19 @@ Report figures for a senior manager and a transport manager.
 - Main totals use reviewed expenses and records that are not cancelled. Cancelled trips, fills and expenses, and unreviewed expenses, are listed separately.
 - Missing invoices are listed separately. Each report also returns the entries behind its totals.
 - A clerk, a super admin and an administrator cannot read these routes.
-- Graphs and the Reports screens belong to the next issue.
+
+## Screens
+
+| Screen | Path | Who |
+| --- | --- | --- |
+| Fleet summary | `/reports` | Transport manager, senior manager |
+| Vehicles | `/reports/vehicles` | Transport manager, senior manager |
+| Vehicle | `/reports/vehicles/{id}` | Transport manager, senior manager |
+| Groups | `/reports/groups` | Transport manager, senior manager |
+| Drivers | `/reports/drivers` | Transport manager, senior manager |
+| Expenses | `/reports/expenses` | Transport manager, senior manager |
+
+- Each report shows a graph, a table, and the previous period.
+- A total opens the entries behind it. A senior manager can open an invoice from that list.
+- A senior manager can view reports and cannot change records.
+- Excel and PDF export belong to the next issue.

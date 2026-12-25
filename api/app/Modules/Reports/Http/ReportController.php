@@ -13,6 +13,13 @@ class ReportController
 {
     public function __construct(private readonly ReportFigures $figures) {}
 
+    public function lookups(Request $request): JsonResponse
+    {
+        $this->authorizeReports($request);
+
+        return response()->json($this->figures->lookups());
+    }
+
     public function fleet(Request $request): JsonResponse
     {
         $this->authorizeReports($request);

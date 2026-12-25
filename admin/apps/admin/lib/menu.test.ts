@@ -18,6 +18,7 @@ it('shows every role only the screens the business rules allow', () => {
     'Documents',
     'Expenses',
     'Months',
+    'Reports',
     'Help',
   ]);
   expect(labels('clerk')).toEqual([
@@ -66,6 +67,11 @@ it('does not let a clerk open users, or a senior manager change records', () => 
   expect(canOpen('transport_manager', '/fuel')).toBe(true);
   expect(canOpen('administrator', '/fuel')).toBe(false);
   expect(canOpen('senior_manager', '/fuel')).toBe(false);
+  expect(canOpen('transport_manager', '/reports')).toBe(true);
+  expect(canOpen('senior_manager', '/reports/vehicles')).toBe(true);
+  expect(canOpen('clerk', '/reports')).toBe(false);
+  expect(canOpen('administrator', '/reports')).toBe(false);
+  expect(canOpen('super_admin', '/reports')).toBe(false);
   expect(canOpen('super_admin', '/fuel')).toBe(false);
   expect(canOpen('clerk', '/trips')).toBe(true);
   expect(canOpen('clerk', '/trips/example')).toBe(true);

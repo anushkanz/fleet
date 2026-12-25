@@ -1,0 +1,115 @@
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { Notice } from '@fleet/ui';
+import { canOpen } from '@/lib/menu';
+import {
+  chartValue,
+  formatFigure,
+  periodFromSearch,
+  reportQuery,
+  summaryFigureRows,
+  type GroupsReport,
+  type ReportSearch,
+} from '@/lib/reports';
+import { readUser } from '@/lib/session';
+import { ScreenHeading } from '../../../screen-heading';
+import { ReportChart } from '../chart';
+import { ReportFilters } from '../filters';
+import { loadLookups, loadReport } from '../load';
+import { ReportNav } from '../nav';
+
+export default async function GroupReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<ReportSearch>;
+}) {
+  const user = await readUser();
+  if (!user) redirect('/sign-in');
+  if (!canOpen(user.role, '/reports')) notFound();
+
+  const search = await searchParams;
+  const period = periodFromSearch(search);
+  const filters = {
+    vehicle: search.vehicle,
+    group: search.group,
+    driver: search.driver,
+  };
+  const [lookups, loaded] = await Promise.all([
+    loadLookups(),
+    loadReport<GroupsReport>('/reports/groups', search),
+  ]);
+
+  return (
+    <main className="grid min-w-0 gap-6">
+      <ScreenHeading title="Group reports" screen="/reports/groups" />
+      <p className="text-muted">
+        The same figures for each vehicle group. Open a total to see the fleet entries and invoices
+        for that group.
+      </p>
+      <ReportNav current="/reports/groups" period={period} filters={filters} />
+      <ReportFilters
+        action="/reports/groups"
+        period={period}
+        lookups={lookups}
+        vehicle={search.vehicle}
+        group={search.group}
+        driver={search.driver}
+      />
+      {'error' in loaded ? (
+        <Notice look="danger">{loaded.error}</Notice>
+      ) : (
+        <>
+          <ReportChart
+            title="This period compared with the previous period"
+            rows={loaded.report.groups.map((group) => ({
+              label: group.name,
+              current: chartValue(group.current, 'expense_total_cents'),
+              previous: chartValue(group.previous, 'expense_total_cents'),
+              currentLabel: formatFigure('money', group.current.expense_total_cents),
+              previousLabel: formatFigure('money', group.previous.expense_total_cents),
+            }))}
+          />
+          {loaded.report.groups.length === 0 ? (
+            <p className="text-muted">No groups.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[40rem] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-line">
+                    <th className="py-2 pr-3 font-medium">Group</th>
+                    {summaryFigureRows.map((row) => (
+                      <th key={row.key} className="py-2 pr-3 font-medium">
+                        {row.label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {loaded.report.groups.map((group) => (
+                    <tr key={group.id} className="border-b border-line">
+                      <td className="py-2 pr-3">{group.name}</td>
+                      {summaryFigureRows.map((row) => (
+                        <td key={row.key} className="py-2 pr-3">
+                          <Link
+                            href={`/reports?${reportQuery(period, { ...filters, group: group.id, open: row.open })}`}
+                            className="text-accent underline"
+                          >
+                            {row.label}: {formatFigure(row.kind, group.current[row.key])}
+                          </Link>
+                          <span className="text-muted">
+                            {' '}
+                            · previous {formatFigure(row.kind, group.previous[row.key])}
+                          </span>
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </main>
+  );
+}

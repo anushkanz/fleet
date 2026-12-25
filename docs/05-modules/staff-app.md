@@ -46,6 +46,12 @@
 | Enter invoice | `/invoices/new` | Enter an invoice with split lines and a file |
 | Invoice | `/invoices/{id}` | Open an invoice, its lines and the attached file |
 | Months | `/months` | Close or reopen a month, and see later changes |
+| Reports | `/reports` | Fleet summary with a graph, table and entries behind each total |
+| Vehicle reports | `/reports/vehicles` | The same figures for each vehicle |
+| Vehicle report | `/reports/vehicles/{id}` | Figures, graph and entries for one vehicle |
+| Group reports | `/reports/groups` | The same figures for each vehicle group |
+| Driver reports | `/reports/drivers` | Trip count and kilometres for each driver |
+| Expense reports | `/reports/expenses` | Expense totals by category |
 | Help | `/help` | Search the help articles. Each screen has a ? button |
 
 - The session token is kept in an httpOnly cookie. It never reaches browser storage.
@@ -60,6 +66,7 @@
 - Expenses is offered to a transport manager and a clerk. The screen enters an expense and attaches a missing invoice. The expense page shows the invoice beside the entry. A transport manager reviews each expense there. Both the Expenses and Invoices lists can filter records entered and reviewed by the same person.
 - Invoices is offered to a clerk and a senior manager. A clerk enters an invoice with split lines and a file. A senior manager can open invoices.
 - Months is offered to a transport manager and a senior manager. A transport manager closes and reopens a month. Both roles see later changes.
+- Reports is offered to a transport manager and a senior manager. Each report has a graph and a table. A total opens the entries behind it. A senior manager can view reports and cannot change records.
 - There is no Drivers screen. Drivers stay API-only and are chosen on the job and trip screens.
 - Home shows today's jobs, missing invoices and vehicles under repair for a transport manager and a clerk. A transport manager also sees document and licence reminders at 30, 14 and 7 days. A senior manager starts on Reports.
 - The layout works on a phone and a desktop.
