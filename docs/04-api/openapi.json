@@ -5118,6 +5118,23 @@
                                                             "original_name"
                                                         ]
                                                     },
+                                                    "repair": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id"
+                                                        ]
+                                                    },
                                                     "lines": {
                                                         "type": "array",
                                                         "items": {
@@ -5243,6 +5260,7 @@
                                                     "date",
                                                     "total",
                                                     "file",
+                                                    "repair",
                                                     "lines",
                                                     "warnings",
                                                     "cancelled",
@@ -5352,6 +5370,23 @@
                                                     "required": [
                                                         "id",
                                                         "original_name"
+                                                    ]
+                                                },
+                                                "repair": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id"
                                                     ]
                                                 },
                                                 "lines": {
@@ -5479,6 +5514,7 @@
                                                 "date",
                                                 "total",
                                                 "file",
+                                                "repair",
                                                 "lines",
                                                 "warnings",
                                                 "cancelled",
@@ -5629,6 +5665,23 @@
                                                         "original_name"
                                                     ]
                                                 },
+                                                "repair": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id"
+                                                    ]
+                                                },
                                                 "lines": {
                                                     "type": "array",
                                                     "items": {
@@ -5754,6 +5807,7 @@
                                                 "date",
                                                 "total",
                                                 "file",
+                                                "repair",
                                                 "lines",
                                                 "warnings",
                                                 "cancelled",
@@ -5881,6 +5935,23 @@
                                                         "original_name"
                                                     ]
                                                 },
+                                                "repair": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id"
+                                                    ]
+                                                },
                                                 "lines": {
                                                     "type": "array",
                                                     "items": {
@@ -6006,6 +6077,7 @@
                                                 "date",
                                                 "total",
                                                 "file",
+                                                "repair",
                                                 "lines",
                                                 "warnings",
                                                 "cancelled",
@@ -6178,6 +6250,23 @@
                                                         "original_name"
                                                     ]
                                                 },
+                                                "repair": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id"
+                                                    ]
+                                                },
                                                 "lines": {
                                                     "type": "array",
                                                     "items": {
@@ -6303,6 +6392,7 @@
                                                 "date",
                                                 "total",
                                                 "file",
+                                                "repair",
                                                 "lines",
                                                 "warnings",
                                                 "cancelled",
@@ -7672,6 +7762,1173 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/repairs": {
+            "get": {
+                "operationId": "repair.index",
+                "tags": [
+                    "Repair"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "repairs": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "vehicle": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "registration_number": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "available",
+                                                                    "in_use",
+                                                                    "under_repair",
+                                                                    "disposed"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "registration_number",
+                                                            "status"
+                                                        ]
+                                                    },
+                                                    "garage": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "started_on": {
+                                                        "type": "string"
+                                                    },
+                                                    "ended_on": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "work_done": {
+                                                        "type": "string"
+                                                    },
+                                                    "parts": {
+                                                        "type": "string"
+                                                    },
+                                                    "open": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "closed": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "cancelled": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "cancellation_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "invoices": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "number": {
+                                                                    "type": "string"
+                                                                },
+                                                                "cancelled": {
+                                                                    "type": "boolean"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "number",
+                                                                "cancelled"
+                                                            ]
+                                                        }
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "vehicle",
+                                                    "garage",
+                                                    "started_on",
+                                                    "ended_on",
+                                                    "work_done",
+                                                    "parts",
+                                                    "open",
+                                                    "closed",
+                                                    "cancelled",
+                                                    "cancellation_reason",
+                                                    "invoices"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "repairs"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "repair.store",
+                "tags": [
+                    "Repair"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "repair": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "available",
+                                                                "in_use",
+                                                                "under_repair",
+                                                                "disposed"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number",
+                                                        "status"
+                                                    ]
+                                                },
+                                                "garage": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "started_on": {
+                                                    "type": "string"
+                                                },
+                                                "ended_on": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "work_done": {
+                                                    "type": "string"
+                                                },
+                                                "parts": {
+                                                    "type": "string"
+                                                },
+                                                "open": {
+                                                    "type": "boolean"
+                                                },
+                                                "closed": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "invoices": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "number": {
+                                                                "type": "string"
+                                                            },
+                                                            "cancelled": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "cancelled"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "garage",
+                                                "started_on",
+                                                "ended_on",
+                                                "work_done",
+                                                "parts",
+                                                "open",
+                                                "closed",
+                                                "cancelled",
+                                                "cancellation_reason",
+                                                "invoices"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "repair"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/repairs/{repair}": {
+            "get": {
+                "operationId": "repair.show",
+                "tags": [
+                    "Repair"
+                ],
+                "parameters": [
+                    {
+                        "name": "repair",
+                        "in": "path",
+                        "required": true,
+                        "description": "The repair ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "repair": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "available",
+                                                                "in_use",
+                                                                "under_repair",
+                                                                "disposed"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number",
+                                                        "status"
+                                                    ]
+                                                },
+                                                "garage": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "started_on": {
+                                                    "type": "string"
+                                                },
+                                                "ended_on": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "work_done": {
+                                                    "type": "string"
+                                                },
+                                                "parts": {
+                                                    "type": "string"
+                                                },
+                                                "open": {
+                                                    "type": "boolean"
+                                                },
+                                                "closed": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "invoices": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "number": {
+                                                                "type": "string"
+                                                            },
+                                                            "cancelled": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "cancelled"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "garage",
+                                                "started_on",
+                                                "ended_on",
+                                                "work_done",
+                                                "parts",
+                                                "open",
+                                                "closed",
+                                                "cancelled",
+                                                "cancellation_reason",
+                                                "invoices"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "repair"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "repair.update",
+                "tags": [
+                    "Repair"
+                ],
+                "parameters": [
+                    {
+                        "name": "repair",
+                        "in": "path",
+                        "required": true,
+                        "description": "The repair ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "repair": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "available",
+                                                                "in_use",
+                                                                "under_repair",
+                                                                "disposed"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number",
+                                                        "status"
+                                                    ]
+                                                },
+                                                "garage": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "started_on": {
+                                                    "type": "string"
+                                                },
+                                                "ended_on": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "work_done": {
+                                                    "type": "string"
+                                                },
+                                                "parts": {
+                                                    "type": "string"
+                                                },
+                                                "open": {
+                                                    "type": "boolean"
+                                                },
+                                                "closed": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "invoices": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "number": {
+                                                                "type": "string"
+                                                            },
+                                                            "cancelled": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "cancelled"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "garage",
+                                                "started_on",
+                                                "ended_on",
+                                                "work_done",
+                                                "parts",
+                                                "open",
+                                                "closed",
+                                                "cancelled",
+                                                "cancellation_reason",
+                                                "invoices"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "repair"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/repairs/{repair}/close": {
+            "post": {
+                "operationId": "repair.close",
+                "tags": [
+                    "Repair"
+                ],
+                "parameters": [
+                    {
+                        "name": "repair",
+                        "in": "path",
+                        "required": true,
+                        "description": "The repair ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "ended_on": {
+                                        "type": "string",
+                                        "format": "date"
+                                    }
+                                },
+                                "required": [
+                                    "ended_on"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "repair": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "available",
+                                                                "in_use",
+                                                                "under_repair",
+                                                                "disposed"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number",
+                                                        "status"
+                                                    ]
+                                                },
+                                                "garage": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "started_on": {
+                                                    "type": "string"
+                                                },
+                                                "ended_on": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "work_done": {
+                                                    "type": "string"
+                                                },
+                                                "parts": {
+                                                    "type": "string"
+                                                },
+                                                "open": {
+                                                    "type": "boolean"
+                                                },
+                                                "closed": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "invoices": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "number": {
+                                                                "type": "string"
+                                                            },
+                                                            "cancelled": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "cancelled"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "garage",
+                                                "started_on",
+                                                "ended_on",
+                                                "work_done",
+                                                "parts",
+                                                "open",
+                                                "closed",
+                                                "cancelled",
+                                                "cancellation_reason",
+                                                "invoices"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "repair"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/repairs/{repair}/cancel": {
+            "post": {
+                "operationId": "repair.cancel",
+                "tags": [
+                    "Repair"
+                ],
+                "parameters": [
+                    {
+                        "name": "repair",
+                        "in": "path",
+                        "required": true,
+                        "description": "The repair ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "repair": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "available",
+                                                                "in_use",
+                                                                "under_repair",
+                                                                "disposed"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number",
+                                                        "status"
+                                                    ]
+                                                },
+                                                "garage": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "started_on": {
+                                                    "type": "string"
+                                                },
+                                                "ended_on": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "work_done": {
+                                                    "type": "string"
+                                                },
+                                                "parts": {
+                                                    "type": "string"
+                                                },
+                                                "open": {
+                                                    "type": "boolean"
+                                                },
+                                                "closed": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "invoices": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "number": {
+                                                                "type": "string"
+                                                            },
+                                                            "cancelled": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "cancelled"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "garage",
+                                                "started_on",
+                                                "ended_on",
+                                                "work_done",
+                                                "parts",
+                                                "open",
+                                                "closed",
+                                                "cancelled",
+                                                "cancellation_reason",
+                                                "invoices"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "repair"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"

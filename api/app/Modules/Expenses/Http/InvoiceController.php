@@ -17,7 +17,7 @@ class InvoiceController
         abort_unless(ExpenseAccess::canViewInvoices($request->user()), 403);
 
         $invoices = Invoice::query()
-            ->with(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy'])
+            ->with(['supplier', 'file', 'repair', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy'])
             ->orderBy('invoice_date')
             ->orderBy('id');
 
@@ -40,7 +40,7 @@ class InvoiceController
     public function show(Request $request, Invoice $invoice, SaveInvoice $action): JsonResponse
     {
         abort_unless(ExpenseAccess::canViewInvoices($request->user()), 403);
-        $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
+        $invoice->load(['supplier', 'file', 'repair', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
 
         return response()->json(['invoice' => $this->payload($invoice, $action)]);
     }
@@ -81,11 +81,11 @@ class InvoiceController
     }
 
     /**
-     * @return array{supplier: string, number: string, date: string, total: int, file: string, lines?: list<array{vehicle: string, category: string, description: string, amount: int}>, expenses?: list<string>}
+     * @return array{supplier: string, number: string, date: string, total: int, file: string, lines?: list<array{vehicle: string, category: string, description: string, amount: int}>, expenses?: list<string>, repair?: string|null}
      */
     private function validated(Request $request): array
     {
-        /** @var array{supplier: string, number: string, date: string, total: int, file: string, lines?: list<array{vehicle: string, category: string, description: string, amount: int}>, expenses?: list<string>} $validated */
+        /** @var array{supplier: string, number: string, date: string, total: int, file: string, lines?: list<array{vehicle: string, category: string, description: string, amount: int}>, expenses?: list<string>, repair?: string|null} $validated */
         $validated = $request->validate([
             'supplier' => ['required', 'string'],
             'number' => ['required', 'string', 'max:255'],
@@ -99,6 +99,7 @@ class InvoiceController
             'lines.*.amount' => ['required_with:lines', 'integer', 'min:1'],
             'expenses' => ['sometimes', 'array'],
             'expenses.*' => ['string'],
+            'repair' => ['sometimes', 'nullable', 'string'],
         ]);
 
         $validated['total'] = (int) $validated['total'];
@@ -128,6 +129,9 @@ class InvoiceController
             'file' => [
                 'id' => $invoice->file->ulid,
                 'original_name' => $invoice->file->original_name,
+            ],
+            'repair' => $invoice->repair === null ? null : [
+                'id' => $invoice->repair->ulid,
             ],
             'lines' => $invoice->expenses
                 ->reject(fn (Expense $expense): bool => $expense->isCancelled())

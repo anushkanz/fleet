@@ -41,3 +41,4 @@ One line per merged issue.
 | 2026-12-25 | #32 | Expense and invoice screens |
 | 2026-12-25 | #31 | Link fuel costs to expenses |
 | 2026-12-25 | #33 | Expense review and second step |
+| 2026-12-25 | #35 | Repairs and garage bills |

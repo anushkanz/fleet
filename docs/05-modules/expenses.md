@@ -6,7 +6,7 @@ Invoice and expense records.
 | --- | --- | --- | --- |
 | `GET` | `/api/v1/invoices` | `invoices.enter`, `expenses.enter`, `expenses.manage` or `invoices.view` | List invoices, including cancelled ones. `same_person=1` keeps invoices with an expense entered and reviewed by the same person |
 | `GET` | `/api/v1/invoices/{id}` | Those permissions | Open one invoice |
-| `POST` | `/api/v1/invoices` | `invoices.enter`, `expenses.enter` or `expenses.manage` | Save an invoice with lines, or attach expenses that are missing an invoice |
+| `POST` | `/api/v1/invoices` | `invoices.enter`, `expenses.enter` or `expenses.manage` | Save an invoice with lines, or attach expenses that are missing an invoice. `repair` links a garage bill to an open repair |
 | `PATCH` | `/api/v1/invoices/{id}` | Those write permissions | Correct an invoice that is not cancelled |
 | `POST` | `/api/v1/invoices/{id}/cancel` | Those write permissions | Cancel with a reason. Linked expenses are cancelled too. There is no delete route |
 | `GET` | `/api/v1/expenses` | `expenses.enter` or `expenses.manage` or `invoices.enter` | List expenses, including cancelled ones. `same_person=1` keeps expenses entered and reviewed by the same person |

@@ -20,7 +20,15 @@ it('shows every role only the screens the business rules allow', () => {
     'Months',
     'Help',
   ]);
-  expect(labels('clerk')).toEqual(['Home', 'Trips', 'Fuel', 'Expenses', 'Invoices', 'Help']);
+  expect(labels('clerk')).toEqual([
+    'Home',
+    'Trips',
+    'Fuel',
+    'Repairs',
+    'Expenses',
+    'Invoices',
+    'Help',
+  ]);
   expect(labels('senior_manager')).toEqual(['Home', 'Invoices', 'Reports', 'History', 'Help']);
 });
 

@@ -188,7 +188,9 @@ const lists = {
   suppliers: [
     { id: '01JSUPCITY000000000000000', list: 'suppliers', name: 'City Fuel', active: true },
   ],
-  garages: [],
+  garages: [
+    { id: '01JGARAGEHARBOUR000000000', list: 'garages', name: 'Harbour Garage', active: true },
+  ],
 };
 
 let vehicles = [];
@@ -286,6 +288,7 @@ let settings = {
 let pendingTwoStepEmail = 'admin@example.test';
 let invoices = [];
 let expenses = [];
+let repairs = [];
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://127.0.0.1');
@@ -466,7 +469,9 @@ const server = http.createServer(async (req, res) => {
       req.method === 'GET' &&
       /^\/lists\/(expense-categories|suppliers)$/.test(path) &&
       canEnterMoney(token);
-    if (!canManageUsers(token) && !readingVehicleList && !readingMoneyList) {
+    const readingGarages =
+      req.method === 'GET' && path === '/lists/garages' && canEnterTrips(token);
+    if (!canManageUsers(token) && !readingVehicleList && !readingMoneyList && !readingGarages) {
       return json(res, 403, {
         message: 'This action is unauthorized.',
         code: 'forbidden',
@@ -1273,9 +1278,105 @@ const server = http.createServer(async (req, res) => {
         cancellation_reason: null,
         reviewed: false,
         same_person: false,
+        repair: body.repair ? { id: String(body.repair) } : null,
       };
       invoices = [...invoices, created];
+      if (body.repair) {
+        const repair = repairs.find((entry) => entry.id === body.repair);
+        if (repair) {
+          repair.invoices = [
+            ...repair.invoices,
+            { id: created.id, number: created.number, cancelled: false },
+          ];
+        }
+      }
       return json(res, 201, { invoice: created, warnings: [] });
+    }
+  }
+
+  if (path === '/repairs' || path.startsWith('/repairs/')) {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canEnterTrips(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    if (req.method === 'GET' && path === '/repairs') {
+      return json(res, 200, { repairs });
+    }
+    const repairMatch = path.match(/^\/repairs\/([^/]+)$/);
+    if (req.method === 'GET' && repairMatch) {
+      const repair = repairs.find((entry) => entry.id === repairMatch[1]);
+      if (!repair) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      return json(res, 200, { repair });
+    }
+    if (req.method === 'POST' && path === '/repairs') {
+      const vehicle = vehicles.find((entry) => entry.id === body.vehicle);
+      const garage = listItem('garages', body.garage);
+      if (!vehicle || !garage) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { vehicle: ['Choose a vehicle.'] },
+        });
+      }
+      vehicle.status = 'under_repair';
+      const created = {
+        id: `01JREP${String(repairs.length).padStart(20, '0')}`,
+        vehicle: {
+          id: vehicle.id,
+          registration_number: vehicle.registration_number,
+          status: vehicle.status,
+        },
+        garage: { id: garage.id, name: garage.name },
+        started_on: String(body.started_on ?? ''),
+        ended_on: null,
+        work_done: String(body.work_done ?? ''),
+        parts: String(body.parts ?? ''),
+        open: true,
+        closed: false,
+        cancelled: false,
+        cancellation_reason: null,
+        invoices: [],
+      };
+      repairs = [...repairs, created];
+      return json(res, 201, { repair: created });
+    }
+    const closeMatch = path.match(/^\/repairs\/([^/]+)\/close$/);
+    if (req.method === 'POST' && closeMatch) {
+      const repair = repairs.find((entry) => entry.id === closeMatch[1]);
+      if (!repair) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      const vehicle = vehicles.find((entry) => entry.id === repair.vehicle.id);
+      if (vehicle) vehicle.status = 'available';
+      repair.open = false;
+      repair.closed = true;
+      repair.ended_on = String(body.ended_on ?? '');
+      repair.vehicle.status = 'available';
+      return json(res, 200, { repair });
+    }
+    const cancelMatch = path.match(/^\/repairs\/([^/]+)\/cancel$/);
+    if (req.method === 'POST' && cancelMatch) {
+      const repair = repairs.find((entry) => entry.id === cancelMatch[1]);
+      if (!repair) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      if (repair.open) {
+        const vehicle = vehicles.find((entry) => entry.id === repair.vehicle.id);
+        if (vehicle) vehicle.status = 'available';
+        repair.vehicle.status = 'available';
+      }
+      repair.open = false;
+      repair.cancelled = true;
+      repair.cancellation_reason = String(body.reason ?? '');
+      return json(res, 200, { repair });
     }
   }
 
