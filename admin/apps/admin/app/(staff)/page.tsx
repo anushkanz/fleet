@@ -7,6 +7,7 @@ import { formatCostLkr } from '@/lib/fuel';
 import { todaysJobs, vehiclesUnderRepair, type Reminders } from '@/lib/home';
 import { colomboToday, formatColombo, type Job } from '@/lib/jobs';
 import { canOpen } from '@/lib/menu';
+import { roleLabel } from '@/lib/roles';
 import { readUser } from '@/lib/session';
 import type { Vehicle } from '@/lib/vehicles';
 import { ScreenHeading } from '../screen-heading';
@@ -39,7 +40,7 @@ export default async function HomePage() {
   return (
     <main className="grid min-w-0 gap-6">
       <ScreenHeading title="Home" screen="/" />
-      <p className="text-muted">{`Signed in as ${user.name}.`}</p>
+      <p className="text-muted">{`Signed in as ${user.name}, ${roleLabel(user.role)}.`}</p>
       {canReadFleet ? (
         <>
           <section className="grid gap-3">
