@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/app/i18n-provider';
+
 import { useActionState } from 'react';
 import { Button, Notice } from '@fleet/ui';
 import { exportReportAction } from '@/app/actions/reports';
@@ -16,6 +18,7 @@ export function ReportExportForm({
   filters: { vehicle?: string; group?: string; driver?: string };
   returnTo: string;
 }) {
+  const t = useT();
   const [error, action, pending] = useActionState(exportReportAction, null);
 
   return (
@@ -29,7 +32,7 @@ export function ReportExportForm({
       <input type="hidden" name="return_to" value={returnTo} />
       <div className="grid gap-1">
         <label htmlFor="report-export-format" className="font-medium">
-          Export format
+          {t('Export format')}
         </label>
         <select
           id="report-export-format"
@@ -37,22 +40,22 @@ export function ReportExportForm({
           defaultValue="xlsx"
           className="min-h-11 rounded-control border border-line bg-surface px-3 focus-visible:outline-2 focus-visible:outline-accent"
         >
-          <option value="xlsx">Excel</option>
-          <option value="pdf">PDF</option>
+          <option value="xlsx">{t('Excel')}</option>
+          <option value="pdf">{t('PDF')}</option>
         </select>
       </div>
       <label className="flex min-h-11 items-center gap-2">
         <input type="checkbox" name="include_charts" value="1" defaultChecked />
-        Include charts
+        {t('Include charts')}
       </label>
       {error && <Notice look="danger">{error}</Notice>}
       <Button type="submit" disabled={pending}>
-        {pending ? 'Starting export' : 'Export'}
+        {pending ? t('Starting export') : t('Export')}
       </Button>
       <p className="text-sm text-muted">
-        Every export runs in the background. When it is ready you can download it here and you also
-        receive an email. Files are kept for 30 days. The file includes the figures and the entries
-        and invoices behind each total.
+        {t(
+          'Every export runs in the background. When it is ready you can download it here and you also receive an email. Files are kept for 30 days. The file includes the figures and the entries and invoices behind each total.',
+        )}
       </p>
     </form>
   );

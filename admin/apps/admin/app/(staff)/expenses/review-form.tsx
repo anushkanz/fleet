@@ -1,10 +1,12 @@
 'use client';
 
+import { useT } from '@/app/i18n-provider';
 import { Button, Notice } from '@fleet/ui';
 import { useState } from 'react';
 import { reviewExpenseAction } from '@/app/actions/expenses';
 
 export function ReviewExpenseForm({ id, second }: { id: string; second: boolean }) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -20,7 +22,7 @@ export function ReviewExpenseForm({ id, second }: { id: string; second: boolean 
     >
       {error && <Notice look="danger">{error}</Notice>}
       <Button type="submit" busy={pending}>
-        {second ? 'Second review' : 'Review'}
+        {second ? t('Second review') : t('Review')}
       </Button>
     </form>
   );

@@ -3,6 +3,7 @@
 namespace App\Modules\Access\Notifications;
 
 use App\Models\User;
+use App\Modules\Translations\Support\StaffTranslator;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -19,11 +20,12 @@ class PasswordLinkNotification extends Notification
     public function toMail(User $notifiable): MailMessage
     {
         $minutes = (int) config('auth.passwords.users.expire', 60);
+        $translator = app(StaffTranslator::class);
 
         return (new MailMessage)
-            ->subject('Set your Fleet password')
-            ->line('Use this link to set your password. It works once and expires in '.$minutes.' minutes.')
-            ->action('Set password', $this->url($notifiable));
+            ->subject($translator->line($notifiable, 'email.password.subject'))
+            ->line($translator->line($notifiable, 'email.password.line', ['minutes' => $minutes]))
+            ->action($translator->line($notifiable, 'email.password.action'), $this->url($notifiable));
     }
 
     public function url(User $notifiable): string

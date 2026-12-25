@@ -500,6 +500,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/language": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["language.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lists/{list}": {
         parameters: {
             query?: never;
@@ -980,6 +996,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/translations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["translation.index"];
+        put: operations["translation.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/translations/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["translation.review"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/trips": {
         parameters: {
             query?: never;
@@ -1277,6 +1325,11 @@ export interface components {
          * @enum {string}
          */
         ListName: "vehicle-types" | "vehicle-groups" | "fuel-types" | "expense-categories" | "suppliers" | "garages";
+        /**
+         * StaffLanguage
+         * @enum {string}
+         */
+        StaffLanguage: "en" | "si" | "ta";
         /**
          * StaffRole
          * @enum {string}
@@ -3945,6 +3998,45 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "language.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    language: components["schemas"]["StaffLanguage"];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        user: {
+                            id: number;
+                            name: string;
+                            email: string;
+                            language: string;
+                            roles: {
+                                relations: [
+                                    "roles"
+                                ];
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "listItem.index": {
         parameters: {
             query?: never;
@@ -5833,6 +5925,7 @@ export interface operations {
                             id: number;
                             name: string;
                             email: string;
+                            language: string;
                             roles: {
                                 relations: [
                                     "roles"
@@ -5884,6 +5977,102 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "Signed out.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "translation.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        language: "en" | "si" | "ta";
+                        strings: [
+                            string,
+                            string
+                        ];
+                        overrides: {
+                            id: string | null;
+                            locale: string;
+                            key: string;
+                            value: string;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "translation.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    locale: "si" | "ta";
+                    key: string;
+                    value: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        override: {
+                            id: string | null;
+                            locale: string;
+                            key: string;
+                            value: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "translation.review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        strings: {
+                            [key: string]: {
+                                [key: string]: string;
+                            };
+                        };
                     };
                 };
             };
@@ -6338,6 +6527,7 @@ export interface operations {
                             id: number;
                             name: string;
                             email: string;
+                            language: string;
                             roles: {
                                 relations: [
                                     "roles"
@@ -6393,6 +6583,7 @@ export interface operations {
                             id: number;
                             name: string;
                             email: string;
+                            language: string;
                             roles: {
                                 relations: [
                                     "roles"

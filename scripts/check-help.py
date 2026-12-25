@@ -131,6 +131,22 @@ def main() -> None:
     if not articles:
         errors.append("docs/help has no articles")
 
+    for locale in ("si", "ta"):
+        locale_dir = help_dir / locale
+        for article_id, english in articles.items():
+            path = locale_dir / f"{article_id}.json"
+            if not path.is_file():
+                errors.append(f"docs/help/{locale}/{article_id}.json is missing")
+                continue
+            data = load_json(path)
+            errors.extend(validate_article(path, data))
+            if not isinstance(data, dict):
+                continue
+            if data.get("id") != article_id:
+                errors.append(f"docs/help/{locale}/{article_id}.json: id must match the English article")
+            if data.get("screens") != english.get("screens"):
+                errors.append(f"docs/help/{locale}/{article_id}.json: screens must match the English article")
+
     for screen in sorted(discovered_screens()):
         if screen not in screen_owner:
             errors.append(f"{screen} has no help article")

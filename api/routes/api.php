@@ -25,6 +25,8 @@ use App\Modules\Reminders\Http\ReminderController;
 use App\Modules\Repairs\Http\RepairController;
 use App\Modules\Reports\Http\ReportController;
 use App\Modules\Reports\Http\ReportExportController;
+use App\Modules\Translations\Http\LanguageController;
+use App\Modules\Translations\Http\TranslationController;
 use App\Modules\Trips\Http\TripController;
 use App\Modules\Vehicles\Http\VehicleController;
 use App\Modules\Vehicles\Http\VehicleDocumentController;
@@ -40,6 +42,10 @@ Route::post('set-password', SetPasswordController::class)->middleware('throttle:
 Route::post('sign-out', SignOutController::class)->middleware('auth:sanctum');
 
 Route::middleware('auth:sanctum')->group(function (): void {
+    Route::put('language', [LanguageController::class, 'update']);
+    Route::get('translations', [TranslationController::class, 'index']);
+    Route::get('translations/review', [TranslationController::class, 'review']);
+    Route::put('translations', [TranslationController::class, 'update']);
     Route::get('users', [UserController::class, 'index']);
     Route::post('users', [UserController::class, 'store']);
     Route::get('users/{user}', [UserController::class, 'show']);

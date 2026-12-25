@@ -1,11 +1,14 @@
 'use client';
 
+import { useT } from '@/app/i18n-provider';
+
 import { Button, Field, FileUpload, Notice } from '@fleet/ui';
 import { useActionState } from 'react';
 import { createDocumentAction } from '@/app/actions/documents';
 import { vehicleDocumentTypes } from '@/lib/documents';
 
 export function DocumentForm({ vehicleId, usedTypes }: { vehicleId: string; usedTypes: string[] }) {
+  const t = useT();
   const action = createDocumentAction.bind(null, vehicleId);
   const [error, formAction, pending] = useActionState(action, null);
   const available = vehicleDocumentTypes.filter((item) => !usedTypes.includes(item.value));
@@ -16,11 +19,11 @@ export function DocumentForm({ vehicleId, usedTypes }: { vehicleId: string; used
 
   return (
     <form action={formAction} className="grid max-w-md gap-4">
-      <h2 className="text-lg font-medium">Add a document</h2>
+      <h2 className="text-lg font-medium">{t('Add a document')}</h2>
       {error && <Notice look="danger">{error}</Notice>}
       <div className="grid gap-1">
         <label htmlFor="type" className="font-medium">
-          Document type
+          {t('Document type')}
         </label>
         <select
           id="type"
@@ -30,17 +33,22 @@ export function DocumentForm({ vehicleId, usedTypes }: { vehicleId: string; used
         >
           {available.map((item) => (
             <option key={item.value} value={item.value}>
-              {item.label}
+              {t(item.label)}
             </option>
           ))}
         </select>
       </div>
-      <Field label="Number" name="number" required />
-      <Field label="Start date" name="starts_on" type="date" required />
-      <Field label="Expiry date" name="expires_on" type="date" required />
-      <FileUpload label="File" name="file" required hint="PDF, JPG, PNG or HEIC, up to 20 MB." />
+      <Field label={t('Number')} name="number" required />
+      <Field label={t('Start date')} name="starts_on" type="date" required />
+      <Field label={t('Expiry date')} name="expires_on" type="date" required />
+      <FileUpload
+        label={t('File')}
+        name="file"
+        required
+        hint={t('PDF, JPG, PNG or HEIC, up to 20 MB.')}
+      />
       <Button type="submit" busy={pending}>
-        Add document
+        {t('Add document')}
       </Button>
     </form>
   );

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Sinhala and Tamil: each signed-in user can choose English, Sinhala or Tamil. The default is English. Screens, help and emails follow that language. Any signed-in user can review and change Sinhala and Tamil text. English stays the source. A change is kept and never deleted (#51).
 - Fuel, renewals and vehicle use reports: a senior manager and a transport manager can see unusual fuel use, documents due in 30, 14 or 7 days, and used, idle and under-repair days. These reports export to Excel or PDF with the same background and 30-day rules (#50).
 - Vehicles leaving the fleet: a vehicle is cancelled with a reason and never deleted. Hire dates, hire rates and donor details are not recorded (#49).
 - Driver leave: a transport manager can mark a driver on leave or not working, then mark them working again. Assignment is blocked while that flag is set. Overtime and allowances wait. Drivers are never deleted (#48).

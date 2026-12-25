@@ -1,10 +1,13 @@
 'use client';
 
+import { useT } from '@/app/i18n-provider';
+
 import { Button, Notice } from '@fleet/ui';
 import { useState } from 'react';
 import { reopenMonthAction } from '@/app/actions/months';
 
 export function ReopenMonthForm({ id }: { id: string }) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -20,7 +23,7 @@ export function ReopenMonthForm({ id }: { id: string }) {
     >
       {error && <Notice look="danger">{error}</Notice>}
       <Button type="submit" look="secondary" busy={pending}>
-        Reopen month
+        {t('Reopen month')}
       </Button>
     </form>
   );

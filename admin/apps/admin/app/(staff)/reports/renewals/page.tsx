@@ -1,5 +1,7 @@
+import { getTranslator } from '@/lib/i18n';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
+import { documentTypeLabel } from '@/lib/documents';
 import { canOpen } from '@/lib/menu';
 import { periodFromSearch, type RenewalsReport, type ReportSearch } from '@/lib/reports';
 import { readUser } from '@/lib/session';
@@ -15,6 +17,7 @@ export default async function RenewalsReportsPage({
 }: {
   searchParams: Promise<ReportSearch>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/reports')) notFound();
@@ -34,10 +37,11 @@ export default async function RenewalsReportsPage({
 
   return (
     <main className="grid min-w-0 gap-6">
-      <ScreenHeading title="Renewals due" screen="/reports/renewals" />
+      <ScreenHeading title={t('Renewals due')} screen="/reports/renewals" />
       <p className="text-muted">
-        Current documents due in 30, 14 or 7 days. Dates are Asia/Colombo. The list is as of today,
-        not the chosen period.
+        {t(
+          'Current documents due in 30, 14 or 7 days. Dates are Asia/Colombo. The list is as of today, not the chosen period.',
+        )}
       </p>
       <ReportNav current="/reports/renewals" period={period} filters={filters} />
       <ReportFilters
@@ -52,26 +56,28 @@ export default async function RenewalsReportsPage({
         <Notice look="danger">{loaded.error}</Notice>
       ) : (
         <>
-          <p className="text-sm text-muted">As of {loaded.report.as_of}.</p>
+          <p className="text-sm text-muted">
+            {t('As of')} {loaded.report.as_of}.
+          </p>
           <ReportChart
-            title="Documents due"
+            title={t('Documents due')}
             rows={[
               {
-                label: 'Due in 7 days',
+                label: t('Due in 7 days'),
                 current: loaded.report.current.expiring_7,
                 previous: 0,
                 currentLabel: String(loaded.report.current.expiring_7),
                 previousLabel: '0',
               },
               {
-                label: 'Due in 14 days',
+                label: t('Due in 14 days'),
                 current: loaded.report.current.expiring_14,
                 previous: 0,
                 currentLabel: String(loaded.report.current.expiring_14),
                 previousLabel: '0',
               },
               {
-                label: 'Due in 30 days',
+                label: t('Due in 30 days'),
                 current: loaded.report.current.expiring_30,
                 previous: 0,
                 currentLabel: String(loaded.report.current.expiring_30),
@@ -80,15 +86,15 @@ export default async function RenewalsReportsPage({
             ]}
           />
           <section className="grid gap-3">
-            <h2 className="text-lg font-medium">Documents</h2>
+            <h2 className="text-lg font-medium">{t('Documents')}</h2>
             {loaded.report.documents.length === 0 ? (
-              <p className="text-muted">No renewals due.</p>
+              <p className="text-muted">{t('No renewals due.')}</p>
             ) : (
               <ul className="grid gap-2">
                 {loaded.report.documents.map((document) => (
                   <li key={document.id}>
-                    {document.registration_number} · {document.type} · {document.number} · expires{' '}
-                    {document.expires_on}
+                    {document.registration_number} · {t(documentTypeLabel(document.type))} ·{' '}
+                    {document.number} · {t('expires')} {document.expires_on}
                   </li>
                 ))}
               </ul>

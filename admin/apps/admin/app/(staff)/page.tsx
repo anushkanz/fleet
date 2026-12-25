@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { staffApi } from '@/lib/api';
@@ -13,6 +14,7 @@ import type { Vehicle } from '@/lib/vehicles';
 import { ScreenHeading } from '../screen-heading';
 
 export default async function HomePage() {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (user.role === 'senior_manager') redirect('/reports');
@@ -39,14 +41,14 @@ export default async function HomePage() {
 
   return (
     <main className="grid min-w-0 gap-6">
-      <ScreenHeading title="Home" screen="/" />
-      <p className="text-muted">{`Signed in as ${user.name}, ${roleLabel(user.role)}.`}</p>
+      <ScreenHeading title={t('Home')} screen="/" />
+      <p className="text-muted">{`${t('Signed in as')} ${user.name}, ${t(roleLabel(user.role))}.`}</p>
       {canReadFleet ? (
         <>
           <section className="grid gap-3">
-            <h2 className="text-lg font-medium">Today&apos;s jobs</h2>
+            <h2 className="text-lg font-medium">{t("Today's jobs")}</h2>
             {todayJobs.length === 0 ? (
-              <p className="text-muted">No jobs today.</p>
+              <p className="text-muted">{t('No jobs today.')}</p>
             ) : (
               <ul className="grid gap-2">
                 {todayJobs.map((job) => (
@@ -69,20 +71,21 @@ export default async function HomePage() {
           </section>
           {user.role === 'transport_manager' ? (
             <section className="grid gap-3">
-              <h2 className="text-lg font-medium">Reminders</h2>
+              <h2 className="text-lg font-medium">{t('Reminders')}</h2>
               {reminders.documents.length === 0 && reminders.licences.length === 0 ? (
-                <p className="text-muted">No documents or licences at 30, 14 or 7 days.</p>
+                <p className="text-muted">{t('No documents or licences at 30, 14 or 7 days.')}</p>
               ) : (
                 <ul className="grid gap-2">
                   {reminders.documents.map((document) => (
                     <li key={`${document.vehicle}-${document.type}-${document.expires_on}`}>
-                      {document.vehicle} · {documentTypeLabel(document.type)} ·{' '}
-                      {document.expires_on} · {document.days} days
+                      {document.vehicle} · {t(documentTypeLabel(document.type))} ·{' '}
+                      {document.expires_on} · {document.days} {t('days')}
                     </li>
                   ))}
                   {reminders.licences.map((licence) => (
                     <li key={`${licence.driver}-${licence.expires_on}`}>
-                      {licence.driver} · Licence · {licence.expires_on} · {licence.days} days
+                      {licence.driver} · {t('Licence')} · {licence.expires_on} · {licence.days}{' '}
+                      {t('days')}
                     </li>
                   ))}
                 </ul>
@@ -90,9 +93,9 @@ export default async function HomePage() {
             </section>
           ) : null}
           <section className="grid gap-3">
-            <h2 className="text-lg font-medium">Missing invoices</h2>
+            <h2 className="text-lg font-medium">{t('Missing invoices')}</h2>
             {missing.length === 0 ? (
-              <p className="text-muted">No missing invoices.</p>
+              <p className="text-muted">{t('No missing invoices.')}</p>
             ) : (
               <ul className="grid gap-2">
                 {missing.map((expense) => (
@@ -107,9 +110,9 @@ export default async function HomePage() {
             )}
           </section>
           <section className="grid gap-3">
-            <h2 className="text-lg font-medium">Vehicles under repair</h2>
+            <h2 className="text-lg font-medium">{t('Vehicles under repair')}</h2>
             {underRepair.length === 0 ? (
-              <p className="text-muted">No vehicles under repair.</p>
+              <p className="text-muted">{t('No vehicles under repair.')}</p>
             ) : (
               <ul className="grid gap-2">
                 {underRepair.map((vehicle) => (

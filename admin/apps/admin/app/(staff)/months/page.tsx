@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
 import { staffApi } from '@/lib/api';
@@ -19,6 +20,7 @@ export default async function MonthsPage({
 }: {
   searchParams: Promise<{ done?: string }>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/months')) notFound();
@@ -36,25 +38,25 @@ export default async function MonthsPage({
 
   return (
     <main className="grid min-w-0 gap-6">
-      <ScreenHeading title="Months" screen="/months" />
-      {done && doneMessages[done] && <Notice look="success">{doneMessages[done]}</Notice>}
+      <ScreenHeading title={t('Months')} screen="/months" />
+      {done && doneMessages[done] && <Notice look="success">{t(doneMessages[done])}</Notice>}
       <p className="text-muted">
-        A month is a calendar month in Asia/Colombo. Every expense in that month must be reviewed
-        before it can be closed. After close, only a transport manager can change a trip, fuel fill,
-        invoice or expense in that month, and a reason is required.
+        {t(
+          'A month is a calendar month in Asia/Colombo. Every expense in that month must be reviewed before it can be closed. After close, only a transport manager can change a trip, fuel fill, invoice or expense in that month, and a reason is required.',
+        )}
       </p>
       {canClose && <CloseMonthForm year={year} month={month} />}
       <section className="grid gap-3">
-        <h2 className="text-lg font-medium">Closed months</h2>
+        <h2 className="text-lg font-medium">{t('Closed months')}</h2>
         {months.length === 0 ? (
-          <p className="text-muted">No month has been closed yet.</p>
+          <p className="text-muted">{t('No month has been closed yet.')}</p>
         ) : (
           <ul className="grid gap-3">
             {months.map((entry) => (
               <li key={entry.id} className="grid gap-2 rounded-control border border-line p-3">
                 <p>
                   {monthLabel(entry.year, entry.month)}
-                  {entry.closed ? ' · Closed' : ' · Open'}
+                  {entry.closed ? ` · ${t('Closed')}` : ` · ${t('Open')}`}
                   {` · ${entry.closed_by.name}`}
                 </p>
                 {canClose && entry.closed && <ReopenMonthForm id={entry.id} />}
@@ -64,9 +66,9 @@ export default async function MonthsPage({
         )}
       </section>
       <section className="grid gap-3">
-        <h2 className="text-lg font-medium">Later changes</h2>
+        <h2 className="text-lg font-medium">{t('Later changes')}</h2>
         {changes.length === 0 ? (
-          <p className="text-muted">No later changes.</p>
+          <p className="text-muted">{t('No later changes.')}</p>
         ) : (
           <ul className="grid gap-2">
             {changes.map((change) => (

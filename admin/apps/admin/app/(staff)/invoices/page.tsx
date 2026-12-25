@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
@@ -13,6 +14,7 @@ export default async function InvoicesPage({
 }: {
   searchParams: Promise<{ done?: string; same_person?: string }>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/invoices')) notFound();
@@ -28,31 +30,33 @@ export default async function InvoicesPage({
 
   return (
     <main className="grid min-w-0 gap-6">
-      <ScreenHeading title="Invoices" screen="/invoices" />
+      <ScreenHeading title={t('Invoices')} screen="/invoices" />
       <p className="text-muted">
-        One invoice can cover several lines and vehicles. Lines add up to the total.
+        {t('One invoice can cover several lines and vehicles. Lines add up to the total.')}
       </p>
-      {done === 'invoice' && <Notice look="success">Invoice saved.</Notice>}
+      {done === 'invoice' && <Notice look="success">{t('Invoice saved.')}</Notice>}
       {canEnter && (
         <p>
           <Link href="/invoices/new" className="text-accent underline">
-            Enter invoice
+            {t('Enter invoice')}
           </Link>
         </p>
       )}
       <p>
         {samePerson ? (
           <Link href="/invoices" className="text-accent underline">
-            Show all invoices
+            {t('Show all invoices')}
           </Link>
         ) : (
           <Link href="/invoices?same_person=1" className="text-accent underline">
-            Entered and reviewed by the same person
+            {t('Entered and reviewed by the same person')}
           </Link>
         )}
       </p>
       {invoices.length === 0 ? (
-        <p className="text-muted">{samePerson ? 'No matching invoices.' : 'No invoices yet.'}</p>
+        <p className="text-muted">
+          {samePerson ? t('No matching invoices.') : t('No invoices yet.')}
+        </p>
       ) : (
         <ul className="grid gap-2">
           {invoices.map((invoice) => (
@@ -61,8 +65,8 @@ export default async function InvoicesPage({
                 {invoice.date} · {invoice.supplier.name} · {invoice.number} ·{' '}
                 {formatCostLkr(invoice.total)}
               </Link>
-              {invoice.warnings.includes('duplicate') ? ' · Duplicate warning' : ''}
-              {invoice.cancelled ? ' · Cancelled' : ''}
+              {invoice.warnings.includes('duplicate') ? ` · ${t('Duplicate warning')}` : ''}
+              {invoice.cancelled ? ` · ${t('Cancelled')}` : ''}
             </li>
           ))}
         </ul>

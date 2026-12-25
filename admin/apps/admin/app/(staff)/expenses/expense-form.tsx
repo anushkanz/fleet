@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/app/i18n-provider';
+
 import { Button, Field, Notice } from '@fleet/ui';
 import { useActionState } from 'react';
 import { createExpenseAction } from '@/app/actions/expenses';
@@ -17,15 +19,16 @@ export function ExpenseForm({
   suppliers: ListItem[];
   today: string;
 }) {
+  const t = useT();
   const [error, formAction, pending] = useActionState(createExpenseAction, null);
 
   return (
     <form action={formAction} className="grid max-w-md gap-3">
-      <h2 className="text-lg font-medium">Enter an expense</h2>
+      <h2 className="text-lg font-medium">{t('Enter an expense')}</h2>
       {error && <Notice look="danger">{error}</Notice>}
-      <Field label="Date" name="date" type="date" required defaultValue={today} />
+      <Field label={t('Date')} name="date" type="date" required defaultValue={today} />
       <label htmlFor="expense-vehicle" className="font-medium">
-        Vehicle
+        {t('Vehicle')}
       </label>
       <select
         id="expense-vehicle"
@@ -34,7 +37,7 @@ export function ExpenseForm({
         className="min-h-11 w-full max-w-full rounded-control border border-line bg-surface px-3"
         defaultValue=""
       >
-        <option value="">Choose a vehicle</option>
+        <option value="">{t('Choose a vehicle')}</option>
         {vehicles
           .filter((entry) => !entry.cancelled)
           .map((entry) => (
@@ -44,7 +47,7 @@ export function ExpenseForm({
           ))}
       </select>
       <label htmlFor="expense-category" className="font-medium">
-        Category
+        {t('Category')}
       </label>
       <select
         id="expense-category"
@@ -53,7 +56,7 @@ export function ExpenseForm({
         className="min-h-11 w-full max-w-full rounded-control border border-line bg-surface px-3"
         defaultValue=""
       >
-        <option value="">Choose a category</option>
+        <option value="">{t('Choose a category')}</option>
         {categories
           .filter((entry) => entry.active)
           .map((entry) => (
@@ -62,10 +65,10 @@ export function ExpenseForm({
             </option>
           ))}
       </select>
-      <Field label="Description" name="description" required />
-      <Field label="Amount LKR" name="amount" required />
+      <Field label={t('Description')} name="description" required />
+      <Field label={t('Amount LKR')} name="amount" required />
       <label htmlFor="expense-supplier" className="font-medium">
-        Supplier
+        {t('Supplier')}
       </label>
       <select
         id="expense-supplier"
@@ -74,7 +77,7 @@ export function ExpenseForm({
         className="min-h-11 w-full max-w-full rounded-control border border-line bg-surface px-3"
         defaultValue=""
       >
-        <option value="">Choose a supplier</option>
+        <option value="">{t('Choose a supplier')}</option>
         {suppliers
           .filter((entry) => entry.active)
           .map((entry) => (
@@ -84,12 +87,12 @@ export function ExpenseForm({
           ))}
       </select>
       <Field
-        label="Reason"
+        label={t('Reason')}
         name="reason"
-        hint="Needed when the month is closed. Kept in the change history."
+        hint={t('Needed when the month is closed. Kept in the change history.')}
       />
       <Button type="submit" disabled={pending}>
-        Save expense
+        {t('Save expense')}
       </Button>
     </form>
   );

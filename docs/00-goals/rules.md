@@ -18,6 +18,8 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - This 30-day window is fixed. It is not the reminder days in Settings.
 - Accounts are created inside the system. There is no sign-up page and no Google sign-in.
 - The first super admin is created from the command line.
+- Each signed-in user chooses English, Sinhala or Tamil. The default is English. Signed-out screens stay English.
+- Any signed-in user can review and change Sinhala and Tamil text. English stays the source. A change is kept in the history and never deleted.
 
 ## Trips
 

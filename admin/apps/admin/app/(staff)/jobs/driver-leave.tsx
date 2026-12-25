@@ -1,7 +1,9 @@
+import { getTranslator } from '@/lib/i18n';
 import { markDriverLeaveFormAction } from '@/app/actions/drivers';
 import type { Driver } from '@/lib/jobs';
 
-export function DriverLeave({ drivers }: { drivers: Driver[] }) {
+export async function DriverLeave({ drivers }: { drivers: Driver[] }) {
+  const t = await getTranslator();
   const open = drivers.filter((driver) => !driver.cancelled);
 
   if (open.length === 0) {
@@ -10,10 +12,11 @@ export function DriverLeave({ drivers }: { drivers: Driver[] }) {
 
   return (
     <section className="grid min-w-0 gap-3">
-      <h2 className="text-lg font-medium">Driver leave</h2>
+      <h2 className="text-lg font-medium">{t('Driver leave')}</h2>
       <p className="text-sm text-muted">
-        Mark a driver on leave or not working. A driver on leave cannot be assigned. Overtime and
-        allowances stay in the separate driver system for now.
+        {t(
+          'Mark a driver on leave or not working. A driver on leave cannot be assigned. Overtime and allowances stay in the separate driver system for now.',
+        )}
       </p>
       <ul className="grid min-w-0 gap-2">
         {open.map((driver) => (
@@ -23,7 +26,7 @@ export function DriverLeave({ drivers }: { drivers: Driver[] }) {
           >
             <span>
               {driver.name}
-              {driver.not_working ? ' · On leave or not working' : ''}
+              {driver.not_working ? ` · ${t('On leave or not working')}` : ''}
             </span>
             <form action={markDriverLeaveFormAction}>
               <input type="hidden" name="driver" value={driver.id} />
@@ -32,7 +35,7 @@ export function DriverLeave({ drivers }: { drivers: Driver[] }) {
                 type="submit"
                 className="inline-flex min-h-11 items-center rounded-control border border-line px-3"
               >
-                {driver.not_working ? 'Mark working' : 'Mark on leave'}
+                {driver.not_working ? t('Mark working') : t('Mark on leave')}
               </button>
             </form>
           </li>

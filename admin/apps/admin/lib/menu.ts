@@ -24,6 +24,11 @@ const items: { href: string; label: string; roles: StaffRole[] }[] = [
   { href: '/reports', label: 'Reports', roles: ['transport_manager', 'senior_manager'] },
   { href: '/history', label: 'History', roles: ['senior_manager'] },
   {
+    href: '/translations',
+    label: 'Translations',
+    roles: ['super_admin', 'administrator', 'transport_manager', 'clerk', 'senior_manager'],
+  },
+  {
     href: '/help',
     label: 'Help',
     roles: ['super_admin', 'administrator', 'transport_manager', 'clerk', 'senior_manager'],

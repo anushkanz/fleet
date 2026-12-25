@@ -10,6 +10,7 @@ Daily email for missing invoices, and for documents and licences at 30, 14 and 7
 - The check uses Asia/Colombo. It sends only when the current time matches the daily email time in Settings.
 - If the daily email time has not been saved, the check skips sending.
 - Each active transport manager receives one email per day. Other roles do not.
+- The daily email uses that transport manager's language.
 - The email lists expenses that are still Invoice missing. Cancelled expenses are left out.
 - Current vehicle documents and driver licences are listed when expiry is 30, 14 or 7 days away. Cancelled vehicles, cancelled documents and cancelled drivers are left out.
 - The email does not use the reminder days in Settings.

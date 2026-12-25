@@ -1,6 +1,8 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { ScreenHeading } from '../screen-heading';
 import { searchArticles, visibleArticles } from '@/lib/help';
+import { currentLanguage } from '@/lib/i18n';
 import { readUser } from '@/lib/session';
 
 export default async function HelpPage({
@@ -8,16 +10,17 @@ export default async function HelpPage({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   const { q = '' } = await searchParams;
-  const articles = searchArticles(visibleArticles(user?.role ?? null), q);
+  const articles = searchArticles(visibleArticles(user?.role ?? null, await currentLanguage()), q);
 
   return (
     <main className="grid max-w-3xl gap-6">
-      <ScreenHeading title="Help" screen="/help" />
+      <ScreenHeading title={t('Help')} screen="/help" />
       <form className="grid gap-2" action="/help">
         <label className="grid gap-1">
-          <span>Search</span>
+          <span>{t('Search')}</span>
           <input
             type="search"
             name="q"
@@ -29,11 +32,11 @@ export default async function HelpPage({
           type="submit"
           className="inline-flex min-h-11 w-fit items-center rounded-control bg-accent px-4 font-medium text-accent-ink"
         >
-          Search
+          {t('Search')}
         </button>
       </form>
       {articles.length === 0 ? (
-        <p className="text-muted">No articles match that search.</p>
+        <p className="text-muted">{t('No articles match that search.')}</p>
       ) : (
         <ul className="grid gap-3">
           {articles.map((article) => (
@@ -48,7 +51,7 @@ export default async function HelpPage({
       )}
       <p>
         <Link href={user ? '/' : '/sign-in'} className="text-accent underline">
-          {user ? 'Back to home' : 'Back to sign in'}
+          {user ? t('Back to home') : t('Back to sign in')}
         </Link>
       </p>
     </main>

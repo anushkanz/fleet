@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import { notFound, redirect } from 'next/navigation';
 import { ApiError } from '@fleet/api-client';
 import { Notice } from '@fleet/ui';
@@ -18,6 +19,7 @@ export default async function VehicleReportPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<ReportSearch>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/reports')) notFound();
@@ -46,14 +48,14 @@ export default async function VehicleReportPage({
 
   const title =
     'error' in loaded
-      ? 'Vehicle report'
-      : (loaded.report.vehicle?.registration_number ?? 'Vehicle report');
+      ? t('Vehicle report')
+      : (loaded.report.vehicle?.registration_number ?? t('Vehicle report'));
 
   return (
     <main className="grid min-w-0 gap-6">
       <ScreenHeading title={title} screen="/reports/vehicles/{id}" />
       <p className="text-muted">
-        Figures for this vehicle. Open a total to see the entries and invoices behind it.
+        {t('Figures for this vehicle. Open a total to see the entries and invoices behind it.')}
       </p>
       <ReportNav
         current="/reports/vehicles"

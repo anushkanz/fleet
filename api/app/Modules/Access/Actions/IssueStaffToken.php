@@ -9,7 +9,7 @@ class IssueStaffToken
     public function __construct(private readonly RecordSignInEvent $record) {}
 
     /**
-     * @return array{status: 'authenticated', token: string, token_type: 'Bearer', user: array{id: int, name: string, email: string, roles: list<string>}}
+     * @return array{status: 'authenticated', token: string, token_type: 'Bearer', user: array{id: int, name: string, email: string, language: string, roles: list<string>}}
      */
     public function handle(User $user): array
     {
@@ -24,6 +24,7 @@ class IssueStaffToken
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'language' => $user->language ?: 'en',
                 'roles' => $user->getRoleNames()->values()->all(),
             ],
         ];

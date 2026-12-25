@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
 import { canOpen } from '@/lib/menu';
@@ -15,6 +16,7 @@ export default async function VehicleUseReportsPage({
 }: {
   searchParams: Promise<ReportSearch>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/reports')) notFound();
@@ -34,10 +36,11 @@ export default async function VehicleUseReportsPage({
 
   return (
     <main className="grid min-w-0 gap-6">
-      <ScreenHeading title="Vehicle use report" screen="/reports/use" />
+      <ScreenHeading title={t('Vehicle use report')} screen="/reports/use" />
       <p className="text-muted">
-        A used day has a trip or a job. An idle day has neither. Under repair is counted from the
-        repair start date to the close date.
+        {t(
+          'A used day has a trip or a job. An idle day has neither. Under repair is counted from the repair start date to the close date.',
+        )}
       </p>
       <ReportNav current="/reports/use" period={period} filters={filters} />
       <ReportFilters
@@ -53,24 +56,24 @@ export default async function VehicleUseReportsPage({
       ) : (
         <>
           <ReportChart
-            title="This period compared with the previous period"
+            title={t('This period compared with the previous period')}
             rows={[
               {
-                label: 'Used days',
+                label: t('Used days'),
                 current: loaded.report.current.used_days,
                 previous: loaded.report.previous.used_days,
                 currentLabel: String(loaded.report.current.used_days),
                 previousLabel: String(loaded.report.previous.used_days),
               },
               {
-                label: 'Idle days',
+                label: t('Idle days'),
                 current: loaded.report.current.idle_days,
                 previous: loaded.report.previous.idle_days,
                 currentLabel: String(loaded.report.current.idle_days),
                 previousLabel: String(loaded.report.previous.idle_days),
               },
               {
-                label: 'Under repair days',
+                label: t('Under repair days'),
                 current: loaded.report.current.under_repair_days,
                 previous: loaded.report.previous.under_repair_days,
                 currentLabel: String(loaded.report.current.under_repair_days),
@@ -79,18 +82,18 @@ export default async function VehicleUseReportsPage({
             ]}
           />
           <section className="grid gap-3">
-            <h2 className="text-lg font-medium">Vehicles</h2>
+            <h2 className="text-lg font-medium">{t('Vehicles')}</h2>
             {loaded.report.vehicles.length === 0 ? (
-              <p className="text-muted">No vehicles.</p>
+              <p className="text-muted">{t('No vehicles.')}</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[32rem] border-collapse text-left">
                   <thead>
                     <tr className="border-b border-line">
-                      <th className="py-2 pr-3 font-medium">Vehicle</th>
-                      <th className="py-2 pr-3 font-medium">Used days</th>
-                      <th className="py-2 pr-3 font-medium">Idle days</th>
-                      <th className="py-2 font-medium">Under repair days</th>
+                      <th className="py-2 pr-3 font-medium">{t('Vehicle')}</th>
+                      <th className="py-2 pr-3 font-medium">{t('Used days')}</th>
+                      <th className="py-2 pr-3 font-medium">{t('Idle days')}</th>
+                      <th className="py-2 font-medium">{t('Under repair days')}</th>
                     </tr>
                   </thead>
                   <tbody>

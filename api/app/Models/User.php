@@ -18,11 +18,12 @@ use Spatie\Permission\Traits\HasRoles;
 /**
  * @property string|null $ulid
  * @property string|null $password
+ * @property string $language
  * @property Carbon|null $deactivated_at
  * @property string|null $two_factor_secret
  * @property Carbon|null $two_factor_confirmed_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'language'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret'])]
 class User extends Authenticatable
 {

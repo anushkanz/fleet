@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
@@ -17,6 +18,7 @@ export default async function TripsPage({
 }: {
   searchParams: Promise<{ vehicle?: string }>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/trips')) notFound();
@@ -35,14 +37,17 @@ export default async function TripsPage({
 
   return (
     <main className="grid min-w-0 gap-6">
-      <ScreenHeading title="Trips" screen="/trips" />
+      <ScreenHeading title={t('Trips')} screen="/trips" />
       <p className="text-muted">
-        Enter the paper book one line at a time. Use the keyboard. A line may include litres and
-        cost. A problem line stays marked and does not stop the rest.
+        {t(
+          'Enter the paper book one line at a time. Use the keyboard. A line may include litres and cost. A problem line stays marked and does not stop the rest.',
+        )}
       </p>
       {waiting.length > 0 && (
         <Notice look="warning">
-          {waiting.length === 1 ? '1 trip needs review.' : `${waiting.length} trips need review.`}
+          {waiting.length === 1
+            ? t('1 trip needs review.')
+            : t(':count trips need review.').replace(':count', String(waiting.length))}
         </Notice>
       )}
       <PaperBook
@@ -58,9 +63,9 @@ export default async function TripsPage({
       />
       <PrintForm vehicles={vehicles} today={colomboToday()} />
       <section className="grid gap-3">
-        <h2 className="text-lg font-medium">Saved trips</h2>
+        <h2 className="text-lg font-medium">{t('Saved trips')}</h2>
         {trips.length === 0 ? (
-          <p className="text-muted">No trips yet.</p>
+          <p className="text-muted">{t('No trips yet.')}</p>
         ) : (
           <ul className="grid gap-2">
             {trips.map((trip) => (
@@ -68,8 +73,8 @@ export default async function TripsPage({
                 <Link href={`/trips/${trip.id}`} className="text-accent underline">
                   {trip.date} · {trip.vehicle.registration_number} · {trip.driver.name}
                 </Link>
-                {trip.needs_review ? ' · Needs review' : ''}
-                {trip.cancelled ? ' · Cancelled' : ''}
+                {trip.needs_review ? ` · ${t('Needs review')}` : ''}
+                {trip.cancelled ? ` · ${t('Cancelled')}` : ''}
               </li>
             ))}
           </ul>

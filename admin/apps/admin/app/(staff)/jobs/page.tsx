@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { staffApi } from '@/lib/api';
@@ -22,6 +23,7 @@ export default async function JobsPage({
 }: {
   searchParams: Promise<{ by?: string; week?: string }>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/jobs')) notFound();
@@ -48,55 +50,57 @@ export default async function JobsPage({
   return (
     <main className="grid min-w-0 gap-6">
       <ScreenHeading
-        title="Jobs"
+        title={t('Jobs')}
         screen="/jobs"
         action={
           <Link
             href="/jobs/new"
             className="inline-flex min-h-11 items-center rounded-control bg-accent px-4 font-medium text-accent-ink"
           >
-            Assign job
+            {t('Assign job')}
           </Link>
         }
       />
-      <nav aria-label="Calendar" className="flex flex-wrap gap-2">
+      <nav aria-label={t('Calendar')} className="flex flex-wrap gap-2">
         <Link
           href={`/jobs?by=vehicle&week=${start}`}
           className={`rounded-control px-3 py-2 ${by === 'vehicle' ? 'bg-accent text-accent-ink' : 'hover:bg-surface'}`}
         >
-          By vehicle
+          {t('By vehicle')}
         </Link>
         <Link
           href={`/jobs?by=driver&week=${start}`}
           className={`rounded-control px-3 py-2 ${by === 'driver' ? 'bg-accent text-accent-ink' : 'hover:bg-surface'}`}
         >
-          By driver
+          {t('By driver')}
         </Link>
         <Link
           href={`/jobs?by=${by}&week=${addDays(start, -7)}`}
           className="rounded-control px-3 py-2 hover:bg-surface"
         >
-          Previous week
+          {t('Previous week')}
         </Link>
         <Link
           href={`/jobs?by=${by}&week=${addDays(start, 7)}`}
           className="rounded-control px-3 py-2 hover:bg-surface"
         >
-          Next week
+          {t('Next week')}
         </Link>
       </nav>
       <p className="text-sm text-muted">
-        Week of {start} to {days[6]}. Times are Asia/Colombo.
+        {t('Week of')} {start} {t('to')} {days[6]}. {t('Times are Asia/Colombo.')}
       </p>
       {rows.length === 0 ? (
-        <p className="text-muted">{by === 'driver' ? 'No drivers yet.' : 'No vehicles yet.'}</p>
+        <p className="text-muted">
+          {by === 'driver' ? t('No drivers yet.') : t('No vehicles yet.')}
+        </p>
       ) : (
         <div className="min-w-0 overflow-x-auto">
           <table className="min-w-full border-collapse text-sm">
             <thead>
               <tr>
                 <th className="border border-line bg-surface p-2 text-left">
-                  {by === 'driver' ? 'Driver' : 'Vehicle'}
+                  {by === 'driver' ? t('Driver') : t('Vehicle')}
                 </th>
                 {days.map((day) => (
                   <th key={day} className="border border-line bg-surface p-2 text-left">
@@ -123,7 +127,7 @@ export default async function JobsPage({
                             <Link href={`/jobs/${job.id}`} className="text-accent underline">
                               {job.purpose}
                             </Link>
-                            {job.cancelled ? ' · Cancelled' : ''}
+                            {job.cancelled ? ` · ${t('Cancelled')}` : ''}
                             <span className="block text-muted">
                               {formatColombo(job.planned_start)} – {formatColombo(job.planned_end)}
                             </span>

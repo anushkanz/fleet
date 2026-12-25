@@ -1,12 +1,14 @@
 'use client';
 
+import { useT } from '@/app/i18n-provider';
+
 import { Button, Notice } from '@fleet/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { uploadFileAction } from '@/app/actions/files';
 import { saveFuelFillAction } from '@/app/actions/fuel';
 import { saveTripLineAction } from '@/app/actions/trips';
-import { costCentsFromRupees, fuelMethods, warningText } from '@/lib/fuel';
+import { costCentsFromRupees, fuelMethods } from '@/lib/fuel';
 import type { Job } from '@/lib/jobs';
 import type { ListItem } from '@/lib/lists';
 import {
@@ -71,6 +73,7 @@ export function PaperBook({
   suppliers: ListItem[];
   today: string;
 }) {
+  const t = useT();
   const router = useRouter();
   const filledStart = vehicle ? lastEndMileage(vehicle, trips) : 0;
   const [photoId, setPhotoId] = useState<string | null>(null);
@@ -137,7 +140,7 @@ export function PaperBook({
     if (!lineIsComplete(line)) {
       setLines((current) =>
         current.map((entry, lineIndex) =>
-          lineIndex === index ? { ...entry, problem: 'Fill every field on this line.' } : entry,
+          lineIndex === index ? { ...entry, problem: t('Fill every field on this line.') } : entry,
         ),
       );
       return;
@@ -149,7 +152,7 @@ export function PaperBook({
       setLines((current) =>
         current.map((entry, lineIndex) =>
           lineIndex === index
-            ? { ...entry, problem: 'Start mileage differs. Choose a mismatch reason.' }
+            ? { ...entry, problem: t('Start mileage differs. Choose a mismatch reason.') }
             : entry,
         ),
       );
@@ -161,8 +164,9 @@ export function PaperBook({
           lineIndex === index
             ? {
                 ...entry,
-                problem:
+                problem: t(
                   'Fill fuel mileage, method and full tank. A card payment needs the last four digits. A coupon payment needs the coupon number or code.',
+                ),
               }
             : entry,
         ),
@@ -174,7 +178,7 @@ export function PaperBook({
       setLines((current) =>
         current.map((entry, lineIndex) =>
           lineIndex === index
-            ? { ...entry, problem: 'Enter the cost in LKR, with up to two decimal places.' }
+            ? { ...entry, problem: t('Enter the cost in LKR, with up to two decimal places.') }
             : entry,
         ),
       );
@@ -244,7 +248,7 @@ export function PaperBook({
               ? {
                   ...entry,
                   tripSaved: true,
-                  problem: `The trip is saved. ${fuel.message}`,
+                  problem: `${t('The trip is saved.')} ${fuel.message}`,
                 }
               : entry,
           ),
@@ -252,7 +256,7 @@ export function PaperBook({
         return;
       }
       if (fuel.fuel.warnings.length > 0) {
-        setFuelNotice(warningText(fuel.fuel.warnings));
+        setFuelNotice(fuel.fuel.warnings.map((warning) => t(warning.message)).join(' '));
       }
     }
 
@@ -268,7 +272,7 @@ export function PaperBook({
     <div className="grid min-w-0 gap-6">
       <form method="get" className="grid max-w-md gap-2">
         <label htmlFor="vehicle" className="font-medium">
-          Vehicle
+          {t('Vehicle')}
         </label>
         <select
           id="vehicle"
@@ -279,7 +283,7 @@ export function PaperBook({
             event.currentTarget.form?.requestSubmit();
           }}
         >
-          <option value="">Choose a vehicle</option>
+          <option value="">{t('Choose a vehicle')}</option>
           {vehicles
             .filter((entry) => !entry.cancelled)
             .map((entry) => (
@@ -289,23 +293,25 @@ export function PaperBook({
             ))}
         </select>
         <Button type="submit" look="secondary">
-          Use this vehicle
+          {t('Use this vehicle')}
         </Button>
       </form>
 
-      {vehicle && !draftReady && <p className="text-sm text-muted">Loading unsaved lines…</p>}
+      {vehicle && !draftReady && (
+        <p className="text-sm text-muted">{t('Loading unsaved lines…')}</p>
+      )}
 
       {vehicle && draftReady && (
         <>
           <p className="text-sm text-muted">
-            Start mileage fills with {filledStart} km
+            {t('Start mileage fills with')} {filledStart} km
             {remainingHasTrips(trips, vehicle.id)
-              ? ', the last end mileage.'
-              : ', the vehicle current mileage.'}
+              ? t(', the last end mileage.')
+              : t(', the vehicle current mileage.')}
           </p>
           <div className="grid max-w-md gap-2">
             <label htmlFor="page-photo" className="font-medium">
-              Photo of the page
+              {t('Photo of the page')}
             </label>
             <input
               id="page-photo"
@@ -317,14 +323,18 @@ export function PaperBook({
               }}
             />
             <p className="text-sm text-muted">
-              The photo is kept as evidence on each trip saved from this page.
+              {t('The photo is kept as evidence on each trip saved from this page.')}
             </p>
-            {photoName && <p className="text-sm">Attached: {photoName}</p>}
+            {photoName && (
+              <p className="text-sm">
+                {t('Attached:')} {photoName}
+              </p>
+            )}
             {photoError && <Notice look="danger">{photoError}</Notice>}
           </div>
           {fuelNotice && <Notice look="warning">{fuelNotice}</Notice>}
           <label htmlFor="closed-month-reason" className="font-medium">
-            Reason
+            {t('Reason')}
           </label>
           <input
             id="closed-month-reason"
@@ -333,7 +343,7 @@ export function PaperBook({
             className="min-h-11 max-w-md rounded-control border border-line bg-surface px-3"
           />
           <p className="text-sm text-muted">
-            Needed when the month is closed. Kept in the change history.
+            {t('Needed when the month is closed. Kept in the change history.')}
           </p>
 
           <div className="min-w-0 overflow-x-auto">
@@ -361,7 +371,7 @@ export function PaperBook({
                     'Save',
                   ].map((heading) => (
                     <th key={heading} className="border border-line bg-surface p-2 text-left">
-                      {heading}
+                      {t(heading)}
                     </th>
                   ))}
                 </tr>
@@ -371,7 +381,7 @@ export function PaperBook({
                   <tr key={line.key} className={line.problem ? 'bg-canvas' : undefined}>
                     <td className="border border-line p-2 align-top">
                       <input
-                        aria-label={`Date line ${index + 1}`}
+                        aria-label={`${t('Date line')} ${index + 1}`}
                         type="date"
                         value={line.date}
                         onChange={(event) => updateLine(index, { date: event.target.value })}
@@ -380,12 +390,12 @@ export function PaperBook({
                     </td>
                     <td className="border border-line p-2 align-top">
                       <select
-                        aria-label={`Driver line ${index + 1}`}
+                        aria-label={`${t('Driver line')} ${index + 1}`}
                         value={line.driver}
                         onChange={(event) => updateLine(index, { driver: event.target.value })}
                         className="min-h-11 w-full min-w-36 rounded-control border border-line bg-surface px-2"
                       >
-                        <option value="">Choose a driver</option>
+                        <option value="">{t('Choose a driver')}</option>
                         {openDrivers.map((driver) => (
                           <option key={driver.id} value={driver.id}>
                             {driver.name}
@@ -395,7 +405,7 @@ export function PaperBook({
                     </td>
                     <td className="border border-line p-2 align-top">
                       <input
-                        aria-label={`Start km line ${index + 1}`}
+                        aria-label={`${t('Start km line')} ${index + 1}`}
                         type="number"
                         min={0}
                         step={1}
@@ -408,7 +418,7 @@ export function PaperBook({
                     </td>
                     <td className="border border-line p-2 align-top">
                       <input
-                        aria-label={`End km line ${index + 1}`}
+                        aria-label={`${t('End km line')} ${index + 1}`}
                         type="number"
                         min={0}
                         step={1}
@@ -419,7 +429,7 @@ export function PaperBook({
                     </td>
                     <td className="border border-line p-2 align-top">
                       <input
-                        aria-label={`Details line ${index + 1}`}
+                        aria-label={`${t('Details line')} ${index + 1}`}
                         value={line.details}
                         onChange={(event) => updateLine(index, { details: event.target.value })}
                         className="min-h-11 w-full min-w-36 rounded-control border border-line bg-surface px-2"
@@ -427,7 +437,7 @@ export function PaperBook({
                     </td>
                     <td className="border border-line p-2 align-top">
                       <select
-                        aria-label={`Use line ${index + 1}`}
+                        aria-label={`${t('Use line')} ${index + 1}`}
                         value={line.use}
                         onChange={(event) =>
                           updateLine(index, { use: event.target.value as TripLine['use'] })
@@ -436,19 +446,19 @@ export function PaperBook({
                       >
                         {tripUses.map((item) => (
                           <option key={item.value} value={item.value}>
-                            {item.label}
+                            {t(item.label)}
                           </option>
                         ))}
                       </select>
                     </td>
                     <td className="border border-line p-2 align-top">
                       <select
-                        aria-label={`Job line ${index + 1}`}
+                        aria-label={`${t('Job line')} ${index + 1}`}
                         value={line.job}
                         onChange={(event) => updateLine(index, { job: event.target.value })}
                         className="min-h-11 min-w-36 rounded-control border border-line bg-surface px-2"
                       >
-                        <option value="">No job</option>
+                        <option value="">{t('No job')}</option>
                         {openJobs.map((job) => (
                           <option key={job.id} value={job.id}>
                             {job.purpose}
@@ -458,7 +468,7 @@ export function PaperBook({
                     </td>
                     <td className="border border-line p-2 align-top">
                       <input
-                        aria-label={`Litres line ${index + 1}`}
+                        aria-label={`${t('Litres line')} ${index + 1}`}
                         inputMode="decimal"
                         value={line.litres}
                         onChange={(event) => updateLine(index, { litres: event.target.value })}
@@ -467,7 +477,7 @@ export function PaperBook({
                     </td>
                     <td className="border border-line p-2 align-top">
                       <input
-                        aria-label={`Cost LKR line ${index + 1}`}
+                        aria-label={`${t('Cost LKR line')} ${index + 1}`}
                         inputMode="decimal"
                         value={line.cost}
                         onChange={(event) => updateLine(index, { cost: event.target.value })}
@@ -476,7 +486,7 @@ export function PaperBook({
                     </td>
                     <td className="border border-line p-2 align-top">
                       <input
-                        aria-label={`Fuel km line ${index + 1}`}
+                        aria-label={`${t('Fuel km line')} ${index + 1}`}
                         type="number"
                         min={0}
                         step={1}
@@ -489,7 +499,7 @@ export function PaperBook({
                     </td>
                     <td className="border border-line p-2 align-top">
                       <select
-                        aria-label={`Method line ${index + 1}`}
+                        aria-label={`${t('Method line')} ${index + 1}`}
                         value={line.method}
                         onChange={(event) =>
                           updateLine(index, {
@@ -501,29 +511,29 @@ export function PaperBook({
                         }
                         className="min-h-11 min-w-28 rounded-control border border-line bg-surface px-2"
                       >
-                        <option value="">Choose</option>
+                        <option value="">{t('Choose')}</option>
                         {fuelMethods.map((item) => (
                           <option key={item.value} value={item.value}>
-                            {item.label}
+                            {t(item.label)}
                           </option>
                         ))}
                       </select>
                     </td>
                     <td className="border border-line p-2 align-top">
                       <select
-                        aria-label={`Full tank line ${index + 1}`}
+                        aria-label={`${t('Full tank line')} ${index + 1}`}
                         value={line.full_tank}
                         onChange={(event) => updateLine(index, { full_tank: event.target.value })}
                         className="min-h-11 min-w-24 rounded-control border border-line bg-surface px-2"
                       >
-                        <option value="">Choose</option>
-                        <option value="yes">Yes</option>
-                        <option value="no">No</option>
+                        <option value="">{t('Choose')}</option>
+                        <option value="yes">{t('Yes')}</option>
+                        <option value="no">{t('No')}</option>
                       </select>
                     </td>
                     <td className="border border-line p-2 align-top">
                       <input
-                        aria-label={`Card last four line ${index + 1}`}
+                        aria-label={`${t('Card last four line')} ${index + 1}`}
                         inputMode="numeric"
                         maxLength={4}
                         value={line.card_last_four}
@@ -535,7 +545,7 @@ export function PaperBook({
                     </td>
                     <td className="border border-line p-2 align-top">
                       <input
-                        aria-label={`Coupon line ${index + 1}`}
+                        aria-label={`${t('Coupon line')} ${index + 1}`}
                         value={line.coupon_code}
                         onChange={(event) => updateLine(index, { coupon_code: event.target.value })}
                         className="min-h-11 w-28 rounded-control border border-line bg-surface px-2"
@@ -543,12 +553,12 @@ export function PaperBook({
                     </td>
                     <td className="border border-line p-2 align-top">
                       <select
-                        aria-label={`Supplier line ${index + 1}`}
+                        aria-label={`${t('Supplier line')} ${index + 1}`}
                         value={line.supplier}
                         onChange={(event) => updateLine(index, { supplier: event.target.value })}
                         className="min-h-11 min-w-36 rounded-control border border-line bg-surface px-2"
                       >
-                        <option value="">Choose a supplier</option>
+                        <option value="">{t('Choose a supplier')}</option>
                         {suppliers
                           .filter((entry) => entry.active)
                           .map((entry) => (
@@ -560,7 +570,7 @@ export function PaperBook({
                     </td>
                     <td className="border border-line p-2 align-top">
                       <input
-                        aria-label={`New supplier line ${index + 1}`}
+                        aria-label={`${t('New supplier line')} ${index + 1}`}
                         value={line.supplier_name}
                         onChange={(event) =>
                           updateLine(index, { supplier_name: event.target.value })
@@ -570,17 +580,17 @@ export function PaperBook({
                     </td>
                     <td className="border border-line p-2 align-top">
                       <select
-                        aria-label={`Mismatch line ${index + 1}`}
+                        aria-label={`${t('Mismatch line')} ${index + 1}`}
                         value={line.mismatch_reason}
                         onChange={(event) =>
                           updateLine(index, { mismatch_reason: event.target.value })
                         }
                         className="min-h-11 min-w-36 rounded-control border border-line bg-surface px-2"
                       >
-                        <option value="">None</option>
+                        <option value="">{t('None')}</option>
                         {mismatchReasons.map((item) => (
                           <option key={item.value} value={item.value}>
-                            {item.label}
+                            {t(item.label)}
                           </option>
                         ))}
                       </select>
@@ -593,7 +603,7 @@ export function PaperBook({
                           void saveLine(index);
                         }}
                       >
-                        Save line
+                        {t('Save line')}
                       </Button>
                       {line.problem && (
                         <p className="mt-2 text-sm text-danger" role="alert">
@@ -616,7 +626,7 @@ export function PaperBook({
               setLines((current) => [...current, newLine(start, today)]);
             }}
           >
-            Add line
+            {t('Add line')}
           </Button>
         </>
       )}

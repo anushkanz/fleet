@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
@@ -24,6 +25,7 @@ export default async function VehicleReportsPage({
 }: {
   searchParams: Promise<ReportSearch>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/reports')) notFound();
@@ -43,10 +45,11 @@ export default async function VehicleReportsPage({
 
   return (
     <main className="grid min-w-0 gap-6">
-      <ScreenHeading title="Vehicle reports" screen="/reports/vehicles" />
+      <ScreenHeading title={t('Vehicle reports')} screen="/reports/vehicles" />
       <p className="text-muted">
-        The same figures for each vehicle. Open a vehicle to see the entries and invoices behind its
-        totals.
+        {t(
+          'The same figures for each vehicle. Open a vehicle to see the entries and invoices behind its totals.',
+        )}
       </p>
       <ReportNav current="/reports/vehicles" period={period} filters={filters} />
       <ReportFilters
@@ -62,7 +65,7 @@ export default async function VehicleReportsPage({
       ) : (
         <>
           <ReportChart
-            title="This period compared with the previous period"
+            title={t('This period compared with the previous period')}
             rows={loaded.report.vehicles.map((vehicle) => ({
               label: vehicle.registration_number,
               current: chartValue(vehicle.current, 'expense_total_cents'),
@@ -72,16 +75,16 @@ export default async function VehicleReportsPage({
             }))}
           />
           {loaded.report.vehicles.length === 0 ? (
-            <p className="text-muted">No vehicles.</p>
+            <p className="text-muted">{t('No vehicles.')}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[40rem] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-line">
-                    <th className="py-2 pr-3 font-medium">Vehicle</th>
+                    <th className="py-2 pr-3 font-medium">{t('Vehicle')}</th>
                     {summaryFigureRows.map((row) => (
                       <th key={row.key} className="py-2 pr-3 font-medium">
-                        {row.label}
+                        {t(row.label)}
                       </th>
                     ))}
                   </tr>
@@ -104,11 +107,11 @@ export default async function VehicleReportsPage({
                             href={`/reports/vehicles/${vehicle.id}?${reportQuery(period, { ...filters, open: row.open })}`}
                             className="text-accent underline"
                           >
-                            {row.label}: {formatFigure(row.kind, vehicle.current[row.key])}
+                            {t(row.label)}: {formatFigure(row.kind, vehicle.current[row.key])}
                           </Link>
                           <span className="text-muted">
                             {' '}
-                            · previous {formatFigure(row.kind, vehicle.previous[row.key])}
+                            · {t('previous')} {formatFigure(row.kind, vehicle.previous[row.key])}
                           </span>
                         </td>
                       ))}

@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,8 +9,19 @@ const destination = path.resolve(here, '../help-articles');
 rmSync(destination, { recursive: true, force: true });
 mkdirSync(destination, { recursive: true });
 
-for (const name of readdirSync(source)) {
-  if (name.endsWith('.json')) {
-    cpSync(path.join(source, name), path.join(destination, name));
+function copyTree(from, to) {
+  mkdirSync(to, { recursive: true });
+  for (const name of readdirSync(from)) {
+    const sourcePath = path.join(from, name);
+    const destPath = path.join(to, name);
+    if (statSync(sourcePath).isDirectory()) {
+      copyTree(sourcePath, destPath);
+      continue;
+    }
+    if (name.endsWith('.json')) {
+      cpSync(sourcePath, destPath);
+    }
   }
 }
+
+copyTree(source, destination);

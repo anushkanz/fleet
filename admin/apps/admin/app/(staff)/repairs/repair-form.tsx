@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/app/i18n-provider';
+
 import { Button, Field, Notice } from '@fleet/ui';
 import { useActionState } from 'react';
 import { createRepairAction } from '@/app/actions/repairs';
@@ -15,14 +17,15 @@ export function RepairForm({
   garages: ListItem[];
   today: string;
 }) {
+  const t = useT();
   const [error, formAction, pending] = useActionState(createRepairAction, null);
 
   return (
     <form action={formAction} className="grid max-w-xl gap-3">
-      <h2 className="text-lg font-medium">Open a repair</h2>
+      <h2 className="text-lg font-medium">{t('Open a repair')}</h2>
       {error && <Notice look="danger">{error}</Notice>}
       <label htmlFor="repair-vehicle" className="font-medium">
-        Vehicle
+        {t('Vehicle')}
       </label>
       <select
         id="repair-vehicle"
@@ -31,7 +34,7 @@ export function RepairForm({
         className="min-h-11 w-full max-w-full rounded-control border border-line bg-surface px-3"
         defaultValue=""
       >
-        <option value="">Choose a vehicle</option>
+        <option value="">{t('Choose a vehicle')}</option>
         {vehicles
           .filter((vehicle) => !vehicle.cancelled)
           .map((vehicle) => (
@@ -41,7 +44,7 @@ export function RepairForm({
           ))}
       </select>
       <label htmlFor="repair-garage" className="font-medium">
-        Garage
+        {t('Garage')}
       </label>
       <select
         id="repair-garage"
@@ -50,7 +53,7 @@ export function RepairForm({
         className="min-h-11 w-full max-w-full rounded-control border border-line bg-surface px-3"
         defaultValue=""
       >
-        <option value="">Choose a garage</option>
+        <option value="">{t('Choose a garage')}</option>
         {garages
           .filter((garage) => garage.active)
           .map((garage) => (
@@ -59,11 +62,11 @@ export function RepairForm({
             </option>
           ))}
       </select>
-      <Field label="Start date" name="started_on" type="date" defaultValue={today} required />
-      <Field label="Work done" name="work_done" required />
-      <Field label="Parts" name="parts" required />
+      <Field label={t('Start date')} name="started_on" type="date" defaultValue={today} required />
+      <Field label={t('Work done')} name="work_done" required />
+      <Field label={t('Parts')} name="parts" required />
       <Button type="submit" busy={pending}>
-        Open repair
+        {t('Open repair')}
       </Button>
     </form>
   );

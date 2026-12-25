@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import { ApiError } from '@fleet/api-client';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -27,6 +28,7 @@ export default async function RepairPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ done?: string }>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/repairs')) notFound();
@@ -55,38 +57,38 @@ export default async function RepairPage({
         title={`${repair.started_on} · ${repair.vehicle.registration_number}`}
         screen="/repairs/{id}"
       />
-      {done && doneMessages[done] && <Notice look="success">{doneMessages[done]}</Notice>}
+      {done && doneMessages[done] && <Notice look="success">{t(doneMessages[done])}</Notice>}
       {repair.open && (
-        <Notice look="warning">This repair is open. The vehicle is unavailable.</Notice>
+        <Notice look="warning">{t('This repair is open. The vehicle is unavailable.')}</Notice>
       )}
       <dl className="grid gap-2 text-sm">
         <div>
-          <dt className="text-muted">Garage</dt>
+          <dt className="text-muted">{t('Garage')}</dt>
           <dd>{repair.garage.name}</dd>
         </div>
         <div>
-          <dt className="text-muted">Work done</dt>
+          <dt className="text-muted">{t('Work done')}</dt>
           <dd>{repair.work_done}</dd>
         </div>
         <div>
-          <dt className="text-muted">Parts</dt>
+          <dt className="text-muted">{t('Parts')}</dt>
           <dd>{repair.parts}</dd>
         </div>
         <div>
-          <dt className="text-muted">End date</dt>
-          <dd>{repair.ended_on ?? 'Open'}</dd>
+          <dt className="text-muted">{t('End date')}</dt>
+          <dd>{repair.ended_on ?? t('Open')}</dd>
         </div>
       </dl>
       <section className="grid gap-2">
-        <h2 className="text-lg font-medium">Garage bills</h2>
+        <h2 className="text-lg font-medium">{t('Garage bills')}</h2>
         {repair.invoices.length === 0 ? (
-          <p className="text-muted">No garage bill yet.</p>
+          <p className="text-muted">{t('No garage bill yet.')}</p>
         ) : (
           <ul className="grid gap-2">
             {repair.invoices.map((invoice) => (
               <li key={invoice.id}>
                 {invoice.number}
-                {invoice.cancelled ? ' · Cancelled' : ''}
+                {invoice.cancelled ? ` · ${t('Cancelled')}` : ''}
               </li>
             ))}
           </ul>
@@ -94,7 +96,7 @@ export default async function RepairPage({
       </section>
       {repair.cancelled ? (
         <Notice look="warning">
-          This repair is cancelled
+          {t('This repair is cancelled')}
           {repair.cancellation_reason ? `: ${repair.cancellation_reason}` : '.'}
         </Notice>
       ) : (
@@ -114,7 +116,7 @@ export default async function RepairPage({
       )}
       <p>
         <Link href="/repairs" className="text-accent underline">
-          Back to repairs
+          {t('Back to repairs')}
         </Link>
       </p>
     </main>

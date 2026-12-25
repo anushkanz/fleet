@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Button } from '@fleet/ui';
@@ -13,6 +14,7 @@ export default async function VehiclesPage({
 }: {
   searchParams: Promise<{ q?: string; status?: string; type?: string; group?: string }>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/vehicles')) notFound();
@@ -29,14 +31,14 @@ export default async function VehiclesPage({
   return (
     <main className="grid gap-6">
       <ScreenHeading
-        title="Vehicles"
+        title={t('Vehicles')}
         screen="/vehicles"
         action={
           <Link
             href="/vehicles/new"
             className="inline-flex min-h-11 items-center rounded-control bg-accent px-4 font-medium text-accent-ink"
           >
-            Create vehicle
+            {t('Create vehicle')}
           </Link>
         }
       />
@@ -45,7 +47,7 @@ export default async function VehiclesPage({
         className="grid gap-3 rounded-control border border-line bg-surface p-4 md:grid-cols-4"
       >
         <label className="grid gap-1">
-          <span className="font-medium">Search</span>
+          <span className="font-medium">{t('Search')}</span>
           <input
             name="q"
             defaultValue={filters.q ?? ''}
@@ -53,28 +55,28 @@ export default async function VehiclesPage({
           />
         </label>
         <label className="grid gap-1">
-          <span className="font-medium">Status</span>
+          <span className="font-medium">{t('Status')}</span>
           <select
             name="status"
             defaultValue={filters.status ?? ''}
             className="min-h-11 rounded-control border border-line bg-surface px-3"
           >
-            <option value="">Any status</option>
+            <option value="">{t('Any status')}</option>
             {vehicleStatuses.map((item) => (
               <option key={item.value} value={item.value}>
-                {item.label}
+                {t(item.label)}
               </option>
             ))}
           </select>
         </label>
         <label className="grid gap-1">
-          <span className="font-medium">Type</span>
+          <span className="font-medium">{t('Type')}</span>
           <select
             name="type"
             defaultValue={filters.type ?? ''}
             className="min-h-11 rounded-control border border-line bg-surface px-3"
           >
-            <option value="">Any type</option>
+            <option value="">{t('Any type')}</option>
             {types.items.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.name}
@@ -83,13 +85,13 @@ export default async function VehiclesPage({
           </select>
         </label>
         <label className="grid gap-1">
-          <span className="font-medium">Group</span>
+          <span className="font-medium">{t('Group')}</span>
           <select
             name="group"
             defaultValue={filters.group ?? ''}
             className="min-h-11 rounded-control border border-line bg-surface px-3"
           >
-            <option value="">Any group</option>
+            <option value="">{t('Any group')}</option>
             {groups.items.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.name}
@@ -98,11 +100,11 @@ export default async function VehiclesPage({
           </select>
         </label>
         <div className="md:col-span-4">
-          <Button type="submit">Filter</Button>
+          <Button type="submit">{t('Filter')}</Button>
         </div>
       </form>
       {shown.length === 0 ? (
-        <p className="text-muted">No vehicles match.</p>
+        <p className="text-muted">{t('No vehicles match.')}</p>
       ) : (
         <ul className="grid gap-3">
           {shown.map((vehicle) => (
@@ -113,13 +115,13 @@ export default async function VehiclesPage({
                 {vehicle.fuel_type.name}
               </p>
               <p className="text-sm">
-                {statusLabel(vehicle.status)}
-                {vehicle.cancelled ? ' · Cancelled' : ''}
+                {t(statusLabel(vehicle.status))}
+                {vehicle.cancelled ? ` · ${t('Cancelled')}` : ''}
                 {` · ${vehicle.current_mileage} km`}
               </p>
               <p className="mt-2">
                 <Link href={`/vehicles/${vehicle.id}`} className="text-accent underline">
-                  Open
+                  {t('Open')}
                 </Link>
               </p>
             </li>
