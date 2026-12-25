@@ -5,6 +5,7 @@ namespace App\Modules\Vehicles\Actions;
 use App\Modules\Fuel\Support\FuelLitres;
 use App\Modules\History\Actions\RecordHistory;
 use App\Modules\Lists\Enums\ListName;
+use App\Modules\Services\Actions\ApplyTypeServicePlans;
 use App\Modules\Vehicles\Enums\VehicleStatus;
 use App\Modules\Vehicles\Models\Vehicle;
 use App\Modules\Vehicles\Support\RegistrationNumber;
@@ -17,6 +18,7 @@ class CreateVehicle
     public function __construct(
         private readonly RecordHistory $history,
         private readonly VehicleListItems $listItems,
+        private readonly ApplyTypeServicePlans $typePlans,
     ) {}
 
     /**
@@ -48,6 +50,7 @@ class CreateVehicle
 
             $vehicle->load(['vehicleType', 'vehicleGroup', 'fuelType']);
             $this->history->handle('vehicle', (string) $vehicle->ulid, 'created', null, $this->snapshot($vehicle));
+            $this->typePlans->forVehicle($vehicle);
 
             return $vehicle;
         });

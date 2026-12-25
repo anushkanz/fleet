@@ -4,6 +4,7 @@ namespace App\Modules\Jobs\Support;
 
 use App\Modules\Drivers\Models\Driver;
 use App\Modules\Jobs\Models\Job;
+use App\Modules\Services\Support\ServiceStatus;
 use App\Modules\Vehicles\Enums\VehicleDocumentType;
 use App\Modules\Vehicles\Enums\VehicleStatus;
 use App\Modules\Vehicles\Models\Vehicle;
@@ -54,6 +55,10 @@ class AssignmentCheck
     ): void {
         if ($vehicle->status === VehicleStatus::UnderRepair) {
             throw new ConflictHttpException('This vehicle is under repair.');
+        }
+
+        if (ServiceStatus::blocks($vehicle)) {
+            throw new ConflictHttpException('This vehicle is past the service grace period.');
         }
 
         $insurance = $this->currentDocument($vehicle, VehicleDocumentType::Insurance);

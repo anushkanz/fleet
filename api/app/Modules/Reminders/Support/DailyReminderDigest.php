@@ -4,6 +4,8 @@ namespace App\Modules\Reminders\Support;
 
 use App\Modules\Drivers\Models\Driver;
 use App\Modules\Expenses\Models\Expense;
+use App\Modules\Services\Models\ServicePlan;
+use App\Modules\Services\Support\ServiceDue;
 use App\Modules\Vehicles\Models\VehicleDocument;
 use Illuminate\Support\Carbon;
 
@@ -16,7 +18,8 @@ class DailyReminderDigest
      * @return array{
      *     missing_invoices: list<array{date: string, vehicle: string, description: string, amount_cents: int}>,
      *     documents: list<array{vehicle: string, type: string, expires_on: string, days: int}>,
-     *     licences: list<array{driver: string, expires_on: string, days: int}>
+     *     licences: list<array{driver: string, expires_on: string, days: int}>,
+     *     services: list<array{vehicle: string, plan: string, due_on: string, due_mileage: int, status: string}>
      * }
      */
     public function collect(): array
@@ -25,6 +28,7 @@ class DailyReminderDigest
             'missing_invoices' => $this->missingInvoices(),
             'documents' => $this->documents(),
             'licences' => $this->licences(),
+            'services' => $this->services(),
         ];
     }
 
@@ -113,6 +117,47 @@ class DailyReminderDigest
                 'driver' => $driver->name,
                 'expires_on' => $driver->licence_expiry->toDateString(),
                 'days' => $days,
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @return list<array{vehicle: string, plan: string, due_on: string, due_mileage: int, status: string}>
+     */
+    private function services(): array
+    {
+        $today = Carbon::now(config('app.business_timezone'))->toDateString();
+        $plans = ServicePlan::query()
+            ->with('vehicle')
+            ->whereNull('cancelled_at')
+            ->whereHas('vehicle', fn ($query) => $query->whereNull('cancelled_at'))
+            ->orderBy('id')
+            ->get();
+
+        $rows = [];
+
+        foreach ($plans as $plan) {
+            $due = ServiceDue::forPlan(
+                $plan->last_serviced_on->toDateString(),
+                $plan->last_serviced_mileage,
+                $plan->interval_months,
+                $plan->interval_km,
+                $today,
+                $plan->vehicle->current_mileage,
+            );
+
+            if ($due['status'] === 'ok') {
+                continue;
+            }
+
+            $rows[] = [
+                'vehicle' => $plan->vehicle->registration_number,
+                'plan' => $plan->name,
+                'due_on' => $due['due_on'],
+                'due_mileage' => $due['due_mileage'],
+                'status' => $due['status'],
             ];
         }
 

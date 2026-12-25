@@ -8800,11 +8800,51 @@
                                                             "days"
                                                         ]
                                                     }
+                                                },
+                                                "services": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "vehicle": {
+                                                                "type": "string"
+                                                            },
+                                                            "plan": {
+                                                                "type": "string"
+                                                            },
+                                                            "due_on": {
+                                                                "type": "string"
+                                                            },
+                                                            "due_mileage": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "array"
+                                                                ]
+                                                            },
+                                                            "status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "warning",
+                                                                    "ok",
+                                                                    "overdue",
+                                                                    "due"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "vehicle",
+                                                            "plan",
+                                                            "due_on",
+                                                            "due_mileage",
+                                                            "status"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
                                                 "documents",
-                                                "licences"
+                                                "licences",
+                                                "services"
                                             ]
                                         }
                                     },
@@ -12762,6 +12802,2227 @@
                 }
             }
         },
+        "/service-plans": {
+            "get": {
+                "operationId": "servicePlan.index",
+                "tags": [
+                    "ServicePlan"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "service_plans": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "vehicle": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "registration_number": {
+                                                                "type": "string"
+                                                            },
+                                                            "current_mileage": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "registration_number",
+                                                            "current_mileage"
+                                                        ]
+                                                    },
+                                                    "type_plan": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "interval_km": {
+                                                        "type": "integer"
+                                                    },
+                                                    "interval_months": {
+                                                        "type": "integer"
+                                                    },
+                                                    "started_on": {
+                                                        "type": "string"
+                                                    },
+                                                    "started_mileage": {
+                                                        "type": "integer"
+                                                    },
+                                                    "last_serviced_on": {
+                                                        "type": "string"
+                                                    },
+                                                    "last_serviced_mileage": {
+                                                        "type": "integer"
+                                                    },
+                                                    "due_on": {
+                                                        "type": "string"
+                                                    },
+                                                    "due_mileage": {
+                                                        "type": "integer"
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "ok",
+                                                            "warning",
+                                                            "overdue",
+                                                            "due"
+                                                        ]
+                                                    },
+                                                    "blocked": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "cancelled": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "cancellation_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "vehicle",
+                                                    "type_plan",
+                                                    "name",
+                                                    "interval_km",
+                                                    "interval_months",
+                                                    "started_on",
+                                                    "started_mileage",
+                                                    "last_serviced_on",
+                                                    "last_serviced_mileage",
+                                                    "due_on",
+                                                    "due_mileage",
+                                                    "status",
+                                                    "blocked",
+                                                    "cancelled",
+                                                    "cancellation_reason"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "service_plans"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "servicePlan.store",
+                "tags": [
+                    "ServicePlan"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "service_plan": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "current_mileage": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number",
+                                                        "current_mileage"
+                                                    ]
+                                                },
+                                                "type_plan": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "interval_km": {
+                                                    "type": "integer"
+                                                },
+                                                "interval_months": {
+                                                    "type": "integer"
+                                                },
+                                                "started_on": {
+                                                    "type": "string"
+                                                },
+                                                "started_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "last_serviced_on": {
+                                                    "type": "string"
+                                                },
+                                                "last_serviced_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "due_on": {
+                                                    "type": "string"
+                                                },
+                                                "due_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ok",
+                                                        "warning",
+                                                        "overdue",
+                                                        "due"
+                                                    ]
+                                                },
+                                                "blocked": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "type_plan",
+                                                "name",
+                                                "interval_km",
+                                                "interval_months",
+                                                "started_on",
+                                                "started_mileage",
+                                                "last_serviced_on",
+                                                "last_serviced_mileage",
+                                                "due_on",
+                                                "due_mileage",
+                                                "status",
+                                                "blocked",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "service_plan"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/service-plans/{servicePlan}": {
+            "get": {
+                "operationId": "servicePlan.show",
+                "tags": [
+                    "ServicePlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "servicePlan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The service plan ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "service_plan": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "current_mileage": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number",
+                                                        "current_mileage"
+                                                    ]
+                                                },
+                                                "type_plan": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "interval_km": {
+                                                    "type": "integer"
+                                                },
+                                                "interval_months": {
+                                                    "type": "integer"
+                                                },
+                                                "started_on": {
+                                                    "type": "string"
+                                                },
+                                                "started_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "last_serviced_on": {
+                                                    "type": "string"
+                                                },
+                                                "last_serviced_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "due_on": {
+                                                    "type": "string"
+                                                },
+                                                "due_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ok",
+                                                        "warning",
+                                                        "overdue",
+                                                        "due"
+                                                    ]
+                                                },
+                                                "blocked": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "type_plan",
+                                                "name",
+                                                "interval_km",
+                                                "interval_months",
+                                                "started_on",
+                                                "started_mileage",
+                                                "last_serviced_on",
+                                                "last_serviced_mileage",
+                                                "due_on",
+                                                "due_mileage",
+                                                "status",
+                                                "blocked",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "service_plan"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "servicePlan.update",
+                "tags": [
+                    "ServicePlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "servicePlan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The service plan ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "service_plan": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "current_mileage": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number",
+                                                        "current_mileage"
+                                                    ]
+                                                },
+                                                "type_plan": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "interval_km": {
+                                                    "type": "integer"
+                                                },
+                                                "interval_months": {
+                                                    "type": "integer"
+                                                },
+                                                "started_on": {
+                                                    "type": "string"
+                                                },
+                                                "started_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "last_serviced_on": {
+                                                    "type": "string"
+                                                },
+                                                "last_serviced_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "due_on": {
+                                                    "type": "string"
+                                                },
+                                                "due_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ok",
+                                                        "warning",
+                                                        "overdue",
+                                                        "due"
+                                                    ]
+                                                },
+                                                "blocked": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "type_plan",
+                                                "name",
+                                                "interval_km",
+                                                "interval_months",
+                                                "started_on",
+                                                "started_mileage",
+                                                "last_serviced_on",
+                                                "last_serviced_mileage",
+                                                "due_on",
+                                                "due_mileage",
+                                                "status",
+                                                "blocked",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "service_plan"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/service-plans/{servicePlan}/cancel": {
+            "post": {
+                "operationId": "servicePlan.cancel",
+                "tags": [
+                    "ServicePlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "servicePlan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The service plan ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "service_plan": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        },
+                                                        "current_mileage": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number",
+                                                        "current_mileage"
+                                                    ]
+                                                },
+                                                "type_plan": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "interval_km": {
+                                                    "type": "integer"
+                                                },
+                                                "interval_months": {
+                                                    "type": "integer"
+                                                },
+                                                "started_on": {
+                                                    "type": "string"
+                                                },
+                                                "started_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "last_serviced_on": {
+                                                    "type": "string"
+                                                },
+                                                "last_serviced_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "due_on": {
+                                                    "type": "string"
+                                                },
+                                                "due_mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ok",
+                                                        "warning",
+                                                        "overdue",
+                                                        "due"
+                                                    ]
+                                                },
+                                                "blocked": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "type_plan",
+                                                "name",
+                                                "interval_km",
+                                                "interval_months",
+                                                "started_on",
+                                                "started_mileage",
+                                                "last_serviced_on",
+                                                "last_serviced_mileage",
+                                                "due_on",
+                                                "due_mileage",
+                                                "status",
+                                                "blocked",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "service_plan"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/service-records": {
+            "get": {
+                "operationId": "serviceRecord.index",
+                "tags": [
+                    "ServiceRecord"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "service_records": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "vehicle": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "registration_number": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "registration_number"
+                                                        ]
+                                                    },
+                                                    "plan": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "serviced_on": {
+                                                        "type": "string"
+                                                    },
+                                                    "mileage": {
+                                                        "type": "integer"
+                                                    },
+                                                    "work_done": {
+                                                        "type": "string"
+                                                    },
+                                                    "cancelled": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "cancellation_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "vehicle",
+                                                    "plan",
+                                                    "serviced_on",
+                                                    "mileage",
+                                                    "work_done",
+                                                    "cancelled",
+                                                    "cancellation_reason"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "service_records"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "serviceRecord.store",
+                "tags": [
+                    "ServiceRecord"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "service_record": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number"
+                                                    ]
+                                                },
+                                                "plan": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "serviced_on": {
+                                                    "type": "string"
+                                                },
+                                                "mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "work_done": {
+                                                    "type": "string"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "plan",
+                                                "serviced_on",
+                                                "mileage",
+                                                "work_done",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "service_record"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/service-records/{serviceRecord}": {
+            "get": {
+                "operationId": "serviceRecord.show",
+                "tags": [
+                    "ServiceRecord"
+                ],
+                "parameters": [
+                    {
+                        "name": "serviceRecord",
+                        "in": "path",
+                        "required": true,
+                        "description": "The service record ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "service_record": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number"
+                                                    ]
+                                                },
+                                                "plan": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "serviced_on": {
+                                                    "type": "string"
+                                                },
+                                                "mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "work_done": {
+                                                    "type": "string"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "plan",
+                                                "serviced_on",
+                                                "mileage",
+                                                "work_done",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "service_record"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "serviceRecord.update",
+                "tags": [
+                    "ServiceRecord"
+                ],
+                "parameters": [
+                    {
+                        "name": "serviceRecord",
+                        "in": "path",
+                        "required": true,
+                        "description": "The service record ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "service_record": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number"
+                                                    ]
+                                                },
+                                                "plan": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "serviced_on": {
+                                                    "type": "string"
+                                                },
+                                                "mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "work_done": {
+                                                    "type": "string"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "plan",
+                                                "serviced_on",
+                                                "mileage",
+                                                "work_done",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "service_record"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/service-records/{serviceRecord}/cancel": {
+            "post": {
+                "operationId": "serviceRecord.cancel",
+                "tags": [
+                    "ServiceRecord"
+                ],
+                "parameters": [
+                    {
+                        "name": "serviceRecord",
+                        "in": "path",
+                        "required": true,
+                        "description": "The service record ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "service_record": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number"
+                                                    ]
+                                                },
+                                                "plan": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "serviced_on": {
+                                                    "type": "string"
+                                                },
+                                                "mileage": {
+                                                    "type": "integer"
+                                                },
+                                                "work_done": {
+                                                    "type": "string"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle",
+                                                "plan",
+                                                "serviced_on",
+                                                "mileage",
+                                                "work_done",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "service_record"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/service-type-plans": {
+            "get": {
+                "operationId": "serviceTypePlan.index",
+                "tags": [
+                    "ServiceTypePlan"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "service_type_plans": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "vehicle_type": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "interval_km": {
+                                                        "type": "integer"
+                                                    },
+                                                    "interval_months": {
+                                                        "type": "integer"
+                                                    },
+                                                    "cancelled": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "cancellation_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "vehicle_type",
+                                                    "name",
+                                                    "interval_km",
+                                                    "interval_months",
+                                                    "cancelled",
+                                                    "cancellation_reason"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "service_type_plans"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "serviceTypePlan.store",
+                "tags": [
+                    "ServiceTypePlan"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "service_type_plan": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle_type": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "interval_km": {
+                                                    "type": "integer"
+                                                },
+                                                "interval_months": {
+                                                    "type": "integer"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle_type",
+                                                "name",
+                                                "interval_km",
+                                                "interval_months",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "service_type_plan"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/service-type-plans/{serviceTypePlan}": {
+            "get": {
+                "operationId": "serviceTypePlan.show",
+                "tags": [
+                    "ServiceTypePlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "serviceTypePlan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The service type plan ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "service_type_plan": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle_type": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "interval_km": {
+                                                    "type": "integer"
+                                                },
+                                                "interval_months": {
+                                                    "type": "integer"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle_type",
+                                                "name",
+                                                "interval_km",
+                                                "interval_months",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "service_type_plan"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "serviceTypePlan.update",
+                "tags": [
+                    "ServiceTypePlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "serviceTypePlan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The service type plan ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "service_type_plan": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle_type": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "interval_km": {
+                                                    "type": "integer"
+                                                },
+                                                "interval_months": {
+                                                    "type": "integer"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle_type",
+                                                "name",
+                                                "interval_km",
+                                                "interval_months",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "service_type_plan"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/service-type-plans/{serviceTypePlan}/cancel": {
+            "post": {
+                "operationId": "serviceTypePlan.cancel",
+                "tags": [
+                    "ServiceTypePlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "serviceTypePlan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The service type plan ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "service_type_plan": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "vehicle_type": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "interval_km": {
+                                                    "type": "integer"
+                                                },
+                                                "interval_months": {
+                                                    "type": "integer"
+                                                },
+                                                "cancelled": {
+                                                    "type": "boolean"
+                                                },
+                                                "cancellation_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "vehicle_type",
+                                                "name",
+                                                "interval_km",
+                                                "interval_months",
+                                                "cancelled",
+                                                "cancellation_reason"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "service_type_plan"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/set-password": {
             "post": {
                 "operationId": "access.setPassword",
@@ -16124,6 +18385,18 @@
                                                             "string",
                                                             "null"
                                                         ]
+                                                    },
+                                                    "service_status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "ok",
+                                                            "warning",
+                                                            "due",
+                                                            "overdue"
+                                                        ]
+                                                    },
+                                                    "service_blocked": {
+                                                        "type": "boolean"
                                                     }
                                                 },
                                                 "required": [
@@ -16138,7 +18411,9 @@
                                                     "current_mileage",
                                                     "weekly_quota_litres",
                                                     "cancelled",
-                                                    "cancellation_reason"
+                                                    "cancellation_reason",
+                                                    "service_status",
+                                                    "service_blocked"
                                                 ]
                                             }
                                         }
@@ -16343,6 +18618,18 @@
                                                         "string",
                                                         "null"
                                                     ]
+                                                },
+                                                "service_status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ok",
+                                                        "warning",
+                                                        "due",
+                                                        "overdue"
+                                                    ]
+                                                },
+                                                "service_blocked": {
+                                                    "type": "boolean"
                                                 }
                                             },
                                             "required": [
@@ -16357,7 +18644,9 @@
                                                 "current_mileage",
                                                 "weekly_quota_litres",
                                                 "cancelled",
-                                                "cancellation_reason"
+                                                "cancellation_reason",
+                                                "service_status",
+                                                "service_blocked"
                                             ]
                                         }
                                     },
@@ -16525,6 +18814,18 @@
                                                         "string",
                                                         "null"
                                                     ]
+                                                },
+                                                "service_status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ok",
+                                                        "warning",
+                                                        "due",
+                                                        "overdue"
+                                                    ]
+                                                },
+                                                "service_blocked": {
+                                                    "type": "boolean"
                                                 }
                                             },
                                             "required": [
@@ -16539,7 +18840,9 @@
                                                 "current_mileage",
                                                 "weekly_quota_litres",
                                                 "cancelled",
-                                                "cancellation_reason"
+                                                "cancellation_reason",
+                                                "service_status",
+                                                "service_blocked"
                                             ]
                                         }
                                     },
@@ -16761,6 +19064,18 @@
                                                         "string",
                                                         "null"
                                                     ]
+                                                },
+                                                "service_status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ok",
+                                                        "warning",
+                                                        "due",
+                                                        "overdue"
+                                                    ]
+                                                },
+                                                "service_blocked": {
+                                                    "type": "boolean"
                                                 }
                                             },
                                             "required": [
@@ -16775,7 +19090,9 @@
                                                 "current_mileage",
                                                 "weekly_quota_litres",
                                                 "cancelled",
-                                                "cancellation_reason"
+                                                "cancellation_reason",
+                                                "service_status",
+                                                "service_blocked"
                                             ]
                                         }
                                     },
@@ -16965,6 +19282,18 @@
                                                         "string",
                                                         "null"
                                                     ]
+                                                },
+                                                "service_status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "ok",
+                                                        "warning",
+                                                        "due",
+                                                        "overdue"
+                                                    ]
+                                                },
+                                                "service_blocked": {
+                                                    "type": "boolean"
                                                 }
                                             },
                                             "required": [
@@ -16979,7 +19308,9 @@
                                                 "current_mileage",
                                                 "weekly_quota_litres",
                                                 "cancelled",
-                                                "cancellation_reason"
+                                                "cancellation_reason",
+                                                "service_status",
+                                                "service_blocked"
                                             ]
                                         }
                                     },

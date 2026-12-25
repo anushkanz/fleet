@@ -4,6 +4,7 @@ namespace App\Modules\Vehicles\Http;
 
 use App\Modules\Access\Enums\StaffPermission;
 use App\Modules\Fuel\Support\FuelLitres;
+use App\Modules\Services\Support\ServiceStatus;
 use App\Modules\Vehicles\Actions\CancelVehicle;
 use App\Modules\Vehicles\Actions\CreateVehicle;
 use App\Modules\Vehicles\Actions\UpdateVehicle;
@@ -20,7 +21,7 @@ class VehicleController
         abort_unless($this->canRead($request), 403);
 
         $vehicles = Vehicle::query()
-            ->with(['vehicleType', 'vehicleGroup', 'fuelType'])
+            ->with(['vehicleType', 'vehicleGroup', 'fuelType', 'servicePlans'])
             ->orderBy('registration_number')
             ->get();
 
@@ -33,7 +34,7 @@ class VehicleController
     {
         abort_unless($this->canRead($request), 403);
 
-        $vehicle->load(['vehicleType', 'vehicleGroup', 'fuelType']);
+        $vehicle->load(['vehicleType', 'vehicleGroup', 'fuelType', 'servicePlans']);
 
         return response()->json(['vehicle' => $this->payload($vehicle)]);
     }
@@ -124,6 +125,8 @@ class VehicleController
             'weekly_quota_litres' => $vehicle->weekly_quota_hundredths === null ? null : FuelLitres::format($vehicle->weekly_quota_hundredths),
             'cancelled' => $vehicle->isCancelled(),
             'cancellation_reason' => $vehicle->cancellation_reason,
+            'service_status' => ServiceStatus::forVehicle($vehicle)['status'],
+            'service_blocked' => ServiceStatus::blocks($vehicle),
         ];
     }
 }

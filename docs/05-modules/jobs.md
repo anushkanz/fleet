@@ -16,7 +16,7 @@ Job records, assignment rules and the staff screens.
 - Only a transport manager can assign jobs. A clerk can read jobs for trip entry and cannot change them.
 - Cancelled with a reason, never deleted. A cancelled job cannot be edited.
 - Every change is kept in the history.
-- A vehicle that is under repair, already booked, or has expired insurance or a revenue licence cannot be assigned.
+- A vehicle that is under repair, already booked, past the service grace period, or has expired insurance or a revenue licence cannot be assigned.
 - A driver who is already booked, whose licence is expired, or who is marked on leave or not working, cannot be assigned. A licence is valid through its expiry date.
 - The Jobs screen lists each open driver so a transport manager can mark leave or not working, or mark the driver working again.
 - If one job ends at the same time another starts, that is not a double-booking.

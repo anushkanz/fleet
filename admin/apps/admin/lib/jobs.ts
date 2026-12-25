@@ -113,6 +113,7 @@ export function currentDocument(
 export function vehicleNotes(vehicle: Vehicle, documents: VehicleDocument[]): string[] {
   const notes: string[] = [];
   if (vehicle.status === 'under_repair') notes.push('This vehicle is under repair.');
+  if (vehicle.service_blocked) notes.push('This vehicle is past the service grace period.');
   if (vehicle.status === 'disposed') notes.push('This vehicle is disposed.');
   if (vehicle.cancelled) notes.push('This vehicle is cancelled.');
 

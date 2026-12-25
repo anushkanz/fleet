@@ -932,6 +932,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/service-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["servicePlan.index"];
+        put?: never;
+        post: operations["servicePlan.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/service-plans/{servicePlan}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["servicePlan.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["servicePlan.update"];
+        trace?: never;
+    };
+    "/service-plans/{servicePlan}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["servicePlan.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/service-records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["serviceRecord.index"];
+        put?: never;
+        post: operations["serviceRecord.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/service-records/{serviceRecord}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["serviceRecord.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["serviceRecord.update"];
+        trace?: never;
+    };
+    "/service-records/{serviceRecord}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["serviceRecord.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/service-type-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["serviceTypePlan.index"];
+        put?: never;
+        post: operations["serviceTypePlan.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/service-type-plans/{serviceTypePlan}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["serviceTypePlan.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["serviceTypePlan.update"];
+        trace?: never;
+    };
+    "/service-type-plans/{serviceTypePlan}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["serviceTypePlan.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/set-password": {
         parameters: {
             query?: never;
@@ -4514,6 +4658,14 @@ export interface operations {
                                 expires_on: string;
                                 days: number;
                             }[];
+                            services: {
+                                vehicle: string;
+                                plan: string;
+                                due_on: string;
+                                due_mileage: number | unknown[];
+                                /** @enum {string} */
+                                status: "warning" | "ok" | "overdue" | "due";
+                            }[];
                         };
                     };
                 };
@@ -5757,6 +5909,873 @@ export interface operations {
             };
         };
     };
+    "servicePlan.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        service_plans: {
+                            id: string | null;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                                current_mileage: number;
+                            };
+                            type_plan: {
+                                id: string | null;
+                                name: string;
+                            } | null;
+                            name: string;
+                            interval_km: number;
+                            interval_months: number;
+                            started_on: string;
+                            started_mileage: number;
+                            last_serviced_on: string;
+                            last_serviced_mileage: number;
+                            due_on: string;
+                            due_mileage: number;
+                            /** @enum {string} */
+                            status: "ok" | "warning" | "overdue" | "due";
+                            blocked: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "servicePlan.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        service_plan: {
+                            id: string | null;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                                current_mileage: number;
+                            };
+                            type_plan: {
+                                id: string | null;
+                                name: string;
+                            } | null;
+                            name: string;
+                            interval_km: number;
+                            interval_months: number;
+                            started_on: string;
+                            started_mileage: number;
+                            last_serviced_on: string;
+                            last_serviced_mileage: number;
+                            due_on: string;
+                            due_mileage: number;
+                            /** @enum {string} */
+                            status: "ok" | "warning" | "overdue" | "due";
+                            blocked: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "servicePlan.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The service plan ulid */
+                servicePlan: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        service_plan: {
+                            id: string | null;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                                current_mileage: number;
+                            };
+                            type_plan: {
+                                id: string | null;
+                                name: string;
+                            } | null;
+                            name: string;
+                            interval_km: number;
+                            interval_months: number;
+                            started_on: string;
+                            started_mileage: number;
+                            last_serviced_on: string;
+                            last_serviced_mileage: number;
+                            due_on: string;
+                            due_mileage: number;
+                            /** @enum {string} */
+                            status: "ok" | "warning" | "overdue" | "due";
+                            blocked: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "servicePlan.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The service plan ulid */
+                servicePlan: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        service_plan: {
+                            id: string | null;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                                current_mileage: number;
+                            };
+                            type_plan: {
+                                id: string | null;
+                                name: string;
+                            } | null;
+                            name: string;
+                            interval_km: number;
+                            interval_months: number;
+                            started_on: string;
+                            started_mileage: number;
+                            last_serviced_on: string;
+                            last_serviced_mileage: number;
+                            due_on: string;
+                            due_mileage: number;
+                            /** @enum {string} */
+                            status: "ok" | "warning" | "overdue" | "due";
+                            blocked: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "servicePlan.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The service plan ulid */
+                servicePlan: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        service_plan: {
+                            id: string | null;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                                current_mileage: number;
+                            };
+                            type_plan: {
+                                id: string | null;
+                                name: string;
+                            } | null;
+                            name: string;
+                            interval_km: number;
+                            interval_months: number;
+                            started_on: string;
+                            started_mileage: number;
+                            last_serviced_on: string;
+                            last_serviced_mileage: number;
+                            due_on: string;
+                            due_mileage: number;
+                            /** @enum {string} */
+                            status: "ok" | "warning" | "overdue" | "due";
+                            blocked: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "serviceRecord.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        service_records: {
+                            id: string | null;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            plan: {
+                                id: string | null;
+                                name: string;
+                            };
+                            serviced_on: string;
+                            mileage: number;
+                            work_done: string;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "serviceRecord.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        service_record: {
+                            id: string | null;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            plan: {
+                                id: string | null;
+                                name: string;
+                            };
+                            serviced_on: string;
+                            mileage: number;
+                            work_done: string;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "serviceRecord.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The service record ulid */
+                serviceRecord: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        service_record: {
+                            id: string | null;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            plan: {
+                                id: string | null;
+                                name: string;
+                            };
+                            serviced_on: string;
+                            mileage: number;
+                            work_done: string;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "serviceRecord.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The service record ulid */
+                serviceRecord: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        service_record: {
+                            id: string | null;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            plan: {
+                                id: string | null;
+                                name: string;
+                            };
+                            serviced_on: string;
+                            mileage: number;
+                            work_done: string;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "serviceRecord.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The service record ulid */
+                serviceRecord: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        service_record: {
+                            id: string | null;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            plan: {
+                                id: string | null;
+                                name: string;
+                            };
+                            serviced_on: string;
+                            mileage: number;
+                            work_done: string;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "serviceTypePlan.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        service_type_plans: {
+                            id: string | null;
+                            vehicle_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            name: string;
+                            interval_km: number;
+                            interval_months: number;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "serviceTypePlan.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        service_type_plan: {
+                            id: string | null;
+                            vehicle_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            name: string;
+                            interval_km: number;
+                            interval_months: number;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "serviceTypePlan.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The service type plan ulid */
+                serviceTypePlan: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        service_type_plan: {
+                            id: string | null;
+                            vehicle_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            name: string;
+                            interval_km: number;
+                            interval_months: number;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "serviceTypePlan.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The service type plan ulid */
+                serviceTypePlan: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        service_type_plan: {
+                            id: string | null;
+                            vehicle_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            name: string;
+                            interval_km: number;
+                            interval_months: number;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "serviceTypePlan.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The service type plan ulid */
+                serviceTypePlan: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        service_type_plan: {
+                            id: string | null;
+                            vehicle_type: {
+                                id: string | null;
+                                name: string;
+                            };
+                            name: string;
+                            interval_km: number;
+                            interval_months: number;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "access.setPassword": {
         parameters: {
             query?: never;
@@ -6977,6 +7996,9 @@ export interface operations {
                             weekly_quota_litres: string | null;
                             cancelled: boolean;
                             cancellation_reason: string | null;
+                            /** @enum {string} */
+                            service_status: "ok" | "warning" | "due" | "overdue";
+                            service_blocked: boolean;
                         }[];
                     };
                 };
@@ -7051,6 +8073,9 @@ export interface operations {
                             weekly_quota_litres: string | null;
                             cancelled: boolean;
                             cancellation_reason: string | null;
+                            /** @enum {string} */
+                            service_status: "ok" | "warning" | "due" | "overdue";
+                            service_blocked: boolean;
                         };
                     };
                 };
@@ -7115,6 +8140,9 @@ export interface operations {
                             weekly_quota_litres: string | null;
                             cancelled: boolean;
                             cancellation_reason: string | null;
+                            /** @enum {string} */
+                            service_status: "ok" | "warning" | "due" | "overdue";
+                            service_blocked: boolean;
                         };
                     };
                 };
@@ -7193,6 +8221,9 @@ export interface operations {
                             weekly_quota_litres: string | null;
                             cancelled: boolean;
                             cancellation_reason: string | null;
+                            /** @enum {string} */
+                            service_status: "ok" | "warning" | "due" | "overdue";
+                            service_blocked: boolean;
                         };
                     };
                 };
@@ -7264,6 +8295,9 @@ export interface operations {
                             weekly_quota_litres: string | null;
                             cancelled: boolean;
                             cancellation_reason: string | null;
+                            /** @enum {string} */
+                            service_status: "ok" | "warning" | "due" | "overdue";
+                            service_blocked: boolean;
                         };
                     };
                 };
