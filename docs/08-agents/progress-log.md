@@ -49,3 +49,4 @@ One line per merged issue.
 | 2026-12-25 | #38 | Report figures API for fleet, vehicle, group, driver and expense reports |
 | 2026-12-25 | #39 | Report screens with graphs, tables and entries behind each total |
 | 2026-12-25 | #40 | Excel and PDF report export in the background, with download and email |
+| 2026-12-25 | #42 | Security check: route permissions for every role, dependency audit in CI, driver data steps |

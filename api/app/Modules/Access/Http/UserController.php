@@ -37,6 +37,8 @@ class UserController
 
     public function store(Request $request, CreateUser $action): JsonResponse
     {
+        Gate::authorize('viewAny', User::class);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:users,email'],

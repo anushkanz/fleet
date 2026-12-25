@@ -85,3 +85,39 @@ it('gives every role a home item', () => {
     expect(menuFor(role)[0]).toEqual({ href: '/', label: 'Home' });
   }
 });
+
+it('checks every screen for every role', () => {
+  const screens: { href: string; roles: StaffRole[] }[] = [
+    { href: '/', roles: [...staffRoles] },
+    { href: '/users', roles: ['super_admin', 'administrator'] },
+    { href: '/users/new', roles: ['super_admin', 'administrator'] },
+    { href: '/lists', roles: ['super_admin', 'administrator'] },
+    { href: '/settings', roles: ['super_admin', 'administrator'] },
+    { href: '/vehicles', roles: ['transport_manager'] },
+    { href: '/vehicles/new', roles: ['transport_manager'] },
+    { href: '/import', roles: ['transport_manager'] },
+    { href: '/jobs', roles: ['transport_manager'] },
+    { href: '/jobs/new', roles: ['transport_manager'] },
+    { href: '/documents', roles: ['transport_manager'] },
+    { href: '/trips', roles: ['transport_manager', 'clerk'] },
+    { href: '/fuel', roles: ['transport_manager', 'clerk'] },
+    { href: '/repairs', roles: ['transport_manager', 'clerk'] },
+    { href: '/expenses', roles: ['transport_manager', 'clerk'] },
+    { href: '/invoices', roles: ['clerk', 'senior_manager'] },
+    { href: '/invoices/new', roles: ['clerk', 'senior_manager'] },
+    { href: '/months', roles: ['transport_manager', 'senior_manager'] },
+    { href: '/reports', roles: ['transport_manager', 'senior_manager'] },
+    { href: '/reports/vehicles', roles: ['transport_manager', 'senior_manager'] },
+    { href: '/reports/groups', roles: ['transport_manager', 'senior_manager'] },
+    { href: '/reports/drivers', roles: ['transport_manager', 'senior_manager'] },
+    { href: '/reports/expenses', roles: ['transport_manager', 'senior_manager'] },
+    { href: '/history', roles: ['senior_manager'] },
+    { href: '/help', roles: [...staffRoles] },
+  ];
+
+  for (const screen of screens) {
+    for (const role of staffRoles) {
+      expect(canOpen(role, screen.href)).toBe(screen.roles.includes(role));
+    }
+  }
+});

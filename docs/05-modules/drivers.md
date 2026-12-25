@@ -19,3 +19,29 @@ Driver profiles. Drivers have no login. There are no driver screens. The staff a
 - Every change is kept in the history.
 - There is no Drivers menu, list, profile, create or edit screen.
 - Drivers can be imported from a spreadsheet on the Import screen. Licence numbers are not unique.
+
+## Driver data export and removal
+
+Driver profiles hold a name, contact details, licence number, licence classes and licence expiry. Drivers have no login. There is no staff Drivers screen.
+
+**Who can see the data**
+
+- A transport manager, with `drivers.manage`, can list and open every driver, including contact details and licence fields.
+- A clerk can list and open a driver id, name and cancelled flag. Contact details and licence fields stay hidden.
+- A super admin, an administrator and a senior manager cannot list or open drivers.
+- A driver report and a report export show trip count and kilometres for each driver. They do not include contact details or licence fields.
+
+**Export steps**
+
+1. Sign in as a transport manager.
+2. Read `GET /api/v1/drivers` for every profile, or `GET /api/v1/drivers/{id}` for one profile.
+3. To load many profiles at once, use the driver spreadsheet template on Import, then keep the filled file off the repository.
+4. A senior manager or a transport manager can export the driver report. That file has trip figures, not personal contact or licence details.
+
+**Removal steps**
+
+1. Sign in as a transport manager.
+2. Cancel the driver with a reason: `POST /api/v1/drivers/{id}/cancel`.
+3. The driver stays in the database. Contact details and licence fields stay on the cancelled record.
+4. Records are cancelled with a reason and never deleted. The change history keeps who, when, the old value and the new value.
+5. There is no delete route. `DELETE /api/v1/drivers/{id}` returns 405.
