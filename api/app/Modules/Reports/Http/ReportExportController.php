@@ -38,7 +38,7 @@ class ReportExportController
         $this->authorizeExport($request);
 
         $validated = $request->validate([
-            'report' => ['required', 'string', Rule::in(['fleet', 'vehicles', 'vehicle', 'groups', 'drivers', 'expenses'])],
+            'report' => ['required', 'string', Rule::in(['fleet', 'vehicles', 'vehicle', 'groups', 'drivers', 'expenses', 'fuel', 'renewals', 'use'])],
             'format' => ['required', 'string', Rule::in(['pdf', 'xlsx'])],
             'include_charts' => ['required', 'boolean'],
             'from' => ['required', 'date'],

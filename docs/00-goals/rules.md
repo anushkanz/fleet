@@ -140,7 +140,10 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 ## Reports
 
 - A senior manager and a transport manager may read every report figure. A clerk, a super admin and an administrator may not.
-- The reports are fleet summary, vehicle, group, driver and expense.
+- The reports are fleet summary, vehicle, group, driver, expense, fuel use, renewals due and vehicle use.
+- Unusual fuel use is any drop in km per litre against that vehicle's earlier full-tank fills.
+- Renewals due are current documents at 30, 14 and 7 days.
+- A used day is a day with a trip or a job. An idle day has neither. Under repair is counted from the repair start date to the close date.
 - A period is any from-date and to-date in Asia/Colombo. The previous period is the same number of days immediately before that from-date.
 - Reports may be filtered by vehicle, group, driver and period. A driver filter applies to trip figures. Fuel and expense figures use the vehicle, group and period, because a fill and an expense are not tied to a driver.
 - Fleet summary, vehicle and group reports show trip count, kilometres, fuel litres, fuel fill cost, fuel expense amount, fuel price per litre, expense total with invoice, expense total without invoice, the difference, and the same figures for the previous period.
@@ -152,6 +155,7 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - An expense is unreviewed until the first review is done and, when the second review step was on, until the second review is done.
 - Missing invoices are shown separately. Reports also show the expense total with invoice, the expense total without invoice, and the difference.
 - A total equals the sum of the entries behind it.
+- A senior manager and a transport manager may read and export every report, including fuel use, renewals due and vehicle use. A clerk, a super admin and an administrator may not.
 - A senior manager and a transport manager may export every report to Excel and PDF. A clerk, a super admin and an administrator may not.
 - An export includes the report figures and the entries and invoices behind each total.
 - The person exporting chooses whether to include charts.

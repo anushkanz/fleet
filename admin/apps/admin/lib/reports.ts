@@ -144,6 +144,66 @@ export type ExpensesReport = {
   separate: SeparateEntries;
 };
 
+export type FuelUseReport = {
+  period: ReportPeriod;
+  previous_period: ReportPeriod;
+  filters: SummaryReport['filters'];
+  current: { unusual_count: number };
+  previous: { unusual_count: number };
+  fills: {
+    id: string;
+    date: string;
+    vehicle: string;
+    registration_number: string;
+    litres: string;
+    km_per_litre: string | null;
+    cancelled: boolean;
+  }[];
+  separate: {
+    cancelled_fills: {
+      id: string;
+      date: string;
+      registration_number: string;
+      litres: string;
+    }[];
+  };
+};
+
+export type RenewalsReport = {
+  as_of: string;
+  period: ReportPeriod;
+  filters: SummaryReport['filters'];
+  current: {
+    expiring_7: number;
+    expiring_14: number;
+    expiring_30: number;
+    due_count: number;
+  };
+  documents: {
+    id: string;
+    registration_number: string;
+    type: string;
+    number: string;
+    expires_on: string;
+    expiry_status: string;
+  }[];
+};
+
+export type UseReport = {
+  period: ReportPeriod;
+  previous_period: ReportPeriod;
+  filters: SummaryReport['filters'];
+  current: { used_days: number; idle_days: number; under_repair_days: number };
+  previous: { used_days: number; idle_days: number; under_repair_days: number };
+  vehicles: {
+    id: string;
+    registration_number: string;
+    used_days: number;
+    idle_days: number;
+    under_repair_days: number;
+  }[];
+};
+
 export type ReportSearch = {
   from?: string;
   to?: string;

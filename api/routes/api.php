@@ -111,6 +111,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('reports/groups', [ReportController::class, 'groups']);
     Route::get('reports/drivers', [ReportController::class, 'drivers']);
     Route::get('reports/expenses', [ReportController::class, 'expenses']);
+    Route::get('reports/fuel', [ReportController::class, 'fuel']);
+    Route::get('reports/renewals', [ReportController::class, 'renewals']);
+    Route::get('reports/use', [ReportController::class, 'use']);
     Route::get('reports/exports', [ReportExportController::class, 'index']);
     Route::post('reports/exports', [ReportExportController::class, 'store']);
     Route::get('reports/exports/{reportExport}', [ReportExportController::class, 'show']);

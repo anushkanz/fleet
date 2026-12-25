@@ -22,4 +22,7 @@ export const reportExportLabels: Record<string, string> = {
   groups: 'Group reports',
   drivers: 'Driver reports',
   expenses: 'Expense reports',
+  fuel: 'Fuel use report',
+  renewals: 'Renewals due',
+  use: 'Vehicle use report',
 };

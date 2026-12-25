@@ -3,6 +3,7 @@
 namespace App\Modules\Reports\Http;
 
 use App\Modules\Access\Enums\StaffPermission;
+use App\Modules\Reports\Support\ControlReports;
 use App\Modules\Reports\Support\ReportFigures;
 use App\Modules\Reports\Support\ReportFilters;
 use App\Modules\Vehicles\Models\Vehicle;
@@ -11,7 +12,10 @@ use Illuminate\Http\Request;
 
 class ReportController
 {
-    public function __construct(private readonly ReportFigures $figures) {}
+    public function __construct(
+        private readonly ReportFigures $figures,
+        private readonly ControlReports $control,
+    ) {}
 
     public function lookups(Request $request): JsonResponse
     {
@@ -60,6 +64,27 @@ class ReportController
         $this->authorizeReports($request);
 
         return response()->json(['report' => $this->figures->expenses($this->filters($request))]);
+    }
+
+    public function fuel(Request $request): JsonResponse
+    {
+        $this->authorizeReports($request);
+
+        return response()->json(['report' => $this->control->fuel($this->filters($request))]);
+    }
+
+    public function renewals(Request $request): JsonResponse
+    {
+        $this->authorizeReports($request);
+
+        return response()->json(['report' => $this->control->renewals($this->filters($request))]);
+    }
+
+    public function use(Request $request): JsonResponse
+    {
+        $this->authorizeReports($request);
+
+        return response()->json(['report' => $this->control->use($this->filters($request))]);
     }
 
     private function authorizeReports(Request $request): void
