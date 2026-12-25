@@ -110,7 +110,8 @@ test('a super admin creates a clerk who sets a password and signs in', async ({ 
   await expect(page.getByText('User created. A set-password link was emailed.')).toBeVisible();
   await expect(page.getByText('E2E Clerk')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await expect(page.getByRole('heading', { name: 'Fleet' })).toBeVisible();
 
   await expect
