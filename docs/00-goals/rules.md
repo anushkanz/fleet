@@ -99,6 +99,17 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - The transport manager reviews expenses now. Reviewing is a separate permission, so a higher manager can take it over later.
 - After a month is closed, a change needs a reason and is shown to senior managers.
 
+## Reminders
+
+- The transport manager receives the daily email.
+- The daily check runs at the daily email time in Settings, Asia/Colombo.
+- If the daily email time has not been saved, the daily check skips sending.
+- Missing invoices are listed every day until an invoice is added.
+- Document and licence reminders go out at 30, 14 and 7 days before expiry.
+- This email uses only those 30, 14 and 7 days. It does not use the reminder days in Settings.
+- One email is sent per person per day.
+- A failed daily email is retried and shown in the failed job list.
+
 ## Import
 
 - Templates are one each for vehicles, drivers and documents. Each template is available as CSV and Excel.
