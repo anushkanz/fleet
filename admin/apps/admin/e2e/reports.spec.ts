@@ -80,6 +80,25 @@ test('a transport manager can open every report', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Expenses behind the total' })).toBeVisible();
 });
 
+test('a senior manager can export a report and download the file', async ({ page }) => {
+  await signIn(page, 'senior@example.test');
+  await expect(page.getByRole('heading', { name: 'Export', exact: true })).toBeVisible();
+  await page.getByLabel('Export format').selectOption('pdf');
+  await page.getByLabel('Include charts').uncheck();
+  await page.getByRole('button', { name: 'Export' }).click();
+  await expect(
+    page.getByText('The export has started. Download it here when it is ready.'),
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your exports' })).toBeVisible();
+  await expect(page.getByText('Fleet summary · PDF').first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Download' }).first()).toBeVisible();
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Download' }).first().click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/\.pdf$/);
+});
+
 test('a clerk and an administrator cannot open reports', async ({ page }) => {
   await signIn(page, 'clerk@example.test');
   await page.goto('/reports');

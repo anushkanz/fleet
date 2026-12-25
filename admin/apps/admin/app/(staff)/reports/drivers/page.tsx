@@ -12,8 +12,9 @@ import { readUser } from '@/lib/session';
 import { ScreenHeading } from '../../../screen-heading';
 import { ReportChart } from '../chart';
 import { TripEntries } from '../entries';
+import { ReportExportPanel } from '../export-panel';
 import { ReportFilters } from '../filters';
-import { loadLookups, loadReport } from '../load';
+import { loadExports, loadLookups, loadReport } from '../load';
 import { ReportNav } from '../nav';
 
 export default async function DriverReportsPage({
@@ -32,9 +33,10 @@ export default async function DriverReportsPage({
     group: search.group,
     driver: search.driver,
   };
-  const [lookups, loaded] = await Promise.all([
+  const [lookups, loaded, exports] = await Promise.all([
     loadLookups(),
     loadReport<DriversReport>('/reports/drivers', search),
+    loadExports(),
   ]);
 
   return (
@@ -117,6 +119,14 @@ export default async function DriverReportsPage({
           )}
         </>
       )}
+      <ReportExportPanel
+        report="drivers"
+        period={period}
+        filters={filters}
+        returnTo="/reports/drivers"
+        exports={exports}
+        exported={search.exported}
+      />
     </main>
   );
 }

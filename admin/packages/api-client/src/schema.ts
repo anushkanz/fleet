@@ -788,6 +788,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reportExport.index"];
+        put?: never;
+        post: operations["reportExport.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/exports/{reportExport}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reportExport.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/exports/{reportExport}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reportExport.file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/set-password": {
         parameters: {
             query?: never;
@@ -5060,6 +5108,179 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "reportExport.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        exports: {
+                            id: string | null;
+                            report: string;
+                            format: string;
+                            include_charts: boolean;
+                            from: string;
+                            to: string;
+                            vehicle: string | null;
+                            group: string | null;
+                            driver: string | null;
+                            status: string;
+                            original_name: string | null;
+                            failure_message: string | null;
+                            ready_at: string | null;
+                            expires_at: string;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "reportExport.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    report: "fleet" | "vehicles" | "vehicle" | "groups" | "drivers" | "expenses";
+                    /** @enum {string} */
+                    format: "pdf" | "xlsx";
+                    include_charts: boolean;
+                    /** Format: date-time */
+                    from: string;
+                    /** Format: date-time */
+                    to: string;
+                    vehicle?: string | null;
+                    group?: string | null;
+                    driver?: string | null;
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        export: {
+                            id: string | null;
+                            report: string;
+                            format: string;
+                            include_charts: boolean;
+                            from: string;
+                            to: string;
+                            vehicle: string | null;
+                            group: string | null;
+                            driver: string | null;
+                            status: string;
+                            original_name: string | null;
+                            failure_message: string | null;
+                            ready_at: string | null;
+                            expires_at: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "reportExport.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The report export ulid */
+                reportExport: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        export: {
+                            id: string | null;
+                            report: string;
+                            format: string;
+                            include_charts: boolean;
+                            from: string;
+                            to: string;
+                            vehicle: string | null;
+                            group: string | null;
+                            driver: string | null;
+                            status: string;
+                            original_name: string | null;
+                            failure_message: string | null;
+                            ready_at: string | null;
+                            expires_at: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "reportExport.file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The report export ulid */
+                reportExport: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string | null;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "access.setPassword": {

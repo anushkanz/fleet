@@ -24,6 +24,7 @@ use App\Modules\Operations\Http\HealthController;
 use App\Modules\Reminders\Http\ReminderController;
 use App\Modules\Repairs\Http\RepairController;
 use App\Modules\Reports\Http\ReportController;
+use App\Modules\Reports\Http\ReportExportController;
 use App\Modules\Trips\Http\TripController;
 use App\Modules\Vehicles\Http\VehicleController;
 use App\Modules\Vehicles\Http\VehicleDocumentController;
@@ -108,6 +109,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('reports/groups', [ReportController::class, 'groups']);
     Route::get('reports/drivers', [ReportController::class, 'drivers']);
     Route::get('reports/expenses', [ReportController::class, 'expenses']);
+    Route::get('reports/exports', [ReportExportController::class, 'index']);
+    Route::post('reports/exports', [ReportExportController::class, 'store']);
+    Route::get('reports/exports/{reportExport}', [ReportExportController::class, 'show']);
+    Route::get('reports/exports/{reportExport}/file', [ReportExportController::class, 'file']);
     Route::get('repairs', [RepairController::class, 'index']);
     Route::post('repairs', [RepairController::class, 'store']);
     Route::get('repairs/{repair}', [RepairController::class, 'show']);

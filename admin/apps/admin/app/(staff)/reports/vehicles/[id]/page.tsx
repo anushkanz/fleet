@@ -5,8 +5,9 @@ import { canOpen } from '@/lib/menu';
 import { periodFromSearch, type ReportSearch, type SummaryReport } from '@/lib/reports';
 import { readUser } from '@/lib/session';
 import { ScreenHeading } from '../../../../screen-heading';
+import { ReportExportPanel } from '../../export-panel';
 import { ReportFilters } from '../../filters';
-import { loadLookups, loadReport } from '../../load';
+import { loadExports, loadLookups, loadReport } from '../../load';
 import { ReportNav } from '../../nav';
 import { SummaryReportView } from '../../summary';
 
@@ -31,10 +32,12 @@ export default async function VehicleReportPage({
 
   let lookups;
   let loaded;
+  let exports;
   try {
-    [lookups, loaded] = await Promise.all([
+    [lookups, loaded, exports] = await Promise.all([
       loadLookups(),
       loadReport<SummaryReport>(`/reports/vehicles/${id}`, search, { vehicle: id }),
+      loadExports(),
     ]);
   } catch (error) {
     if (error instanceof ApiError && (error.status === 403 || error.status === 404)) notFound();
@@ -78,6 +81,14 @@ export default async function VehicleReportPage({
           open={search.open}
         />
       )}
+      <ReportExportPanel
+        report="vehicle"
+        period={period}
+        filters={{ ...filters, vehicle: id }}
+        returnTo={`/reports/vehicles/${id}`}
+        exports={exports}
+        exported={search.exported}
+      />
     </main>
   );
 }

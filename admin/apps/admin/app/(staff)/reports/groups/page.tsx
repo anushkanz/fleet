@@ -14,8 +14,9 @@ import {
 import { readUser } from '@/lib/session';
 import { ScreenHeading } from '../../../screen-heading';
 import { ReportChart } from '../chart';
+import { ReportExportPanel } from '../export-panel';
 import { ReportFilters } from '../filters';
-import { loadLookups, loadReport } from '../load';
+import { loadExports, loadLookups, loadReport } from '../load';
 import { ReportNav } from '../nav';
 
 export default async function GroupReportsPage({
@@ -34,9 +35,10 @@ export default async function GroupReportsPage({
     group: search.group,
     driver: search.driver,
   };
-  const [lookups, loaded] = await Promise.all([
+  const [lookups, loaded, exports] = await Promise.all([
     loadLookups(),
     loadReport<GroupsReport>('/reports/groups', search),
+    loadExports(),
   ]);
 
   return (
@@ -110,6 +112,14 @@ export default async function GroupReportsPage({
           )}
         </>
       )}
+      <ReportExportPanel
+        report="groups"
+        period={period}
+        filters={filters}
+        returnTo="/reports/groups"
+        exports={exports}
+        exported={search.exported}
+      />
     </main>
   );
 }

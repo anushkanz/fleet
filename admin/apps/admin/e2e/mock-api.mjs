@@ -167,6 +167,7 @@ const reportVehicle = {
   group: { id: '01JGROUPCOL00000000000000', name: 'Colombo' },
 };
 const reportDriver = { id: '01JDRIVER00000000000000001', name: 'Nimal Perera' };
+let reportExports = [];
 const reportInvoiceId = '01JINVOICEREPORT000000000';
 const reportTrip = {
   id: '01JTRIPREPORT000000000000',
@@ -1689,6 +1690,58 @@ const server = http.createServer(async (req, res) => {
         code: 'forbidden',
         errors: {},
       });
+    }
+    if (req.method === 'GET' && path === '/reports/exports') {
+      return json(res, 200, { exports: reportExports });
+    }
+    if (req.method === 'POST' && path === '/reports/exports') {
+      const item = {
+        id: `01JEXPORT${String(reportExports.length + 1).padStart(16, '0')}`,
+        report: String(body.report ?? 'fleet'),
+        format: body.format === 'pdf' ? 'pdf' : 'xlsx',
+        include_charts: Boolean(body.include_charts),
+        from: String(body.from ?? ''),
+        to: String(body.to ?? ''),
+        vehicle: body.vehicle ?? null,
+        group: body.group ?? null,
+        driver: body.driver ?? null,
+        status: 'ready',
+        original_name: `${body.report ?? 'fleet'}.${body.format === 'pdf' ? 'pdf' : 'xlsx'}`,
+        failure_message: null,
+        ready_at: '2026-12-24T10:00:00+05:30',
+        expires_at: '2027-01-23T10:00:00+05:30',
+      };
+      reportExports = [item, ...reportExports];
+      return json(res, 202, { export: item });
+    }
+    const exportFile = path.match(/^\/reports\/exports\/([^/]+)\/file$/);
+    if (req.method === 'GET' && exportFile) {
+      const item = reportExports.find((entry) => entry.id === exportFile[1]);
+      if (!item || item.status !== 'ready') {
+        return json(res, 409, {
+          message: 'This export is not ready.',
+          code: 'conflict',
+          errors: {},
+        });
+      }
+      const pdf = item.format === 'pdf';
+      res.writeHead(200, {
+        'Content-Type': pdf
+          ? 'application/pdf'
+          : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Disposition': `attachment; filename="${item.original_name}"`,
+        'X-Request-Id': '01JABCDEFGHJKMNPQRSTVWXYZ0',
+      });
+      res.end(pdf ? '%PDF-1.4 report export' : 'PK report export');
+      return;
+    }
+    const exportShow = path.match(/^\/reports\/exports\/([^/]+)$/);
+    if (req.method === 'GET' && exportShow) {
+      const item = reportExports.find((entry) => entry.id === exportShow[1]);
+      if (!item) {
+        return json(res, 404, { message: 'Not found.', code: 'not_found', errors: {} });
+      }
+      return json(res, 200, { export: item });
     }
     if (req.method === 'GET' && path === '/reports/lookups') {
       return json(res, 200, {

@@ -4,8 +4,9 @@ import { canOpen } from '@/lib/menu';
 import { periodFromSearch, type ReportSearch, type SummaryReport } from '@/lib/reports';
 import { readUser } from '@/lib/session';
 import { ScreenHeading } from '../../screen-heading';
+import { ReportExportPanel } from './export-panel';
 import { ReportFilters } from './filters';
-import { loadLookups, loadReport } from './load';
+import { loadExports, loadLookups, loadReport } from './load';
 import { ReportNav } from './nav';
 import { SummaryReportView } from './summary';
 
@@ -25,9 +26,10 @@ export default async function ReportsPage({
     group: search.group,
     driver: search.driver,
   };
-  const [lookups, loaded] = await Promise.all([
+  const [lookups, loaded, exports] = await Promise.all([
     loadLookups(),
     loadReport<SummaryReport>('/reports/fleet', search),
+    loadExports(),
   ]);
 
   return (
@@ -59,6 +61,14 @@ export default async function ReportsPage({
           open={search.open}
         />
       )}
+      <ReportExportPanel
+        report="fleet"
+        period={period}
+        filters={filters}
+        returnTo="/reports"
+        exports={exports}
+        exported={search.exported}
+      />
     </main>
   );
 }

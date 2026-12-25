@@ -36,6 +36,7 @@ restore_env() {
 
 cleanup() {
   stop_pid "$run/app.pid"
+  stop_pid "$run/queue.pid"
   stop_pid "$run/scheduler.pid"
   stop_pid "$run/api.pid"
   restore_env
@@ -171,6 +172,12 @@ echo $! >"$run/api.pid"
   php artisan schedule:work
 ) >"$run/scheduler.log" 2>&1 &
 echo $! >"$run/scheduler.pid"
+
+(
+  cd "$root/api"
+  php artisan queue:work --tries=3 --no-interaction
+) >"$run/queue.log" 2>&1 &
+echo $! >"$run/queue.pid"
 
 (
   cd "$root/admin/apps/admin"
