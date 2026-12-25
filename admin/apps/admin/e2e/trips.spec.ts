@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav, signOut } from './nav';
 
 async function signIn(
   page: import('@playwright/test').Page,
@@ -17,10 +18,7 @@ test('a transport manager can enter a paper book line, attach a photo and review
   const registration = `WP TRIP ${testInfo.project.name}`;
 
   await signIn(page, 'manager@example.test');
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Vehicles' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Vehicles' }).click();
   await page.getByRole('link', { name: 'Create vehicle' }).click();
   await page.getByLabel('Registration number').fill(registration);
   await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Van' });
@@ -32,10 +30,7 @@ test('a transport manager can enter a paper book line, attach a photo and review
   await page.getByRole('button', { name: 'Create vehicle' }).click();
   await expect(page.getByText('Vehicle created.')).toBeVisible();
 
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Trips' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Trips' }).click();
   await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
   await page.getByLabel('Vehicle', { exact: true }).selectOption({ label: registration });
   await expect(page.getByLabel('Start km line 1')).toHaveValue('12000');
@@ -64,10 +59,7 @@ test('a transport manager can enter a paper book line, attach a photo and review
 
 test('a clerk can open trips and cannot review', async ({ page }) => {
   await signIn(page, 'clerk@example.test');
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Trips' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Trips' }).click();
   await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
 });
 
@@ -77,10 +69,7 @@ test('unsaved paper book lines stay for that user, retry once, and clear at sign
   const registration = `WP KEEP ${testInfo.project.name}`;
 
   await signIn(page, 'manager@example.test');
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Vehicles' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Vehicles' }).click();
   await page.getByRole('link', { name: 'Create vehicle' }).click();
   await page.getByLabel('Registration number').fill(registration);
   await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Van' });
@@ -92,10 +81,7 @@ test('unsaved paper book lines stay for that user, retry once, and clear at sign
   await page.getByRole('button', { name: 'Create vehicle' }).click();
   await expect(page.getByText('Vehicle created.')).toBeVisible();
 
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Trips' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Trips' }).click();
   await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
   await page
     .getByRole('combobox', { name: 'Vehicle', exact: true })
@@ -111,15 +97,12 @@ test('unsaved paper book lines stay for that user, retry once, and clear at sign
     .selectOption({ label: registration });
   await expect(page.getByLabel('Details line 1')).toHaveValue('Manager draft');
 
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signOut(page);
   await expect(page.getByRole('heading', { name: 'Fleet' })).toBeVisible();
   expect(await page.evaluate(() => window.localStorage.length)).toBe(0);
 
   await signIn(page, 'clerk@example.test');
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Trips' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Trips' }).click();
   await expect(page.getByRole('heading', { name: 'Trips', exact: true })).toBeVisible();
   await page
     .getByRole('combobox', { name: 'Vehicle', exact: true })

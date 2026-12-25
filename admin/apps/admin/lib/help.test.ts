@@ -32,6 +32,7 @@ it('loads every help article from docs/help', () => {
   expect(articleForScreen('/reports/vehicles/{id}')?.id).toBe('reports');
   expect(articleForScreen('/')?.id).toBe('home');
   expect(articleForScreen('/translations')?.id).toBe('translations');
+  expect(articleForScreen('/account')?.id).toBe('account');
 });
 
 it('loads Sinhala and Tamil help articles', () => {

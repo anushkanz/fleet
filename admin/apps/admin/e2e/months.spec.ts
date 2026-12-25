@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav, signOut } from './nav';
 
 async function signIn(
   page: import('@playwright/test').Page,
@@ -19,10 +20,7 @@ async function signIn(
 }
 
 async function createVehicle(page: import('@playwright/test').Page, registration: string) {
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Vehicles' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Vehicles' }).click();
   await page.getByRole('link', { name: 'Create vehicle' }).click();
   await page.getByLabel('Registration number').fill(registration);
   await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Van' });
@@ -74,10 +72,7 @@ test('a transport manager can close a month and a senior manager can see later c
   await signIn(page, 'manager@example.test');
   await createVehicle(page, registration);
 
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Expenses' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Expenses' }).click();
   await page.locator('#expense-vehicle').selectOption({ label: registration });
   await page.getByLabel('Category').selectOption({ label: 'Fuel' });
   await page.getByLabel('Description').fill(description);
@@ -89,10 +84,7 @@ test('a transport manager can close a month and a senior manager can see later c
   await page.getByRole('button', { name: 'Review' }).click();
   await expect(page.getByText('Expense reviewed.')).toBeVisible();
 
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Months' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Months' }).click();
   await expect(page.getByRole('heading', { name: 'Months', exact: true })).toBeVisible();
   await page.getByLabel('Year').fill(year);
   await page.getByLabel('Month', { exact: true }).selectOption({ label: monthName });
@@ -100,10 +92,7 @@ test('a transport manager can close a month and a senior manager can see later c
   await expect(page.getByText('Month closed.')).toBeVisible();
   await expect(page.getByText(`${monthName} ${year} · Closed`)).toBeVisible();
 
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Expenses' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Expenses' }).click();
   await page.locator('#expense-vehicle').selectOption({ label: registration });
   await page.getByLabel('Category').selectOption({ label: 'Fuel' });
   await page.getByLabel('Description').fill(late);
@@ -117,13 +106,10 @@ test('a transport manager can close a month and a senior manager can see later c
   await page.getByRole('button', { name: 'Save expense' }).click();
   await expect(page.getByText('Expense saved.')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signOut(page);
   await expect(page.getByRole('heading', { name: 'Fleet' })).toBeVisible();
   await signIn(page, 'senior@example.test');
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Months' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Months' }).click();
   await expect(page.getByRole('heading', { name: 'Months', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Close month' })).toHaveCount(0);
   await expect(page.getByText(lateReason)).toBeVisible();

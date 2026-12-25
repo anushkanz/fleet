@@ -1,10 +1,10 @@
 /* The only place colours, radius and fonts are set. A redesign changes this file, not the screens. */
 @theme {
-  --color-canvas: #f6f7f5;
+  --color-canvas: #f7f7f5;
   --color-surface: #ffffff;
-  --color-line: #cfd6d1;
+  --color-line: #e2e2de;
   --color-ink: #17211c;
-  --color-muted: #55635b;
+  --color-muted: #5c675f;
   --color-accent: #0f5f45;
   --color-accent-ink: #ffffff;
   --color-danger: #a32020;

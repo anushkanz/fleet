@@ -16,7 +16,7 @@ export function Field({
 
   return (
     <div className="grid gap-1">
-      <label htmlFor={inputId} className="font-medium">
+      <label htmlFor={inputId} className="text-sm font-medium">
         {label}
       </label>
       {hint && (
@@ -28,7 +28,7 @@ export function Field({
         id={inputId}
         aria-invalid={error ? true : undefined}
         aria-describedby={described.join(' ') || undefined}
-        className={`min-h-11 w-full min-w-0 rounded-control border bg-surface px-3 focus-visible:outline-2 focus-visible:outline-accent ${error ? 'border-danger' : 'border-line'}`}
+        className={`min-h-11 w-full min-w-0 rounded-control border bg-surface px-3 text-sm focus-visible:outline-2 focus-visible:outline-accent ${error ? 'border-danger' : 'border-line'}`}
         {...props}
       />
       {error && (

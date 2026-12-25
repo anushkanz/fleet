@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav } from './nav';
 
 async function signIn(
   page: import('@playwright/test').Page,
@@ -16,10 +17,7 @@ async function signIn(
 }
 
 async function createVehicle(page: import('@playwright/test').Page, registration: string) {
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Vehicles' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Vehicles' }).click();
   await page.getByRole('link', { name: 'Create vehicle' }).click();
   await page.getByLabel('Registration number').fill(registration);
   await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Van' });
@@ -40,10 +38,7 @@ test('a transport manager can record an incident with a fine and a claim', async
 
   await signIn(page, 'manager@example.test');
   await createVehicle(page, registration);
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Incidents' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Incidents' }).click();
   await expect(page).toHaveURL(/\/incidents$/);
   await expect(page.getByRole('heading', { name: 'Record an incident' })).toBeVisible();
   await page.locator('#incident-vehicle').selectOption({ label: registration });
@@ -73,10 +68,7 @@ test('a transport manager can record an incident with a fine and a claim', async
   await page.getByRole('button', { name: 'Mark claim claimed' }).click();
   await expect(page.getByText('Claim marked claimed.')).toBeVisible();
 
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Vehicles' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Vehicles' }).click();
   await expect(page.getByRole('heading', { name: 'Vehicles', exact: true })).toBeVisible();
   await page.getByLabel('Search').fill(registration);
   await page.getByRole('button', { name: 'Filter' }).click();
@@ -88,10 +80,7 @@ test('a transport manager can record an incident with a fine and a claim', async
 
 test('a clerk can open incidents', async ({ page }) => {
   await signIn(page, 'clerk@example.test');
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Incidents' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Incidents' }).click();
   await expect(page.getByRole('heading', { name: 'Incidents', exact: true })).toBeVisible();
 });
 

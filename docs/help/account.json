@@ -1,0 +1,7 @@
+{
+  "id": "account",
+  "title": "Account",
+  "summary": "See your name, email and role, and choose a language.",
+  "screens": ["/account"],
+  "body": "Open Account settings from the account menu at the top right. The screen shows your name, email and role.\n\nChoose English, Sinhala or Tamil. The default is English. The choice is kept for your account. Sign out is also in the account menu."
+}

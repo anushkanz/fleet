@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav } from './nav';
 
 const accounts = [
   { email: 'manager@example.test', twoStep: false },
@@ -22,9 +23,9 @@ for (const account of accounts) {
         name: account.email === 'senior@example.test' ? 'Reports' : 'Home',
       }),
     ).toBeVisible();
-    await expect(
-      page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'Drivers' }),
-    ).toHaveCount(0);
+    await expect((await revealStaffNav(page)).getByRole('link', { name: 'Drivers' })).toHaveCount(
+      0,
+    );
     await page.goto('/drivers');
     await expect(page.getByRole('heading', { name: 'Drivers' })).toHaveCount(0);
   });

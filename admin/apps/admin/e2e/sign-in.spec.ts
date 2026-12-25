@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav } from './nav';
 
 test('a clerk can sign in and only sees clerk screens', async ({ page }) => {
   await page.goto('/sign-in');
@@ -7,15 +8,9 @@ test('a clerk can sign in and only sees clerk screens', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
-  await expect(
-    page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'Trips' }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'Users' }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'History' }),
-  ).toHaveCount(0);
+  await expect((await revealStaffNav(page)).getByRole('link', { name: 'Trips' })).toBeVisible();
+  await expect((await revealStaffNav(page)).getByRole('link', { name: 'Users' })).toHaveCount(0);
+  await expect((await revealStaffNav(page)).getByRole('link', { name: 'History' })).toHaveCount(0);
 
   const cookies = await page.context().cookies();
   const token = cookies.find((cookie) => cookie.name === 'fleet_token');
@@ -36,12 +31,8 @@ test('an administrator finishes two-step setup and sees user screens', async ({ 
   await page.getByRole('button', { name: 'Continue' }).click();
 
   await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
-  await expect(
-    page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'Users' }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('navigation', { name: 'Staff' }).getByRole('link', { name: 'Trips' }),
-  ).toHaveCount(0);
+  await expect((await revealStaffNav(page)).getByRole('link', { name: 'Users' })).toBeVisible();
+  await expect((await revealStaffNav(page)).getByRole('link', { name: 'Trips' })).toHaveCount(0);
 });
 
 test('forgot-password and set-password screens work', async ({ page }) => {

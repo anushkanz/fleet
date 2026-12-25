@@ -6,6 +6,7 @@ export const TOKEN_COOKIE = 'fleet_token';
 export const USER_COOKIE = 'fleet_user';
 export const CHALLENGE_COOKIE = 'fleet_challenge';
 export const SETUP_COOKIE = 'fleet_setup';
+export const NAV_COOKIE = 'fleet_nav_collapsed';
 
 export type StaffUser = {
   id: number;

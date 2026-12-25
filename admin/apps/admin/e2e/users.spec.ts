@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealStaffNav } from './nav';
 
 async function signInAdmin(page: import('@playwright/test').Page) {
   await page.goto('/sign-in');
@@ -18,10 +19,7 @@ test('an administrator can list, create, edit, deactivate and reactivate a user'
   const email = `jordan.${testInfo.project.name}@example.test`;
 
   await signInAdmin(page);
-  await page
-    .getByRole('navigation', { name: 'Staff' })
-    .getByRole('link', { name: 'Users' })
-    .click();
+  await (await revealStaffNav(page)).getByRole('link', { name: 'Users' }).click();
   await expect(page.getByRole('heading', { name: 'Users' })).toBeVisible();
   await expect(page.getByText('Casey Clerk')).toBeVisible();
   await expect(page.getByText('Only a super admin can manage this account.')).toBeVisible();

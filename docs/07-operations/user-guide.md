@@ -1,6 +1,6 @@
 # User guide
 
-Staff work in the staff app. Each screen has a ? button that opens its help article. Help can also be searched from the Help screen. After sign-in, choose English, Sinhala or Tamil. The default is English. Any signed-in user can review and change the Sinhala and Tamil text on Translations. Search and page through the list to reach every key.
+Staff work in the staff app. Each screen has a ? button that opens its help article. Help can also be searched from the Help screen. The menu groups the screens your role may open. On a desktop you can collapse it to icons. On a phone, use Menu. Open the account menu at the top right for Account settings and Sign out. After sign-in, choose English, Sinhala or Tamil on Account settings. The default is English. Any signed-in user can review and change the Sinhala and Tamil text on Translations. Search and page through the list to reach every key.
 
 There is no sign-up page. An administrator creates accounts. There is no Drivers screen. A transport manager keeps driver records through the API or Import.
 
@@ -25,6 +25,7 @@ There is no sign-up page. An administrator creates accounts. There is no Drivers
 | History | | | | | yes |
 | Translations | yes | yes | yes | yes | yes |
 | Help | yes | yes | yes | yes | yes |
+| Account | yes | yes | yes | yes | yes |
 
 The Documents and History menu items open a page that says the screen is being built. Vehicle documents are on the vehicle page. The change history is kept for every business change.
 

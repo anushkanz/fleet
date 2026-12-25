@@ -8,11 +8,12 @@ export function LanguageForm({ language }: { language: StaffLanguage }) {
   const t = useT();
 
   return (
-    <form action={changeLanguageAction} className="mt-4 grid gap-1">
-      <label htmlFor="language" className="text-sm">
+    <form action={changeLanguageAction} className="grid max-w-sm gap-1">
+      <label htmlFor="language" className="text-sm font-medium">
         {t('Language')}
       </label>
       <select
+        key={language}
         id="language"
         name="language"
         defaultValue={language}
