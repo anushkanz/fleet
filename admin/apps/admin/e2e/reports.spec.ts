@@ -42,6 +42,43 @@ test('a senior manager can view reports, open a total, and cannot change records
   await expect(page.getByText('INV-100')).toBeVisible();
 });
 
+test('a senior manager can switch report charts and keep the chart type', async ({ page }) => {
+  await signIn(page, 'senior@example.test');
+  await expect(page.getByRole('group', { name: 'Chart type' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Bar' })).toBeVisible();
+  await page.getByRole('link', { name: 'Column' }).click();
+  await expect(page).toHaveURL(/chart=column/);
+  await expect(
+    page.getByRole('img', { name: 'This period compared with the previous period' }),
+  ).toBeVisible();
+
+  await page.getByRole('link', { name: 'Pie' }).click();
+  await expect(page).toHaveURL(/chart=pie/);
+  await expect(page.getByRole('img', { name: 'Expense total LKR' })).toBeVisible();
+  await expect(page.getByText('Expenses with invoice LKR: 1000.00 (21%)')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Show report' }).click();
+  await expect(page).toHaveURL(/chart=pie/);
+  await expect(page.getByRole('img', { name: 'Expense total LKR' })).toBeVisible();
+
+  await page
+    .getByRole('navigation', { name: 'Reports' })
+    .getByRole('link', { name: 'Vehicles' })
+    .click();
+  await expect(page).toHaveURL(/chart=pie/);
+  await expect(page.getByRole('heading', { name: 'Vehicle reports' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Expense total LKR' })).toBeVisible();
+
+  await page
+    .getByRole('navigation', { name: 'Reports' })
+    .getByRole('link', { name: 'Fuel use' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Fuel use report' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Pie' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Bar' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Column' })).toBeVisible();
+});
+
 test('a transport manager can open every report', async ({ page }) => {
   await signIn(page, 'manager@example.test');
   await (await revealStaffNav(page)).getByRole('link', { name: 'Reports' }).click();

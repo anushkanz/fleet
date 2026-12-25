@@ -9,6 +9,7 @@ export async function ReportFilters({
   vehicle,
   group,
   driver,
+  chart,
   hideVehicle = false,
 }: {
   action: string;
@@ -17,11 +18,15 @@ export async function ReportFilters({
   vehicle?: string;
   group?: string;
   driver?: string;
+  chart?: string;
   hideVehicle?: boolean;
 }) {
   const t = await getTranslator();
   return (
     <form action={action} method="get" className="grid max-w-xl gap-4">
+      {(chart === 'column' || chart === 'pie') && (
+        <input type="hidden" name="chart" value={chart} />
+      )}
       <Field label={t('From')} name="from" type="date" defaultValue={period.from} required />
       <Field label={t('To')} name="to" type="date" defaultValue={period.to} required />
       {!hideVehicle && (

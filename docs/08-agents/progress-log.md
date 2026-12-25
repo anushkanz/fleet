@@ -61,3 +61,4 @@ One line per merged issue.
 | 2026-12-26 | #47 | Incidents with files, fine and claim status, fine expenses, vehicle page and driver report |
 | 2026-12-26 | #129 | Translations search and pages so a language change stays fast |
 | 2026-12-26 | #132 | Staff shell grouped menu, collapsible sidebar and account settings |
+| 2026-12-26 | #133 | Report screens can show bars, columns or a pie |

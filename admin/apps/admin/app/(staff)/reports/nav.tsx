@@ -20,7 +20,7 @@ export async function ReportNav({
 }: {
   current: string;
   period: ReportPeriod;
-  filters: { vehicle?: string; group?: string; driver?: string };
+  filters: { vehicle?: string; group?: string; driver?: string; chart?: string };
 }) {
   const t = await getTranslator();
   const query = reportQuery(period, filters);

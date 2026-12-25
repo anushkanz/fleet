@@ -30,6 +30,7 @@ export default async function VehicleReportPage({
   const filters = {
     group: search.group,
     driver: search.driver,
+    chart: search.chart,
   };
 
   let lookups;
@@ -68,6 +69,7 @@ export default async function VehicleReportPage({
         lookups={lookups}
         group={search.group}
         driver={search.driver}
+        chart={search.chart}
         hideVehicle
       />
       {'error' in loaded ? (
@@ -81,6 +83,7 @@ export default async function VehicleReportPage({
           period={period}
           filters={filters}
           open={search.open}
+          chart={search.chart}
         />
       )}
       <ReportExportPanel

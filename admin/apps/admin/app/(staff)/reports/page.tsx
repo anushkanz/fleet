@@ -27,6 +27,7 @@ export default async function ReportsPage({
     vehicle: search.vehicle,
     group: search.group,
     driver: search.driver,
+    chart: search.chart,
   };
   const [lookups, loaded, exports] = await Promise.all([
     loadLookups(),
@@ -50,6 +51,7 @@ export default async function ReportsPage({
         vehicle={search.vehicle}
         group={search.group}
         driver={search.driver}
+        chart={search.chart}
       />
       {'error' in loaded ? (
         <Notice look="danger">{loaded.error}</Notice>
@@ -62,6 +64,7 @@ export default async function ReportsPage({
           period={period}
           filters={filters}
           open={search.open}
+          chart={search.chart}
         />
       )}
       <ReportExportPanel

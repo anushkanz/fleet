@@ -3,7 +3,13 @@ import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
 import { documentTypeLabel } from '@/lib/documents';
 import { canOpen } from '@/lib/menu';
-import { periodFromSearch, type RenewalsReport, type ReportSearch } from '@/lib/reports';
+import {
+  periodFromSearch,
+  reportQuery,
+  type RenewalsReport,
+  type ReportSearch,
+} from '@/lib/reports';
+import { comparisonPie } from '@/lib/report-charts';
 import { readUser } from '@/lib/session';
 import { ScreenHeading } from '../../../screen-heading';
 import { ReportChart } from '../chart';
@@ -28,12 +34,39 @@ export default async function RenewalsReportsPage({
     vehicle: search.vehicle,
     group: search.group,
     driver: search.driver,
+    chart: search.chart,
   };
   const [lookups, loaded, exports] = await Promise.all([
     loadLookups(),
     loadReport<RenewalsReport>('/reports/renewals', search),
     loadExports(),
   ]);
+  const renewalRows =
+    'error' in loaded
+      ? []
+      : [
+          {
+            label: t('Due in 7 days'),
+            current: loaded.report.current.expiring_7,
+            previous: 0,
+            currentLabel: String(loaded.report.current.expiring_7),
+            previousLabel: '0',
+          },
+          {
+            label: t('Due in 14 days'),
+            current: loaded.report.current.expiring_14,
+            previous: 0,
+            currentLabel: String(loaded.report.current.expiring_14),
+            previousLabel: '0',
+          },
+          {
+            label: t('Due in 30 days'),
+            current: loaded.report.current.expiring_30,
+            previous: 0,
+            currentLabel: String(loaded.report.current.expiring_30),
+            previousLabel: '0',
+          },
+        ];
 
   return (
     <main className="grid min-w-0 gap-6">
@@ -51,6 +84,7 @@ export default async function RenewalsReportsPage({
         vehicle={search.vehicle}
         group={search.group}
         driver={search.driver}
+        chart={search.chart}
       />
       {'error' in loaded ? (
         <Notice look="danger">{loaded.error}</Notice>
@@ -61,29 +95,11 @@ export default async function RenewalsReportsPage({
           </p>
           <ReportChart
             title={t('Documents due')}
-            rows={[
-              {
-                label: t('Due in 7 days'),
-                current: loaded.report.current.expiring_7,
-                previous: 0,
-                currentLabel: String(loaded.report.current.expiring_7),
-                previousLabel: '0',
-              },
-              {
-                label: t('Due in 14 days'),
-                current: loaded.report.current.expiring_14,
-                previous: 0,
-                currentLabel: String(loaded.report.current.expiring_14),
-                previousLabel: '0',
-              },
-              {
-                label: t('Due in 30 days'),
-                current: loaded.report.current.expiring_30,
-                previous: 0,
-                currentLabel: String(loaded.report.current.expiring_30),
-                previousLabel: '0',
-              },
-            ]}
+            rows={renewalRows}
+            pies={[comparisonPie(t('Documents due'), renewalRows)]}
+            chart={search.chart}
+            path="/reports/renewals"
+            query={reportQuery(period, filters)}
           />
           <section className="grid gap-3">
             <h2 className="text-lg font-medium">{t('Documents')}</h2>

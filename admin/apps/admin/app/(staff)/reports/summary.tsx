@@ -1,5 +1,6 @@
 import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
+import { summaryInvoicePie } from '@/lib/report-charts';
 import {
   chartValue,
   formatFigure,
@@ -21,18 +22,20 @@ export async function SummaryReportView({
   period,
   filters,
   open,
+  chart,
 }: {
   report: SummaryReport;
   lookups: ReportLookups;
   role: StaffRole;
   path: string;
   period: ReportPeriod;
-  filters: { vehicle?: string; group?: string; driver?: string };
+  filters: { vehicle?: string; group?: string; driver?: string; chart?: string };
   open?: string;
+  chart?: string;
 }) {
   const t = await getTranslator();
   const href = (nextOpen: string) =>
-    `${path}?${reportQuery(period, { ...filters, open: nextOpen })}`;
+    `${path}?${reportQuery(period, { ...filters, open: nextOpen, chart })}`;
   const withInvoice = report.entries.expenses.filter((expense) => !expense.invoice_missing);
   const withoutInvoice = report.entries.expenses.filter((expense) => expense.invoice_missing);
 
@@ -49,6 +52,10 @@ export async function SummaryReportView({
             currentLabel: formatFigure(row.kind, report.current[row.key]),
             previousLabel: formatFigure(row.kind, report.previous[row.key]),
           }))}
+        pies={[summaryInvoicePie(report.current)]}
+        chart={chart}
+        path={path}
+        query={reportQuery(period, { ...filters, open })}
       />
       <section className="grid gap-3">
         <h2 className="text-lg font-medium">{t('Figures')}</h2>

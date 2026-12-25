@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Reports: each report screen can show its figures as bars, columns or a pie. The pie uses rows that share a unit. Fuel use keeps bars and columns. Excel and PDF keep the comparison bars.
 - Staff shell: the signed-in menu is grouped with icons, can collapse on a desktop or open as a phone overlay, and the account menu holds Account settings, language and Sign out.
 - Translations: the review screen searches and pages through every catalogue key, so a language change does not wait on the full list (#129).
 - Accidents, claims and fines: a transport manager and a clerk can record an incident with date, vehicle, driver, place, description, police station details and files. An incident can have a fine, a claim, both, or neither. A fine starts as Open and can be paid or moved to court appearance needed; after court it can be paid or closed without payment with details. A claim starts as Open, then claimed, then got paid, and can be refused only after claimed. A fine creates an expense of 0 in category Fine, with supplier Police, Court or another party, then updates that expense when the fine is paid or closed. Incidents show on the vehicle and on the driver report. Records are cancelled with a reason and never deleted (#47).
