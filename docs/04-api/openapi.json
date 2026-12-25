@@ -7772,6 +7772,113 @@
                 }
             }
         },
+        "/reminders": {
+            "get": {
+                "operationId": "reminder.show",
+                "tags": [
+                    "Reminder"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "reminders": {
+                                            "type": "object",
+                                            "properties": {
+                                                "documents": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "vehicle": {
+                                                                "type": "string"
+                                                            },
+                                                            "type": {
+                                                                "type": "string"
+                                                            },
+                                                            "expires_on": {
+                                                                "type": "string"
+                                                            },
+                                                            "days": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "vehicle",
+                                                            "type",
+                                                            "expires_on",
+                                                            "days"
+                                                        ]
+                                                    }
+                                                },
+                                                "licences": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "driver": {
+                                                                "type": "string"
+                                                            },
+                                                            "expires_on": {
+                                                                "type": "string"
+                                                            },
+                                                            "days": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "driver",
+                                                            "expires_on",
+                                                            "days"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "documents",
+                                                "licences"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "reminders"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/repairs": {
             "get": {
                 "operationId": "repair.index",

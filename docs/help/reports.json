@@ -3,5 +3,5 @@
   "title": "Reports",
   "summary": "Reports for a senior manager.",
   "screens": ["/reports"],
-  "body": "This screen is being built. A senior manager will use it to view and export reports."
+  "body": "A senior manager starts on Reports after sign-in. This screen is being built. A senior manager will use it to view and export reports."
 }

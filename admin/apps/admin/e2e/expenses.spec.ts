@@ -13,7 +13,9 @@ async function signIn(
     await page.getByLabel('Two-step code').fill('123456');
     await page.getByRole('button', { name: 'Continue' }).click();
   }
-  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: email === 'senior@example.test' ? 'Reports' : 'Home' }),
+  ).toBeVisible();
 }
 
 async function createVehicle(page: import('@playwright/test').Page, registration: string) {

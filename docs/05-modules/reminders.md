@@ -2,6 +2,10 @@
 
 Daily email for missing invoices, and for documents and licences at 30, 14 and 7 days.
 
+| Method | Path | Who | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/reminders` | `documents.manage` | List current documents and driver licences at 30, 14 and 7 days |
+
 - `php artisan fleet:send-daily-email` is the daily check. The scheduler runs it every minute.
 - The check uses Asia/Colombo. It sends only when the current time matches the daily email time in Settings.
 - If the daily email time has not been saved, the check skips sending.
@@ -10,4 +14,4 @@ Daily email for missing invoices, and for documents and licences at 30, 14 and 7
 - Current vehicle documents and driver licences are listed when expiry is 30, 14 or 7 days away. Cancelled vehicles, cancelled documents and cancelled drivers are left out.
 - The email does not use the reminder days in Settings.
 - The send is a queued job with three tries. A job that still fails is listed on the failed job routes, and an administrator can retry it.
-- There is no reminders screen. The home page in a later issue will show the same reminders.
+- The staff app Home screen reads these document and licence reminders for a transport manager.

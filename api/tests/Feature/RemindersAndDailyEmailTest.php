@@ -299,6 +299,48 @@ it('retries a failed daily email and shows it in the failed job list', function 
         ->and(DB::table('jobs')->count())->toBe(0);
 });
 
+it('lets a transport manager read document and licence reminders', function () {
+    $ready = reminderReady();
+    $file = $this->post('/api/v1/files', ['file' => reminderPdf()], ['Accept' => 'application/json'])->json('file.id');
+    $this->postJson('/api/v1/vehicles/'.$ready['vehicle'].'/documents', [
+        'type' => 'insurance',
+        'number' => 'INS-30',
+        'starts_on' => '2026-01-01',
+        'expires_on' => '2027-01-23',
+        'file' => $file,
+    ])->assertCreated();
+    $this->postJson('/api/v1/drivers', [
+        'name' => 'Nimal Perera',
+        'contact_details' => '077 000 0000',
+        'licence_number' => 'B1234567',
+        'licence_classes' => ['B'],
+        'licence_expiry' => '2026-12-31',
+    ])->assertCreated();
+
+    $this->getJson('/api/v1/reminders')
+        ->assertOk()
+        ->assertJsonPath('reminders.documents.0.type', 'insurance')
+        ->assertJsonPath('reminders.documents.0.days', 30)
+        ->assertJsonPath('reminders.licences.0.driver', 'Nimal Perera')
+        ->assertJsonPath('reminders.licences.0.days', 7);
+});
+
+it('stops every role except the transport manager from reading reminders', function (StaffRole $role) {
+    reminderReady();
+    reminderActor($role);
+
+    $this->getJson('/api/v1/reminders')->assertForbidden();
+})->with([
+    StaffRole::SuperAdmin,
+    StaffRole::Administrator,
+    StaffRole::Clerk,
+    StaffRole::SeniorManager,
+]);
+
+it('asks a signed-out visitor to sign in for reminders', function () {
+    $this->getJson('/api/v1/reminders')->assertUnauthorized();
+});
+
 it('schedules the daily email check every minute', function () {
     $this->artisan('schedule:list')
         ->expectsOutputToContain('fleet:send-daily-email')
