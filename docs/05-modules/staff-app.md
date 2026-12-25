@@ -22,7 +22,7 @@
 | Two-step | `/two-step` | First-time setup or the authenticator code |
 | Forgot password | `/forgot-password` | Ask for a set-password link |
 | Set password | `/set-password` | Set a password from that link |
-| Home | `/` | Signed-in starting page |
+| Home | `/` | Today's jobs, reminders, missing invoices and vehicles under repair |
 | Users | `/users` | List, create, edit, deactivate, reactivate and resend an invitation |
 | Create user | `/users/new` | Invite a user |
 | Edit user | `/users/{id}` | Change a user, or deactivate and reactivate |
@@ -59,6 +59,7 @@
 - Expenses is offered to a transport manager and a clerk. The screen enters an expense and attaches a missing invoice. The expense page shows the invoice beside the entry. A transport manager reviews each expense there. Both the Expenses and Invoices lists can filter records entered and reviewed by the same person.
 - Invoices is offered to a clerk and a senior manager. A clerk enters an invoice with split lines and a file. A senior manager can open invoices.
 - There is no Drivers screen. Drivers stay API-only and are chosen on the job and trip screens.
+- Home shows today's jobs, missing invoices and vehicles under repair for a transport manager and a clerk. A transport manager also sees document and licence reminders at 30, 14 and 7 days. A senior manager starts on Reports.
 - The layout works on a phone and a desktop.
 - File upload uses the shared field in `@fleet/ui`. Later screens attach files through the staff server.
 - Help articles are JSON in `docs/help`, checked against `docs/help/schema.json`. CI fails when an article is invalid or a screen has no article.

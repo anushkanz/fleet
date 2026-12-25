@@ -1,14 +1,132 @@
-import { ScreenHeading } from '../screen-heading';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { staffApi } from '@/lib/api';
+import { documentTypeLabel } from '@/lib/documents';
+import { missingInvoices, type Expense } from '@/lib/expenses';
+import { formatCostLkr } from '@/lib/fuel';
+import { todaysJobs, vehiclesUnderRepair, type Reminders } from '@/lib/home';
+import { colomboToday, formatColombo, type Job } from '@/lib/jobs';
+import { canOpen } from '@/lib/menu';
 import { readUser } from '@/lib/session';
-import { roleLabel } from '@/lib/roles';
+import type { Vehicle } from '@/lib/vehicles';
+import { ScreenHeading } from '../screen-heading';
 
 export default async function HomePage() {
   const user = await readUser();
+  if (!user) redirect('/sign-in');
+  if (user.role === 'senior_manager') redirect('/reports');
+
+  const api = await staffApi();
+  const today = colomboToday();
+  const canReadFleet = user.role === 'transport_manager' || user.role === 'clerk';
+
+  const jobs = canReadFleet ? (await api<{ jobs: Job[] }>('GET', '/jobs')).jobs : [];
+  const expenses = canReadFleet
+    ? (await api<{ expenses: Expense[] }>('GET', '/expenses')).expenses
+    : [];
+  const vehicles = canReadFleet
+    ? (await api<{ vehicles: Vehicle[] }>('GET', '/vehicles')).vehicles
+    : [];
+  const reminders =
+    user.role === 'transport_manager'
+      ? (await api<{ reminders: Reminders }>('GET', '/reminders')).reminders
+      : { documents: [], licences: [] };
+
+  const todayJobs = todaysJobs(jobs, today);
+  const missing = missingInvoices(expenses);
+  const underRepair = vehiclesUnderRepair(vehicles);
 
   return (
-    <main className="grid gap-2">
+    <main className="grid min-w-0 gap-6">
       <ScreenHeading title="Home" screen="/" />
-      <p className="text-muted">{`Signed in as ${user?.name}, ${user ? roleLabel(user.role) : ''}.`}</p>
+      <p className="text-muted">{`Signed in as ${user.name}.`}</p>
+      {canReadFleet ? (
+        <>
+          <section className="grid gap-3">
+            <h2 className="text-lg font-medium">Today&apos;s jobs</h2>
+            {todayJobs.length === 0 ? (
+              <p className="text-muted">No jobs today.</p>
+            ) : (
+              <ul className="grid gap-2">
+                {todayJobs.map((job) => (
+                  <li key={job.id}>
+                    {canOpen(user.role, '/jobs') ? (
+                      <Link href={`/jobs/${job.id}`} className="text-accent underline">
+                        {formatColombo(job.planned_start)} · {job.vehicle.registration_number} ·{' '}
+                        {job.purpose}
+                      </Link>
+                    ) : (
+                      <span>
+                        {formatColombo(job.planned_start)} · {job.vehicle.registration_number} ·{' '}
+                        {job.purpose}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          {user.role === 'transport_manager' ? (
+            <section className="grid gap-3">
+              <h2 className="text-lg font-medium">Reminders</h2>
+              {reminders.documents.length === 0 && reminders.licences.length === 0 ? (
+                <p className="text-muted">No documents or licences at 30, 14 or 7 days.</p>
+              ) : (
+                <ul className="grid gap-2">
+                  {reminders.documents.map((document) => (
+                    <li key={`${document.vehicle}-${document.type}-${document.expires_on}`}>
+                      {document.vehicle} · {documentTypeLabel(document.type)} ·{' '}
+                      {document.expires_on} · {document.days} days
+                    </li>
+                  ))}
+                  {reminders.licences.map((licence) => (
+                    <li key={`${licence.driver}-${licence.expires_on}`}>
+                      {licence.driver} · Licence · {licence.expires_on} · {licence.days} days
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ) : null}
+          <section className="grid gap-3">
+            <h2 className="text-lg font-medium">Missing invoices</h2>
+            {missing.length === 0 ? (
+              <p className="text-muted">No missing invoices.</p>
+            ) : (
+              <ul className="grid gap-2">
+                {missing.map((expense) => (
+                  <li key={expense.id}>
+                    <Link href={`/expenses/${expense.id}`} className="text-accent underline">
+                      {expense.date} · {expense.vehicle.registration_number} · {expense.description}{' '}
+                      · LKR {formatCostLkr(expense.amount)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section className="grid gap-3">
+            <h2 className="text-lg font-medium">Vehicles under repair</h2>
+            {underRepair.length === 0 ? (
+              <p className="text-muted">No vehicles under repair.</p>
+            ) : (
+              <ul className="grid gap-2">
+                {underRepair.map((vehicle) => (
+                  <li key={vehicle.id}>
+                    {canOpen(user.role, '/vehicles') ? (
+                      <Link href={`/vehicles/${vehicle.id}`} className="text-accent underline">
+                        {vehicle.registration_number}
+                      </Link>
+                    ) : (
+                      <span>{vehicle.registration_number}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
+      ) : null}
     </main>
   );
 }

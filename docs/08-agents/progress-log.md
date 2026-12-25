@@ -43,3 +43,4 @@ One line per merged issue.
 | 2026-12-25 | #33 | Expense review and second step |
 | 2026-12-25 | #35 | Repairs and garage bills |
 | 2026-12-25 | #36 | Reminders and the daily email |
+| 2026-12-25 | #37 | Home page |

@@ -4,6 +4,7 @@ import { ApiError } from '@fleet/api-client';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { guestApi, staffApi } from '@/lib/api';
+import { startPath } from '@/lib/home';
 import { isStaffRole } from '@/lib/roles';
 import {
   CHALLENGE_COOKIE,
@@ -58,7 +59,7 @@ export async function signInAction(_prev: string | null, form: FormData): Promis
     const jar = await cookies();
     if (answer.status === 'authenticated') {
       await startSession(answer);
-      redirect('/');
+      redirect(startPath(answer.user?.roles[0] ?? ''));
     }
     if (answer.status === 'two_factor_required' && answer.challenge_token) {
       jar.set(CHALLENGE_COOKIE, answer.challenge_token, { ...sessionCookie, maxAge: 300 });
@@ -110,7 +111,7 @@ export async function twoStepAction(_prev: string | null, form: FormData): Promi
       return 'Start sign-in again.';
     }
     await startSession(answer);
-    redirect('/');
+    redirect(startPath(answer.user?.roles[0] ?? ''));
   } catch (error) {
     if (error instanceof ApiError) return messageFrom(error);
     throw error;

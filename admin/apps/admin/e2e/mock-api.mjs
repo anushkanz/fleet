@@ -248,6 +248,25 @@ function withFuelFigures(fill) {
   return { ...fill, km_per_litre: kmPerLitre, warnings };
 }
 
+function colomboToday() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Colombo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+function daysUntil(expiresOn) {
+  const today = Date.parse(`${colomboToday()}T00:00:00+05:30`);
+  const expiry = Date.parse(`${expiresOn}T00:00:00+05:30`);
+  return Math.round((expiry - today) / 86400000);
+}
+
+function reminderDays(days) {
+  return days === 30 || days === 14 || days === 7;
+}
+
 function expiryStatus(expiresOn) {
   if (expiresOn < '2026-12-24') return 'expired';
   if (expiresOn <= '2026-12-31') return 'expiring_7';
@@ -1292,6 +1311,38 @@ const server = http.createServer(async (req, res) => {
       }
       return json(res, 201, { invoice: created, warnings: [] });
     }
+  }
+
+  if (req.method === 'GET' && path === '/reminders') {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+    if (!canManageVehicles(token)) {
+      return json(res, 403, {
+        message: 'This action is unauthorized.',
+        code: 'forbidden',
+        errors: {},
+      });
+    }
+    const reminderDocuments = documents
+      .filter((document) => document.current && reminderDays(daysUntil(document.expires_on)))
+      .map((document) => {
+        const vehicle = vehicles.find((entry) => entry.id === document.vehicle_id);
+        return {
+          vehicle: vehicle?.registration_number ?? '',
+          type: document.type,
+          expires_on: document.expires_on,
+          days: daysUntil(document.expires_on),
+        };
+      });
+    const licences = drivers
+      .filter((driver) => !driver.cancelled && reminderDays(daysUntil(driver.licence_expiry)))
+      .map((driver) => ({
+        driver: driver.name,
+        expires_on: driver.licence_expiry,
+        days: daysUntil(driver.licence_expiry),
+      }));
+    return json(res, 200, { reminders: { documents: reminderDocuments, licences } });
   }
 
   if (path === '/repairs' || path.startsWith('/repairs/')) {

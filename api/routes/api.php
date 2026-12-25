@@ -20,6 +20,7 @@ use App\Modules\Lists\Http\ListItemController;
 use App\Modules\Lists\Http\SettingsController;
 use App\Modules\Operations\Http\FailedJobController;
 use App\Modules\Operations\Http\HealthController;
+use App\Modules\Reminders\Http\ReminderController;
 use App\Modules\Repairs\Http\RepairController;
 use App\Modules\Trips\Http\TripController;
 use App\Modules\Vehicles\Http\VehicleController;
@@ -93,6 +94,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::patch('expenses/{expense}', [ExpenseController::class, 'update']);
     Route::post('expenses/{expense}/cancel', [ExpenseController::class, 'cancel']);
     Route::post('expenses/{expense}/review', [ExpenseController::class, 'review']);
+    Route::get('reminders', [ReminderController::class, 'show']);
     Route::get('repairs', [RepairController::class, 'index']);
     Route::post('repairs', [RepairController::class, 'store']);
     Route::get('repairs/{repair}', [RepairController::class, 'show']);
