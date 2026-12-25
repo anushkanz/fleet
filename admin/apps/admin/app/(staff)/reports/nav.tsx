@@ -7,6 +7,9 @@ const links = [
   { href: '/reports/groups', label: 'Groups' },
   { href: '/reports/drivers', label: 'Drivers' },
   { href: '/reports/expenses', label: 'Expenses' },
+  { href: '/reports/fuel', label: 'Fuel use' },
+  { href: '/reports/renewals', label: 'Renewals' },
+  { href: '/reports/use', label: 'Vehicle use' },
 ];
 
 export function ReportNav({

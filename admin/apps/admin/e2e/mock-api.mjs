@@ -1869,6 +1869,89 @@ const server = http.createServer(async (req, res) => {
         },
       });
     }
+    if (req.method === 'GET' && path === '/reports/fuel') {
+      const meta = reportPeriodFrom(url);
+      if (meta.error) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { from: ['The from field is required.'] },
+        });
+      }
+      return json(res, 200, {
+        report: {
+          ...meta,
+          current: { unusual_count: 1 },
+          previous: { unusual_count: 0 },
+          fills: [
+            {
+              id: '01JFUELUNUSUAL000000000001',
+              date: '2026-12-14',
+              vehicle: reportVehicle.id,
+              registration_number: reportVehicle.registration_number,
+              litres: '40.00',
+              km_per_litre: '5.00',
+              cancelled: false,
+            },
+          ],
+          separate: { cancelled_fills: [] },
+        },
+      });
+    }
+    if (req.method === 'GET' && path === '/reports/renewals') {
+      const meta = reportPeriodFrom(url);
+      if (meta.error) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { from: ['The from field is required.'] },
+        });
+      }
+      return json(res, 200, {
+        report: {
+          as_of: '2026-12-24',
+          period: meta.period,
+          filters: meta.filters,
+          current: { expiring_7: 1, expiring_14: 0, expiring_30: 0, due_count: 1 },
+          documents: [
+            {
+              id: '01JDOCSOON0000000000000001',
+              registration_number: reportVehicle.registration_number,
+              type: 'insurance',
+              number: 'INS-SOON',
+              expires_on: '2026-12-30',
+              expiry_status: 'expiring_7',
+            },
+          ],
+        },
+      });
+    }
+    if (req.method === 'GET' && path === '/reports/use') {
+      const meta = reportPeriodFrom(url);
+      if (meta.error) {
+        return json(res, 422, {
+          message: 'The given data was invalid.',
+          code: 'validation_failed',
+          errors: { from: ['The from field is required.'] },
+        });
+      }
+      return json(res, 200, {
+        report: {
+          ...meta,
+          current: { used_days: 2, idle_days: 5, under_repair_days: 2 },
+          previous: { used_days: 0, idle_days: 7, under_repair_days: 0 },
+          vehicles: [
+            {
+              id: reportVehicle.id,
+              registration_number: reportVehicle.registration_number,
+              used_days: 2,
+              idle_days: 5,
+              under_repair_days: 2,
+            },
+          ],
+        },
+      });
+    }
     if (req.method === 'GET' && path === '/reports/expenses') {
       const meta = reportPeriodFrom(url);
       if (meta.error) {

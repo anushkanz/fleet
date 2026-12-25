@@ -820,6 +820,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports/fuel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["report.fuel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/renewals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["report.renewals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/use": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["report.use"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reports/exports": {
         parameters: {
             query?: never;
@@ -5271,6 +5319,179 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
         };
     };
+    "report.fuel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        report: {
+                            period: {
+                                from: string;
+                                to: string;
+                            };
+                            previous_period: {
+                                from: string;
+                                to: string;
+                            };
+                            filters: {
+                                vehicle: string | null;
+                                group: string | null;
+                                driver: string | null;
+                            };
+                            current: {
+                                unusual_count: number;
+                            };
+                            previous: {
+                                unusual_count: number;
+                            };
+                            fills: {
+                                id: string | null;
+                                date: string;
+                                vehicle: string | null;
+                                registration_number: string;
+                                litres: string;
+                                cancelled: boolean;
+                                km_per_litre: string | null;
+                            }[];
+                            separate: {
+                                cancelled_fills: {
+                                    id: string | null;
+                                    date: string;
+                                    vehicle: string | null;
+                                    registration_number: string;
+                                    litres: string;
+                                    cancelled: boolean;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "report.renewals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        report: {
+                            as_of: string;
+                            period: {
+                                from: string;
+                                to: string;
+                            };
+                            filters: {
+                                vehicle: string | null;
+                                group: string | null;
+                                driver: string | null;
+                            };
+                            current: {
+                                /** @constant */
+                                expiring_7: 0;
+                                /** @constant */
+                                expiring_14: 0;
+                                /** @constant */
+                                expiring_30: 0;
+                                due_count: number;
+                            };
+                            documents: ({
+                                id: string | null;
+                                vehicle: string | null;
+                                registration_number: string;
+                                /** @enum {string} */
+                                type: "registration" | "insurance" | "revenue_licence" | "emission_test";
+                                number: string;
+                                expires_on: string;
+                                /** @enum {string} */
+                                expiry_status: "ok" | "expiring_30" | "expiring_14" | "expiring_7" | "expired";
+                            } | null)[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "report.use": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        report: {
+                            period: {
+                                from: string;
+                                to: string;
+                            };
+                            previous_period: {
+                                from: string;
+                                to: string;
+                            };
+                            filters: {
+                                vehicle: string | null;
+                                group: string | null;
+                                driver: string | null;
+                            };
+                            current: {
+                                /** @constant */
+                                used_days: 0;
+                                /** @constant */
+                                idle_days: 0;
+                                /** @constant */
+                                under_repair_days: 0;
+                            };
+                            previous: {
+                                /** @constant */
+                                used_days: 0;
+                                /** @constant */
+                                idle_days: 0;
+                                /** @constant */
+                                under_repair_days: 0;
+                            };
+                            vehicles: {
+                                id: string;
+                                registration_number: string;
+                                used_days: number;
+                                idle_days: number;
+                                under_repair_days: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
     "reportExport.index": {
         parameters: {
             query?: never;
@@ -5319,7 +5540,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    report: "fleet" | "vehicles" | "vehicle" | "groups" | "drivers" | "expenses";
+                    report: "fleet" | "vehicles" | "vehicle" | "groups" | "drivers" | "expenses" | "fuel" | "renewals" | "use";
                     /** @enum {string} */
                     format: "pdf" | "xlsx";
                     include_charts: boolean;

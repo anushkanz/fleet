@@ -14,6 +14,7 @@ class ReportExportBuilder
 
     public function __construct(
         private readonly ReportFigures $figures,
+        private readonly ControlReports $control,
     ) {}
 
     /**
@@ -42,6 +43,9 @@ class ReportExportBuilder
             'groups' => $this->groupsExport($this->figures->groups($filters), $this->figures->fleet($filters), $lookups),
             'drivers' => $this->driversExport($this->figures->drivers($filters), $lookups),
             'expenses' => $this->expensesExport($this->figures->expenses($filters), $lookups),
+            'fuel' => $this->fuelExport($this->control->fuel($filters)),
+            'renewals' => $this->renewalsExport($this->control->renewals($filters)),
+            'use' => $this->useExport($this->control->use($filters)),
             default => throw new \InvalidArgumentException('That report cannot be exported.'),
         };
 
@@ -303,6 +307,136 @@ class ReportExportBuilder
                 ['name' => 'Unreviewed expenses', 'headers' => $this->expenseHeaders(), 'rows' => $this->expenseRows($this->items($separate['unreviewed_expenses'] ?? []), $lookups)],
             ],
             $charts,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $report
+     * @return array{0: string, 1: list<array{name: string, headers: list<string>, rows: list<list<string>>}>, 2: list<array{label: string, current: int, previous: int}>}
+     */
+    private function fuelExport(array $report): array
+    {
+        $current = $this->row($report['current']);
+        $previous = $this->row($report['previous']);
+        $separate = $this->row($report['separate']);
+        $rows = [];
+        foreach ($this->items($report['fills']) as $fill) {
+            $rows[] = [
+                (string) $fill['date'],
+                (string) $fill['registration_number'],
+                (string) $fill['litres'],
+                (string) ($fill['km_per_litre'] ?? ''),
+            ];
+        }
+        $cancelled = [];
+        foreach ($this->items($separate['cancelled_fills'] ?? []) as $fill) {
+            $cancelled[] = [
+                (string) $fill['date'],
+                (string) $fill['registration_number'],
+                (string) $fill['litres'],
+            ];
+        }
+
+        return [
+            'Fuel use report',
+            [
+                $this->periodSheet($report),
+                [
+                    'name' => 'Figures',
+                    'headers' => ['Figure', 'This period', 'Previous period'],
+                    'rows' => [['Unusual fills', (string) $current['unusual_count'], (string) $previous['unusual_count']]],
+                ],
+                ['name' => 'Unusual fills', 'headers' => ['Date', 'Vehicle', 'Litres', 'Km per litre'], 'rows' => $rows],
+                ['name' => 'Cancelled fills', 'headers' => ['Date', 'Vehicle', 'Litres'], 'rows' => $cancelled],
+            ],
+            [['label' => 'Unusual fills', 'current' => (int) $current['unusual_count'], 'previous' => (int) $previous['unusual_count']]],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $report
+     * @return array{0: string, 1: list<array{name: string, headers: list<string>, rows: list<list<string>>}>, 2: list<array{label: string, current: int, previous: int}>}
+     */
+    private function renewalsExport(array $report): array
+    {
+        $current = $this->row($report['current']);
+        $rows = [];
+        foreach ($this->items($report['documents']) as $document) {
+            $rows[] = [
+                (string) $document['registration_number'],
+                (string) $document['type'],
+                (string) $document['number'],
+                (string) $document['expires_on'],
+                (string) $document['expiry_status'],
+            ];
+        }
+
+        return [
+            'Renewals due',
+            [
+                [
+                    'name' => 'As of',
+                    'headers' => ['Item', 'Value'],
+                    'rows' => [['As of', (string) $report['as_of']]],
+                ],
+                [
+                    'name' => 'Figures',
+                    'headers' => ['Window', 'Count'],
+                    'rows' => [
+                        ['7 days', (string) $current['expiring_7']],
+                        ['14 days', (string) $current['expiring_14']],
+                        ['30 days', (string) $current['expiring_30']],
+                        ['Due', (string) $current['due_count']],
+                    ],
+                ],
+                ['name' => 'Documents', 'headers' => ['Vehicle', 'Type', 'Number', 'Expires', 'Status'], 'rows' => $rows],
+            ],
+            [
+                ['label' => 'Due in 7 days', 'current' => (int) $current['expiring_7'], 'previous' => 0],
+                ['label' => 'Due in 14 days', 'current' => (int) $current['expiring_14'], 'previous' => 0],
+                ['label' => 'Due in 30 days', 'current' => (int) $current['expiring_30'], 'previous' => 0],
+            ],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $report
+     * @return array{0: string, 1: list<array{name: string, headers: list<string>, rows: list<list<string>>}>, 2: list<array{label: string, current: int, previous: int}>}
+     */
+    private function useExport(array $report): array
+    {
+        $current = $this->row($report['current']);
+        $previous = $this->row($report['previous']);
+        $rows = [];
+        foreach ($this->items($report['vehicles']) as $vehicle) {
+            $rows[] = [
+                (string) $vehicle['registration_number'],
+                (string) $vehicle['used_days'],
+                (string) $vehicle['idle_days'],
+                (string) $vehicle['under_repair_days'],
+            ];
+        }
+
+        return [
+            'Vehicle use report',
+            [
+                $this->periodSheet($report),
+                [
+                    'name' => 'Figures',
+                    'headers' => ['Figure', 'This period', 'Previous period'],
+                    'rows' => [
+                        ['Used days', (string) $current['used_days'], (string) $previous['used_days']],
+                        ['Idle days', (string) $current['idle_days'], (string) $previous['idle_days']],
+                        ['Under repair days', (string) $current['under_repair_days'], (string) $previous['under_repair_days']],
+                    ],
+                ],
+                ['name' => 'Vehicles', 'headers' => ['Vehicle', 'Used days', 'Idle days', 'Under repair days'], 'rows' => $rows],
+            ],
+            [
+                ['label' => 'Used days', 'current' => (int) $current['used_days'], 'previous' => (int) $previous['used_days']],
+                ['label' => 'Idle days', 'current' => (int) $current['idle_days'], 'previous' => (int) $previous['idle_days']],
+                ['label' => 'Under repair days', 'current' => (int) $current['under_repair_days'], 'previous' => (int) $previous['under_repair_days']],
+            ],
         ];
     }
 

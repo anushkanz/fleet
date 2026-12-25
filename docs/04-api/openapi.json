@@ -11607,6 +11607,568 @@
                 }
             }
         },
+        "/reports/fuel": {
+            "get": {
+                "operationId": "report.fuel",
+                "tags": [
+                    "Report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "report": {
+                                            "type": "object",
+                                            "properties": {
+                                                "period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "previous_period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "filters": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "vehicle": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "group": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "driver": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "vehicle",
+                                                        "group",
+                                                        "driver"
+                                                    ]
+                                                },
+                                                "current": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "unusual_count": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "unusual_count"
+                                                    ]
+                                                },
+                                                "previous": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "unusual_count": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "unusual_count"
+                                                    ]
+                                                },
+                                                "fills": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "date": {
+                                                                "type": "string"
+                                                            },
+                                                            "vehicle": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "registration_number": {
+                                                                "type": "string"
+                                                            },
+                                                            "litres": {
+                                                                "type": "string"
+                                                            },
+                                                            "cancelled": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "km_per_litre": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "date",
+                                                            "vehicle",
+                                                            "registration_number",
+                                                            "litres",
+                                                            "cancelled",
+                                                            "km_per_litre"
+                                                        ]
+                                                    }
+                                                },
+                                                "separate": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "cancelled_fills": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "date": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "vehicle": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "registration_number": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "litres": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "cancelled": {
+                                                                        "type": "boolean"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "date",
+                                                                    "vehicle",
+                                                                    "registration_number",
+                                                                    "litres",
+                                                                    "cancelled"
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "cancelled_fills"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "period",
+                                                "previous_period",
+                                                "filters",
+                                                "current",
+                                                "previous",
+                                                "fills",
+                                                "separate"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "report"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/reports/renewals": {
+            "get": {
+                "operationId": "report.renewals",
+                "tags": [
+                    "Report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "report": {
+                                            "type": "object",
+                                            "properties": {
+                                                "as_of": {
+                                                    "type": "string"
+                                                },
+                                                "period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "filters": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "vehicle": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "group": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "driver": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "vehicle",
+                                                        "group",
+                                                        "driver"
+                                                    ]
+                                                },
+                                                "current": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "expiring_7": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "expiring_14": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "expiring_30": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "due_count": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "expiring_7",
+                                                        "expiring_14",
+                                                        "expiring_30",
+                                                        "due_count"
+                                                    ]
+                                                },
+                                                "documents": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "vehicle": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "registration_number": {
+                                                                "type": "string"
+                                                            },
+                                                            "type": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "registration",
+                                                                    "insurance",
+                                                                    "revenue_licence",
+                                                                    "emission_test"
+                                                                ]
+                                                            },
+                                                            "number": {
+                                                                "type": "string"
+                                                            },
+                                                            "expires_on": {
+                                                                "type": "string"
+                                                            },
+                                                            "expiry_status": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "ok",
+                                                                    "expiring_30",
+                                                                    "expiring_14",
+                                                                    "expiring_7",
+                                                                    "expired"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "vehicle",
+                                                            "registration_number",
+                                                            "type",
+                                                            "number",
+                                                            "expires_on",
+                                                            "expiry_status"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "as_of",
+                                                "period",
+                                                "filters",
+                                                "current",
+                                                "documents"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "report"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/reports/use": {
+            "get": {
+                "operationId": "report.use",
+                "tags": [
+                    "Report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "report": {
+                                            "type": "object",
+                                            "properties": {
+                                                "period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "previous_period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "filters": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "vehicle": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "group": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "driver": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "vehicle",
+                                                        "group",
+                                                        "driver"
+                                                    ]
+                                                },
+                                                "current": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "used_days": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "idle_days": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "under_repair_days": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "used_days",
+                                                        "idle_days",
+                                                        "under_repair_days"
+                                                    ]
+                                                },
+                                                "previous": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "used_days": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "idle_days": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "under_repair_days": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "used_days",
+                                                        "idle_days",
+                                                        "under_repair_days"
+                                                    ]
+                                                },
+                                                "vehicles": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "registration_number": {
+                                                                "type": "string"
+                                                            },
+                                                            "used_days": {
+                                                                "type": "integer"
+                                                            },
+                                                            "idle_days": {
+                                                                "type": "integer"
+                                                            },
+                                                            "under_repair_days": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "registration_number",
+                                                            "used_days",
+                                                            "idle_days",
+                                                            "under_repair_days"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "period",
+                                                "previous_period",
+                                                "filters",
+                                                "current",
+                                                "previous",
+                                                "vehicles"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "report"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/reports/exports": {
             "get": {
                 "operationId": "reportExport.index",
@@ -11741,7 +12303,10 @@
                                             "vehicle",
                                             "groups",
                                             "drivers",
-                                            "expenses"
+                                            "expenses",
+                                            "fuel",
+                                            "renewals",
+                                            "use"
                                         ]
                                     },
                                     "format": {

@@ -78,6 +78,29 @@ test('a transport manager can open every report', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Expense reports' })).toBeVisible();
   await page.getByRole('link', { name: 'Expense total LKR: 4750.50' }).click();
   await expect(page.getByRole('heading', { name: 'Expenses behind the total' })).toBeVisible();
+
+  await page
+    .getByRole('navigation', { name: 'Reports' })
+    .getByRole('link', { name: 'Fuel use' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Fuel use report' })).toBeVisible();
+  await expect(page.getByText('2026-12-14 · WP CAB-1234 · 40.00 L · 5.00 km/L')).toBeVisible();
+
+  await page
+    .getByRole('navigation', { name: 'Reports' })
+    .getByRole('link', { name: 'Renewals' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Renewals due' })).toBeVisible();
+  await expect(
+    page.getByText('WP CAB-1234 · insurance · INS-SOON · expires 2026-12-30'),
+  ).toBeVisible();
+
+  await page
+    .getByRole('navigation', { name: 'Reports' })
+    .getByRole('link', { name: 'Vehicle use' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Vehicle use report' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'WP CAB-1234' })).toBeVisible();
 });
 
 test('a senior manager can export a report and download the file', async ({ page }) => {
