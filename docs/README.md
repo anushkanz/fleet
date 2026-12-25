@@ -19,6 +19,7 @@
 | [05-modules/fuel](05-modules/fuel.md) | Fuel fills and km per litre |
 | [05-modules/expenses](05-modules/expenses.md) | Invoices and expenses |
 | [05-modules/months](05-modules/months.md) | Month close |
+| [05-modules/reports](05-modules/reports.md) | Report figures |
 | [05-modules/imports](05-modules/imports.md) | Spreadsheet import |
 | [05-modules/staff-app](05-modules/staff-app.md) | Staff app |
 | [05-modules/help](05-modules/help.md) | Help articles and the help screens |

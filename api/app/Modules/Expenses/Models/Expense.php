@@ -108,6 +108,16 @@ class Expense extends Model
             && $this->second_reviewed_at === null;
     }
 
+    public function isFullyReviewed(): bool
+    {
+        return ! $this->isCancelled() && $this->isReviewed() && ! $this->needsSecondReview();
+    }
+
+    public function isUnreviewed(): bool
+    {
+        return ! $this->isCancelled() && ! $this->isFullyReviewed();
+    }
+
     public function samePersonEnteredAndReviewed(): bool
     {
         if ($this->entered_by_user_id === null) {

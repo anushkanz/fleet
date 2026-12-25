@@ -46,3 +46,4 @@ One line per merged issue.
 | 2026-12-25 | #37 | Home page |
 | 2026-12-25 | #34 | Month close for trips, fuel, invoices and expenses |
 | 2026-12-25 | #41 | Encrypted daily backups, restore script and logged restore test |
+| 2026-12-25 | #38 | Report figures API for fleet, vehicle, group, driver and expense reports |

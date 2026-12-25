@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Report figures: a senior manager and a transport manager can read fleet, vehicle, group, driver and expense reports for any Asia/Colombo period, compared with the previous period. Totals count fuel once from the linked expense, show fill cost and price per litre separately, and keep cancelled records and unreviewed expenses out of the main totals (#38).
 - Backups: at 02:00 Asia/Colombo the system writes an encrypted backup of the database and uploaded files, keeps copies for 30 days, and a system administrator can restore. A restore test is logged. Live R2 waits until deploy is enabled (#41).
 - Month close: a transport manager closes a calendar month in Asia/Colombo after every expense in that month is reviewed. The close covers expenses, invoices, trips and fuel. Later changes need a reason, are listed for senior managers, and the transport manager can reopen the month (#34).
 - Home page: a transport manager and a clerk see today's jobs, missing invoices and vehicles under repair; a transport manager also sees document and licence reminders; a senior manager starts on Reports (#37).

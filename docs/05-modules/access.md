@@ -6,7 +6,7 @@ Roles, permissions and staff sign-in. Staff app sign-in screens are in [staff-ap
 | --- | --- |
 | Super admin | Everything an administrator has, plus `administrators.manage` |
 | Administrator | `users.manage`, `permissions.manage`, `lists.manage`, `settings.manage` |
-| Transport manager | Vehicles (`vehicles.manage`), drivers (`drivers.manage`), jobs, trips, fuel, repairs, documents, expenses, closing months, and `expenses.review` |
+| Transport manager | Vehicles (`vehicles.manage`), drivers (`drivers.manage`), jobs, trips, fuel, repairs, documents, expenses, closing months, `expenses.review`, and viewing reports |
 | Clerk | Enter trips, fuel, expenses, invoices and repairs |
 | Senior manager | View and export reports, open invoices, see the history |
 
