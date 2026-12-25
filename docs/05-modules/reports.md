@@ -9,7 +9,7 @@ Report figures, screens and exports for a senior manager and a transport manager
 | `GET` | `/api/v1/reports/vehicles` | `reports.view` | The same figures for each vehicle |
 | `GET` | `/api/v1/reports/vehicles/{id}` | `reports.view` | The same figures for one vehicle |
 | `GET` | `/api/v1/reports/groups` | `reports.view` | The same figures for each vehicle group |
-| `GET` | `/api/v1/reports/drivers` | `reports.view` | Trip count and kilometres for each driver |
+| `GET` | `/api/v1/reports/drivers` | `reports.view` | Trip count and kilometres for each driver, with that driver's fines and incidents |
 | `GET` | `/api/v1/reports/expenses` | `reports.view` | Expense totals by category |
 | `GET` | `/api/v1/reports/fuel` | `reports.view` | Unusual fuel use in the period |
 | `GET` | `/api/v1/reports/renewals` | `reports.view` | Current documents due in 30, 14 or 7 days |

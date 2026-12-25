@@ -21,6 +21,7 @@
 | [05-modules/fuel](05-modules/fuel.md) | Fuel fills and km per litre |
 | [05-modules/services](05-modules/services.md) | Service plans and service records |
 | [05-modules/parts](05-modules/parts.md) | Tyres and batteries |
+| [05-modules/incidents](05-modules/incidents.md) | Accidents, claims and fines |
 | [05-modules/expenses](05-modules/expenses.md) | Invoices and expenses |
 | [05-modules/months](05-modules/months.md) | Month close |
 | [05-modules/reports](05-modules/reports.md) | Report figures and screens |

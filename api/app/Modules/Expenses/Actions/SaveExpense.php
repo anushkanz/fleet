@@ -94,6 +94,10 @@ class SaveExpense
                 throw new ConflictHttpException('Cancel the invoice to cancel an expense that belongs to it.');
             }
 
+            if ($recordHistory && $expense->incident_fine_id !== null) {
+                throw new ConflictHttpException('Cancel the incident to cancel a fine expense.');
+            }
+
             $old = $this->snapshot($expense);
             $expense->forceFill([
                 'cancelled_at' => now(),

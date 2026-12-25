@@ -404,6 +404,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["incident.index"];
+        put?: never;
+        post: operations["incident.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidents/{incident}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["incident.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["incident.update"];
+        trace?: never;
+    };
+    "/incidents/{incident}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["incident.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidents/{incident}/fine/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["incident.payFine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidents/{incident}/fine/court": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["incident.courtFine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidents/{incident}/fine/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["incident.closeFine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidents/{incident}/claim/claimed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["incident.claimClaimed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidents/{incident}/claim/paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["incident.claimPaid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidents/{incident}/claim/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["incident.claimRefused"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/invoices": {
         parameters: {
             query?: never;
@@ -3507,6 +3651,961 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "incident.index": {
+        parameters: {
+            query?: {
+                vehicle?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        incidents: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            place: string;
+                            description: string;
+                            police_station: string;
+                            files: {
+                                id: string | null;
+                                original_name: string;
+                            }[];
+                            fine: {
+                                amount: number;
+                                /** @enum {string} */
+                                issued_by: "police" | "court" | "other";
+                                supplier: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                photo: {
+                                    id: string | null;
+                                    original_name: string;
+                                };
+                                /** @enum {string} */
+                                status: "open" | "paid" | "court_appearance_needed" | "closed_without_payment";
+                                close_details: string | null;
+                                expense: {
+                                    id: string | null;
+                                    amount: number;
+                                    cancelled: boolean;
+                                } | null;
+                            } | null;
+                            claim: {
+                                /** @enum {string} */
+                                status: "open" | "claimed" | "got_paid" | "refused";
+                            } | null;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        }[] | string;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "incident.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        incident: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            place: string;
+                            description: string;
+                            police_station: string;
+                            files: {
+                                id: string | null;
+                                original_name: string;
+                            }[];
+                            fine: {
+                                amount: number;
+                                /** @enum {string} */
+                                issued_by: "police" | "court" | "other";
+                                supplier: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                photo: {
+                                    id: string | null;
+                                    original_name: string;
+                                };
+                                /** @enum {string} */
+                                status: "open" | "paid" | "court_appearance_needed" | "closed_without_payment";
+                                close_details: string | null;
+                                expense: {
+                                    id: string | null;
+                                    amount: number;
+                                    cancelled: boolean;
+                                } | null;
+                            } | null;
+                            claim: {
+                                /** @enum {string} */
+                                status: "open" | "claimed" | "got_paid" | "refused";
+                            } | null;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "incident.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The incident ulid */
+                incident: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        incident: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            place: string;
+                            description: string;
+                            police_station: string;
+                            files: {
+                                id: string | null;
+                                original_name: string;
+                            }[];
+                            fine: {
+                                amount: number;
+                                /** @enum {string} */
+                                issued_by: "police" | "court" | "other";
+                                supplier: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                photo: {
+                                    id: string | null;
+                                    original_name: string;
+                                };
+                                /** @enum {string} */
+                                status: "open" | "paid" | "court_appearance_needed" | "closed_without_payment";
+                                close_details: string | null;
+                                expense: {
+                                    id: string | null;
+                                    amount: number;
+                                    cancelled: boolean;
+                                } | null;
+                            } | null;
+                            claim: {
+                                /** @enum {string} */
+                                status: "open" | "claimed" | "got_paid" | "refused";
+                            } | null;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "incident.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The incident ulid */
+                incident: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        incident: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            place: string;
+                            description: string;
+                            police_station: string;
+                            files: {
+                                id: string | null;
+                                original_name: string;
+                            }[];
+                            fine: {
+                                amount: number;
+                                /** @enum {string} */
+                                issued_by: "police" | "court" | "other";
+                                supplier: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                photo: {
+                                    id: string | null;
+                                    original_name: string;
+                                };
+                                /** @enum {string} */
+                                status: "open" | "paid" | "court_appearance_needed" | "closed_without_payment";
+                                close_details: string | null;
+                                expense: {
+                                    id: string | null;
+                                    amount: number;
+                                    cancelled: boolean;
+                                } | null;
+                            } | null;
+                            claim: {
+                                /** @enum {string} */
+                                status: "open" | "claimed" | "got_paid" | "refused";
+                            } | null;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "incident.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The incident ulid */
+                incident: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        incident: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            place: string;
+                            description: string;
+                            police_station: string;
+                            files: {
+                                id: string | null;
+                                original_name: string;
+                            }[];
+                            fine: {
+                                amount: number;
+                                /** @enum {string} */
+                                issued_by: "police" | "court" | "other";
+                                supplier: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                photo: {
+                                    id: string | null;
+                                    original_name: string;
+                                };
+                                /** @enum {string} */
+                                status: "open" | "paid" | "court_appearance_needed" | "closed_without_payment";
+                                close_details: string | null;
+                                expense: {
+                                    id: string | null;
+                                    amount: number;
+                                    cancelled: boolean;
+                                } | null;
+                            } | null;
+                            claim: {
+                                /** @enum {string} */
+                                status: "open" | "claimed" | "got_paid" | "refused";
+                            } | null;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "incident.payFine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The incident ulid */
+                incident: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        incident: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            place: string;
+                            description: string;
+                            police_station: string;
+                            files: {
+                                id: string | null;
+                                original_name: string;
+                            }[];
+                            fine: {
+                                amount: number;
+                                /** @enum {string} */
+                                issued_by: "police" | "court" | "other";
+                                supplier: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                photo: {
+                                    id: string | null;
+                                    original_name: string;
+                                };
+                                /** @enum {string} */
+                                status: "open" | "paid" | "court_appearance_needed" | "closed_without_payment";
+                                close_details: string | null;
+                                expense: {
+                                    id: string | null;
+                                    amount: number;
+                                    cancelled: boolean;
+                                } | null;
+                            } | null;
+                            claim: {
+                                /** @enum {string} */
+                                status: "open" | "claimed" | "got_paid" | "refused";
+                            } | null;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "incident.courtFine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The incident ulid */
+                incident: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        incident: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            place: string;
+                            description: string;
+                            police_station: string;
+                            files: {
+                                id: string | null;
+                                original_name: string;
+                            }[];
+                            fine: {
+                                amount: number;
+                                /** @enum {string} */
+                                issued_by: "police" | "court" | "other";
+                                supplier: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                photo: {
+                                    id: string | null;
+                                    original_name: string;
+                                };
+                                /** @enum {string} */
+                                status: "open" | "paid" | "court_appearance_needed" | "closed_without_payment";
+                                close_details: string | null;
+                                expense: {
+                                    id: string | null;
+                                    amount: number;
+                                    cancelled: boolean;
+                                } | null;
+                            } | null;
+                            claim: {
+                                /** @enum {string} */
+                                status: "open" | "claimed" | "got_paid" | "refused";
+                            } | null;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "incident.closeFine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The incident ulid */
+                incident: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    details: string;
+                    reason?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        incident: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            place: string;
+                            description: string;
+                            police_station: string;
+                            files: {
+                                id: string | null;
+                                original_name: string;
+                            }[];
+                            fine: {
+                                amount: number;
+                                /** @enum {string} */
+                                issued_by: "police" | "court" | "other";
+                                supplier: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                photo: {
+                                    id: string | null;
+                                    original_name: string;
+                                };
+                                /** @enum {string} */
+                                status: "open" | "paid" | "court_appearance_needed" | "closed_without_payment";
+                                close_details: string | null;
+                                expense: {
+                                    id: string | null;
+                                    amount: number;
+                                    cancelled: boolean;
+                                } | null;
+                            } | null;
+                            claim: {
+                                /** @enum {string} */
+                                status: "open" | "claimed" | "got_paid" | "refused";
+                            } | null;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "incident.claimClaimed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The incident ulid */
+                incident: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        incident: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            place: string;
+                            description: string;
+                            police_station: string;
+                            files: {
+                                id: string | null;
+                                original_name: string;
+                            }[];
+                            fine: {
+                                amount: number;
+                                /** @enum {string} */
+                                issued_by: "police" | "court" | "other";
+                                supplier: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                photo: {
+                                    id: string | null;
+                                    original_name: string;
+                                };
+                                /** @enum {string} */
+                                status: "open" | "paid" | "court_appearance_needed" | "closed_without_payment";
+                                close_details: string | null;
+                                expense: {
+                                    id: string | null;
+                                    amount: number;
+                                    cancelled: boolean;
+                                } | null;
+                            } | null;
+                            claim: {
+                                /** @enum {string} */
+                                status: "open" | "claimed" | "got_paid" | "refused";
+                            } | null;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "incident.claimPaid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The incident ulid */
+                incident: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        incident: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            place: string;
+                            description: string;
+                            police_station: string;
+                            files: {
+                                id: string | null;
+                                original_name: string;
+                            }[];
+                            fine: {
+                                amount: number;
+                                /** @enum {string} */
+                                issued_by: "police" | "court" | "other";
+                                supplier: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                photo: {
+                                    id: string | null;
+                                    original_name: string;
+                                };
+                                /** @enum {string} */
+                                status: "open" | "paid" | "court_appearance_needed" | "closed_without_payment";
+                                close_details: string | null;
+                                expense: {
+                                    id: string | null;
+                                    amount: number;
+                                    cancelled: boolean;
+                                } | null;
+                            } | null;
+                            claim: {
+                                /** @enum {string} */
+                                status: "open" | "claimed" | "got_paid" | "refused";
+                            } | null;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "incident.claimRefused": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The incident ulid */
+                incident: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        incident: {
+                            id: string | null;
+                            date: string;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                            };
+                            driver: {
+                                id: string | null;
+                                name: string;
+                            };
+                            place: string;
+                            description: string;
+                            police_station: string;
+                            files: {
+                                id: string | null;
+                                original_name: string;
+                            }[];
+                            fine: {
+                                amount: number;
+                                /** @enum {string} */
+                                issued_by: "police" | "court" | "other";
+                                supplier: {
+                                    id: string | null;
+                                    name: string;
+                                };
+                                photo: {
+                                    id: string | null;
+                                    original_name: string;
+                                };
+                                /** @enum {string} */
+                                status: "open" | "paid" | "court_appearance_needed" | "closed_without_payment";
+                                close_details: string | null;
+                                expense: {
+                                    id: string | null;
+                                    amount: number;
+                                    cancelled: boolean;
+                                } | null;
+                            } | null;
+                            claim: {
+                                /** @enum {string} */
+                                status: "open" | "claimed" | "got_paid" | "refused";
+                            } | null;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "invoice.index": {
         parameters: {
             query?: never;
@@ -5496,6 +6595,20 @@ export interface operations {
                                         kilometres: number;
                                         cancelled: boolean;
                                     }[];
+                                    incidents: {
+                                        id: string | null;
+                                        date: string;
+                                        vehicle: string | null;
+                                        driver: string | null;
+                                        place: string;
+                                        description: string;
+                                        /** @enum {string|null} */
+                                        fine_status: "open" | "paid" | "court_appearance_needed" | "closed_without_payment" | null;
+                                        fine_amount: number | null;
+                                        /** @enum {string|null} */
+                                        claim_status: "open" | "claimed" | "got_paid" | "refused" | null;
+                                        cancelled: boolean;
+                                    }[];
                                 };
                                 separate: {
                                     cancelled_trips: {
@@ -5504,6 +6617,20 @@ export interface operations {
                                         vehicle: string | null;
                                         driver: string | null;
                                         kilometres: number;
+                                        cancelled: boolean;
+                                    }[];
+                                    cancelled_incidents: {
+                                        id: string | null;
+                                        date: string;
+                                        vehicle: string | null;
+                                        driver: string | null;
+                                        place: string;
+                                        description: string;
+                                        /** @enum {string|null} */
+                                        fine_status: "open" | "paid" | "court_appearance_needed" | "closed_without_payment" | null;
+                                        fine_amount: number | null;
+                                        /** @enum {string|null} */
+                                        claim_status: "open" | "claimed" | "got_paid" | "refused" | null;
                                         cancelled: boolean;
                                     }[];
                                 };

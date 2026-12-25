@@ -58,3 +58,4 @@ One line per merged issue.
 | 2026-12-25 | #51 | Sinhala and Tamil screens, help and emails. Language chosen per user |
 | 2026-12-25 | #44 | Service plans by mileage and date, with warning, grace period and booking block |
 | 2026-12-25 | #45 | Tyres and batteries with life in km and months, replacement history and reminders |
+| 2026-12-26 | #47 | Incidents with files, fine and claim status, fine expenses, vehicle page and driver report |

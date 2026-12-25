@@ -7,6 +7,7 @@ import { staffApi } from '@/lib/api';
 import { documentTypeLabel, expiryLabel, type VehicleDocument } from '@/lib/documents';
 import type { FuelFill } from '@/lib/fuel';
 import { fillsForVehicle } from '@/lib/fuel';
+import { incidentsForVehicle, type Incident } from '@/lib/incidents';
 import type { ListItem } from '@/lib/lists';
 import { canOpen } from '@/lib/menu';
 import { readUser } from '@/lib/session';
@@ -51,14 +52,16 @@ export default async function VehiclePage({
     throw error;
   }
 
-  const [types, groups, fuels, documents, fuel] = await Promise.all([
+  const [types, groups, fuels, documents, fuel, incidentList] = await Promise.all([
     api<{ items: ListItem[] }>('GET', '/lists/vehicle-types'),
     api<{ items: ListItem[] }>('GET', '/lists/vehicle-groups'),
     api<{ items: ListItem[] }>('GET', '/lists/fuel-types'),
     api<{ documents: VehicleDocument[] }>('GET', `/vehicles/${id}/documents`),
     api<{ fuel: FuelFill[] }>('GET', '/fuel'),
+    api<{ incidents: Incident[] }>('GET', `/incidents?vehicle=${vehicle.id}`),
   ]);
   const fills = fillsForVehicle(fuel.fuel, vehicle.id);
+  const incidents = incidentsForVehicle(incidentList.incidents, vehicle.id);
   const currentDocuments = documents.documents.filter((document) => document.current);
   const previousDocuments = documents.documents.filter((document) => !document.current);
 
@@ -169,6 +172,23 @@ export default async function VehiclePage({
           <section className="grid gap-3">
             <h2 className="text-lg font-medium">{t('Fuel fills')}</h2>
             <FuelList fills={fills} empty={'No fuel fills for this vehicle.'} />
+          </section>
+          <section className="grid gap-3">
+            <h2 className="text-lg font-medium">{t('Incidents')}</h2>
+            {incidents.length === 0 ? (
+              <p className="text-muted">{t('No incidents for this vehicle.')}</p>
+            ) : (
+              <ul className="grid gap-2">
+                {incidents.map((incident) => (
+                  <li key={incident.id}>
+                    <Link href={`/incidents/${incident.id}`} className="text-accent underline">
+                      {incident.date} · {incident.driver.name} · {incident.place}
+                    </Link>
+                    {incident.cancelled ? ` · ${t('Cancelled')}` : ''}
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
           {vehicle.cancelled ? (
             <Notice look="warning">

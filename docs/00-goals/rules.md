@@ -101,6 +101,21 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - Fuel records are cancelled with a reason, never deleted.
 - A clerk and a transport manager see the fuel list for a vehicle, with km per litre, on the Fuel screen. A transport manager also sees that list on the vehicle page.
 
+## Incidents
+
+- A transport manager and a clerk can record an incident.
+- An incident records the date, vehicle, who was driving, place, description, police station details and files.
+- An incident can have only a fine, only a claim, both, or neither.
+- A fine starts as Open. From Open it can be paid, or court appearance needed. After court appearance needed it can be paid, or closed without payment with details if the ruling says it does not need to be paid.
+- A claim starts as Open, then claimed, then got paid. A claim can be refused only after it is claimed.
+- A fine needs a photo of the fine. The fine amount is whole cents in LKR.
+- A fine creates an expense with amount 0 before it is paid. When the fine is paid, the expense is updated with the payment. When the fine is closed without payment, the expense is updated to 0, or kept at the current payment value.
+- The expense amount is the fine amount. The expense category is Fine.
+- If the fine is issued by police, the expense supplier is Police. If it is issued by Court, the supplier is Court. It may also be another party.
+- An incident is shown on the vehicle. There is no driver screen. The existing driver report shows each driver's fines and incidents. A transport manager and a senior manager can see that report.
+- Incidents are cancelled with a reason, never deleted.
+- Incident dates are calendar dates in Asia/Colombo.
+
 ## Money
 
 - Every expense needs an invoice. Without one the payment still goes through, but it shows as **Invoice missing** and the transport manager is reminded every day until it is added.
@@ -170,7 +185,7 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - A period is any from-date and to-date in Asia/Colombo. The previous period is the same number of days immediately before that from-date.
 - Reports may be filtered by vehicle, group, driver and period. A driver filter applies to trip figures. Fuel and expense figures use the vehicle, group and period, because a fill and an expense are not tied to a driver.
 - Fleet summary, vehicle and group reports show trip count, kilometres, fuel litres, fuel fill cost, fuel expense amount, fuel price per litre, expense total with invoice, expense total without invoice, the difference, and the same figures for the previous period.
-- A driver report shows trip count and kilometres for each driver.
+- A driver report shows trip count and kilometres for each driver, and each driver's fines and incidents.
 - An expense report shows expense totals by category, with invoice, without invoice, and the difference.
 - Fuel fill cost and the linked expense amount are shown separately. A report total counts the fuel cost once, from the linked expense, never from the fill as well.
 - Fuel price per litre is the fill cost divided by the litres for the fills in that period, in whole cents, rounded half up. When there are no litres, the price is empty.

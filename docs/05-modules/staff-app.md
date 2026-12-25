@@ -44,6 +44,8 @@
 | Service record | `/services/{id}` | Open or cancel a service record |
 | Tyres | `/tyres` | Fit a tyre or battery and list saved items |
 | Tyre or battery | `/tyres/{id}` | Open, replace or cancel a tyre or battery |
+| Incidents | `/incidents` | Record an incident with files, a fine and a claim |
+| Incident | `/incidents/{id}` | Change fine or claim status, or cancel an incident |
 | Expenses | `/expenses` | Enter an expense and attach a missing invoice |
 | Expense | `/expenses/{id}` | Open an expense, see the invoice beside it, and let a transport manager review it |
 | Invoices | `/invoices` | List invoices |
@@ -54,7 +56,7 @@
 | Vehicle reports | `/reports/vehicles` | The same figures for each vehicle |
 | Vehicle report | `/reports/vehicles/{id}` | Figures, graph and entries for one vehicle |
 | Group reports | `/reports/groups` | The same figures for each vehicle group |
-| Driver reports | `/reports/drivers` | Trip count and kilometres for each driver |
+| Driver reports | `/reports/drivers` | Trip count, kilometres, fines and incidents for each driver |
 | Expense reports | `/reports/expenses` | Expense totals by category |
 | Fuel use report | `/reports/fuel` | Unusual fuel use |
 | Renewals due | `/reports/renewals` | Current documents due in 30, 14 or 7 days |
@@ -73,6 +75,7 @@
 - Repairs is offered to a transport manager and a clerk. Opening a repair marks the vehicle under repair. The repair page adds a garage bill, closes the repair, or cancels it.
 - Services is offered to a transport manager and a clerk. The screen sets a default plan by vehicle type, a plan on a vehicle, and records a completed service. After the grace period a vehicle cannot be booked.
 - Tyres is offered to a transport manager and a clerk. The screen fits a tyre or battery with fitted date, mileage, position and life. The item page replaces it or cancels it. Life is km and months, whichever comes first.
+- Incidents is offered to a transport manager and a clerk. The screen records an incident with files. A fine can be paid, moved to court, or closed without payment. A claim can be claimed, then got paid or refused.
 - Expenses is offered to a transport manager and a clerk. The screen enters an expense and attaches a missing invoice. The expense page shows the invoice beside the entry. A transport manager reviews each expense there. Both the Expenses and Invoices lists can filter records entered and reviewed by the same person.
 - Invoices is offered to a clerk and a senior manager. A clerk enters an invoice with split lines and a file. A senior manager can open invoices.
 - Months is offered to a transport manager and a senior manager. A transport manager closes and reopens a month. Both roles see later changes.
