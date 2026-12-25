@@ -14,7 +14,8 @@ class DailyEmailNotification extends Notification
      *     missing_invoices: list<array{date: string, vehicle: string, description: string, amount_cents: int}>,
      *     documents: list<array{vehicle: string, type: string, expires_on: string, days: int}>,
      *     licences: list<array{driver: string, expires_on: string, days: int}>,
-     *     services: list<array{vehicle: string, plan: string, due_on: string, due_mileage: int, status: string}>
+     *     services: list<array{vehicle: string, plan: string, due_on: string, due_mileage: int, status: string}>,
+     *     parts: list<array{vehicle: string, kind: string, position: string, end_on: string, end_mileage: int, status: string}>
      * }  $digest
      */
     public function __construct(public array $digest) {}
@@ -63,6 +64,16 @@ class DailyEmailNotification extends Notification
 
         foreach ($this->digest['services'] as $service) {
             $mail->line($service['vehicle'].' · '.$service['plan'].' · '.$service['due_on'].' · '.$service['due_mileage'].' km · '.$translator->line($user, 'email.daily.service.'.$service['status']));
+        }
+
+        $mail->line($translator->line($user, 'email.daily.parts'));
+
+        if ($this->digest['parts'] === []) {
+            $mail->line($translator->line($user, 'email.daily.none'));
+        }
+
+        foreach ($this->digest['parts'] as $part) {
+            $mail->line($part['vehicle'].' · '.$part['kind'].' · '.$part['position'].' · '.$part['end_on'].' · '.$part['end_mileage'].' km · '.$translator->line($user, 'email.daily.part.'.$part['status']));
         }
 
         return $mail;

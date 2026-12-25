@@ -21,7 +21,8 @@ class SendDailyEmailJob implements ShouldQueue
      *     missing_invoices: list<array{date: string, vehicle: string, description: string, amount_cents: int}>,
      *     documents: list<array{vehicle: string, type: string, expires_on: string, days: int}>,
      *     licences: list<array{driver: string, expires_on: string, days: int}>,
-     *     services: list<array{vehicle: string, plan: string, due_on: string, due_mileage: int, status: string}>
+     *     services: list<array{vehicle: string, plan: string, due_on: string, due_mileage: int, status: string}>,
+     *     parts: list<array{vehicle: string, kind: string, position: string, end_on: string, end_mileage: int, status: string}>
      * }  $digest
      */
     public function __construct(

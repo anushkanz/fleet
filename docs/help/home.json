@@ -3,5 +3,5 @@
   "title": "Home",
   "summary": "Today's jobs, reminders, missing invoices and vehicles under repair.",
   "screens": ["/"],
-  "body": "Home is the starting page after sign-in, except for a senior manager, who starts on Reports.\n\nA transport manager and a clerk see today's jobs, missing invoices and vehicles under repair. A transport manager also sees reminders for documents and licences at 30, 14 and 7 days, and for services in warning, due or overdue. A clerk also sees those services.\n\nOpen a job, expense or vehicle from the list when your role may open that screen. Use the menu for the other screens your role may use."
+  "body": "Home is the starting page after sign-in, except for a senior manager, who starts on Reports.\n\nA transport manager and a clerk see today's jobs, missing invoices and vehicles under repair. A transport manager also sees reminders for documents and licences at 30, 14 and 7 days, for services in warning, due or overdue, and for tyres and batteries near or at the end of life. A clerk also sees those services, tyres and batteries.\n\nOpen a job, expense or vehicle from the list when your role may open that screen. Use the menu for the other screens your role may use."
 }

@@ -1,10 +1,10 @@
 # Reminders
 
-Daily email for missing invoices, documents and licences at 30, 14 and 7 days, and services in warning, due or overdue.
+Daily email for missing invoices, documents and licences at 30, 14 and 7 days, services in warning, due or overdue, and tyres and batteries near or at the end of life.
 
 | Method | Path | Who | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/api/v1/reminders` | `documents.manage`, `services.manage` or `services.enter` | List current documents and driver licences at 30, 14 and 7 days, and services in warning, due or overdue. A clerk sees services only |
+| `GET` | `/api/v1/reminders` | `documents.manage`, `services.manage`, `services.enter`, `parts.manage` or `parts.enter` | List current documents and driver licences at 30, 14 and 7 days, services in warning, due or overdue, and tyres and batteries in warning or due. A clerk sees services and parts only |
 
 - `php artisan fleet:send-daily-email` is the daily check. The scheduler runs it every minute.
 - The check uses Asia/Colombo. It sends only when the current time matches the daily email time in Settings.
@@ -16,4 +16,5 @@ Daily email for missing invoices, documents and licences at 30, 14 and 7 days, a
 - The email does not use the reminder days in Settings.
 - The send is a queued job with three tries. A job that still fails is listed on the failed job routes, and an administrator can retry it.
 - Current service plans are listed when they are in warning, due or overdue. A warning starts 7 days or 1000 km ahead. After the 7 day or 1000 km grace period the service is overdue.
-- The staff app Home screen reads these reminders. A transport manager sees documents, licences and services. A clerk sees services.
+- Current tyres and batteries are listed when they are in warning or due. A reminder appears 7 days or 1000 km before the end of life.
+- The staff app Home screen reads these reminders. A transport manager sees documents, licences, services and parts. A clerk sees services and parts.

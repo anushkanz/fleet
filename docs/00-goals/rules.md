@@ -64,6 +64,16 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - Due, warning and overdue services appear on the daily email, Home and the reminders list.
 - Service plans and service records are cancelled with a reason, never deleted.
 
+## Tyres and batteries
+
+- A tyre or battery records fitted date, mileage, position and life.
+- Position is stored as entered.
+- Life is km and months, whichever comes first.
+- A transport manager and a clerk can enter and replace them.
+- A replaced item is kept as history.
+- A reminder appears 7 days or 1000 km before the end of life, whichever comes first. Near end of life appears in reminders.
+- Tyres and batteries are cancelled with a reason, never deleted.
+
 ## Repairs
 
 - A repair has a start date, and an end date when it is closed.

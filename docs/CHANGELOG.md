@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tyres and batteries: a transport manager and a clerk can fit a tyre or battery with fitted date, mileage, position and life in km and months, replace it, and see items 7 days or 1000 km before the end of life on Home, reminders and the daily email. Position is stored as entered. A replaced item is kept as history. Records are cancelled with a reason and never deleted (#45).
 - Service plans: a transport manager and a clerk can set a plan on a vehicle and a default by vehicle type, record a completed service, and see due services on Home, reminders and the daily email. A warning starts 7 days or 1000 km ahead. After a grace period of 7 days or 1000 km the vehicle cannot be booked. Plans and records are cancelled with a reason and never deleted (#44).
 - Sinhala and Tamil: each signed-in user can choose English, Sinhala or Tamil. The default is English. Screens, help and emails follow that language. Any signed-in user can review and change Sinhala and Tamil text. English stays the source. A change is kept and never deleted (#51).
 - Fuel, renewals and vehicle use reports: a senior manager and a transport manager can see unusual fuel use, documents due in 30, 14 or 7 days, and used, idle and under-repair days. These reports export to Excel or PDF with the same background and 30-day rules (#50).
