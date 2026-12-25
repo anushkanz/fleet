@@ -82,11 +82,11 @@ class FuelRecordController
     }
 
     /**
-     * @return array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null, supplier?: string|null, supplier_name?: string|null}
+     * @return array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null, coupon_code?: string|null, supplier?: string|null, supplier_name?: string|null}
      */
     private function validated(Request $request): array
     {
-        /** @var array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null, supplier?: string|null, supplier_name?: string|null} $validated */
+        /** @var array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null, coupon_code?: string|null, supplier?: string|null, supplier_name?: string|null} $validated */
         $validated = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
             'vehicle' => ['required', 'string'],
@@ -96,6 +96,7 @@ class FuelRecordController
             'full_tank' => ['required', 'boolean'],
             'method' => ['required', Rule::enum(FuelMethod::class)],
             'card_last_four' => ['nullable', 'string', 'regex:/^\d{4}$/'],
+            'coupon_code' => ['nullable', 'string', 'max:255'],
             'supplier' => ['nullable', 'string'],
             'supplier_name' => ['nullable', 'string', 'max:255'],
             'reason' => ['sometimes', 'nullable', 'string', 'max:255'],
@@ -104,6 +105,7 @@ class FuelRecordController
         $validated['mileage'] = (int) $validated['mileage'];
         $validated['cost'] = (int) $validated['cost'];
         $validated['full_tank'] = (bool) $validated['full_tank'];
+        $validated['coupon_code'] = isset($validated['coupon_code']) ? trim((string) $validated['coupon_code']) : null;
 
         if ($validated['method'] === FuelMethod::Card->value && empty($validated['card_last_four'])) {
             throw ValidationException::withMessages([
@@ -114,6 +116,18 @@ class FuelRecordController
         if ($validated['method'] !== FuelMethod::Card->value && ! empty($validated['card_last_four'])) {
             throw ValidationException::withMessages([
                 'card_last_four' => ['Last four digits are kept only for a card payment.'],
+            ]);
+        }
+
+        if ($validated['method'] === FuelMethod::Coupon->value && ($validated['coupon_code'] === null || $validated['coupon_code'] === '')) {
+            throw ValidationException::withMessages([
+                'coupon_code' => ['Enter the coupon number or code.'],
+            ]);
+        }
+
+        if ($validated['method'] !== FuelMethod::Coupon->value && ! empty($validated['coupon_code'])) {
+            throw ValidationException::withMessages([
+                'coupon_code' => ['A coupon number or code is kept only for a coupon payment.'],
             ]);
         }
 
@@ -140,6 +154,7 @@ class FuelRecordController
             'full_tank' => $record->full_tank,
             'method' => $record->method->value,
             'card_last_four' => $record->card_last_four,
+            'coupon_code' => $record->coupon_code,
             'supplier' => $record->supplier === null ? null : [
                 'id' => $record->supplier->ulid,
                 'name' => $record->supplier->name,

@@ -51,3 +51,4 @@ One line per merged issue.
 | 2026-12-25 | #40 | Excel and PDF report export in the background, with download and email |
 | 2026-12-25 | #42 | Security check: route permissions for every role, dependency audit in CI, driver data steps |
 | 2026-12-25 | #43 | Go-live checklist, 10-vehicle pilot plan and staff user guide |
+| 2026-12-25 | #46 | Coupon fills store a number or code. Coupon stock waits until suppliers are chosen |

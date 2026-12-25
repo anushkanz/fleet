@@ -21,6 +21,7 @@ export type FuelFill = {
   full_tank: boolean;
   method: FuelMethod;
   card_last_four: string | null;
+  coupon_code: string | null;
   km_per_litre: string | null;
   warnings: FuelWarning[];
   cancelled: boolean;

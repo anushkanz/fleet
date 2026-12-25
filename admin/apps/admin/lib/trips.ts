@@ -55,6 +55,7 @@ export type TripLine = {
   method: string;
   full_tank: string;
   card_last_four: string;
+  coupon_code: string;
   supplier: string;
   supplier_name: string;
   tripSaved: boolean;
@@ -92,6 +93,7 @@ export function emptyTripLineFields(): Pick<
   | 'method'
   | 'full_tank'
   | 'card_last_four'
+  | 'coupon_code'
   | 'supplier'
   | 'supplier_name'
   | 'tripSaved'
@@ -103,6 +105,7 @@ export function emptyTripLineFields(): Pick<
     method: '',
     full_tank: '',
     card_last_four: '',
+    coupon_code: '',
     supplier: '',
     supplier_name: '',
     tripSaved: false,
@@ -117,6 +120,7 @@ export function lineFuelIsComplete(line: TripLine): boolean {
   if (!lineHasFuelFill(line)) return true;
   if (line.fuel_mileage === '' || line.method === '' || line.full_tank === '') return false;
   if (line.method === 'card' && !/^\d{4}$/.test(line.card_last_four)) return false;
+  if (line.method === 'coupon' && line.coupon_code.trim() === '') return false;
   if (line.supplier === '' && line.supplier_name.trim() === '') return false;
   return true;
 }

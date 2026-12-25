@@ -109,10 +109,12 @@ it('lets a transport manager create, list, correct and cancel a fuel fill', func
     $this->patchJson('/api/v1/fuel/'.$id, fuelPayload($vehicle, [
         'litres' => '41.00',
         'method' => 'coupon',
+        'coupon_code' => 'CPN-100',
     ]))->assertOk()
         ->assertJsonPath('fuel.litres', '41.00')
         ->assertJsonPath('fuel.method', 'coupon')
-        ->assertJsonPath('fuel.card_last_four', null);
+        ->assertJsonPath('fuel.card_last_four', null)
+        ->assertJsonPath('fuel.coupon_code', 'CPN-100');
 
     $this->postJson('/api/v1/fuel/'.$id.'/cancel', ['reason' => 'Entered twice'])
         ->assertOk()
@@ -163,6 +165,30 @@ it('stops every role except a clerk and a transport manager from using fuel rout
 it('asks a signed-out visitor to sign in for fuel', function () {
     $this->getJson('/api/v1/fuel')->assertUnauthorized();
     $this->postJson('/api/v1/fuel', [])->assertUnauthorized();
+});
+
+it('requires a coupon number or code and keeps it off any other method', function () {
+    fuelActor(StaffRole::TransportManager);
+    $vehicle = fuelVehicle();
+
+    $this->postJson('/api/v1/fuel', fuelPayload($vehicle, ['method' => 'coupon']))
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.coupon_code.0', 'Enter the coupon number or code.');
+
+    $this->postJson('/api/v1/fuel', fuelPayload($vehicle, [
+        'method' => 'cash',
+        'coupon_code' => 'CPN-100',
+    ]))->assertUnprocessable()
+        ->assertJsonPath('errors.coupon_code.0', 'A coupon number or code is kept only for a coupon payment.');
+
+    $created = $this->postJson('/api/v1/fuel', fuelPayload($vehicle, [
+        'method' => 'coupon',
+        'coupon_code' => '  8821  ',
+    ]))->assertCreated()
+        ->assertJsonPath('fuel.coupon_code', '8821')
+        ->assertJsonPath('fuel.cost', 125000);
+
+    expect($created->json('fuel.coupon_code'))->toBe('8821');
 });
 
 it('requires the last four digits of a card and refuses a full card number', function () {

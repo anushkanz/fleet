@@ -22,6 +22,7 @@ use Illuminate\Support\Str;
  * @property bool $full_tank
  * @property FuelMethod $method
  * @property string|null $card_last_four
+ * @property string|null $coupon_code
  * @property int|null $supplier_id
  * @property Carbon|null $cancelled_at
  * @property string|null $cancellation_reason
@@ -41,6 +42,7 @@ class FuelRecord extends Model
         'full_tank',
         'method',
         'card_last_four',
+        'coupon_code',
         'supplier_id',
         'cancelled_at',
         'cancellation_reason',

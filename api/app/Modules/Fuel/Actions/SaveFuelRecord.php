@@ -22,7 +22,7 @@ class SaveFuelRecord
     ) {}
 
     /**
-     * @param  array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null, supplier?: string|null, supplier_name?: string|null, reason?: string|null}  $input
+     * @param  array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null, coupon_code?: string|null, supplier?: string|null, supplier_name?: string|null, reason?: string|null}  $input
      */
     public function create(array $input, User $user): FuelRecord
     {
@@ -40,7 +40,7 @@ class SaveFuelRecord
     }
 
     /**
-     * @param  array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null, supplier?: string|null, supplier_name?: string|null, reason?: string|null}  $input
+     * @param  array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null, coupon_code?: string|null, supplier?: string|null, supplier_name?: string|null, reason?: string|null}  $input
      */
     public function update(FuelRecord $record, array $input, User $user): FuelRecord
     {
@@ -103,18 +103,20 @@ class SaveFuelRecord
             'full_tank' => $record->full_tank,
             'method' => $record->method->value,
             'card_last_four' => $record->card_last_four,
+            'coupon_code' => $record->coupon_code,
             'supplier' => $record->supplier?->ulid,
             'cancelled' => $record->isCancelled(),
         ];
     }
 
     /**
-     * @param  array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null, supplier?: string|null, supplier_name?: string|null}  $input
+     * @param  array{date: string, vehicle: string, mileage: int, litres: mixed, cost: int, full_tank: bool, method: string, card_last_four?: string|null, coupon_code?: string|null, supplier?: string|null, supplier_name?: string|null}  $input
      */
     private function write(FuelRecord $record, array $input, Vehicle $vehicle): FuelRecord
     {
         $method = FuelMethod::from($input['method']);
         $lastFour = $method === FuelMethod::Card ? ($input['card_last_four'] ?? null) : null;
+        $coupon = $method === FuelMethod::Coupon ? trim((string) ($input['coupon_code'] ?? '')) : null;
         $supplier = $this->link->supplier($input, $record->supplier_id);
 
         $record->fill([
@@ -126,6 +128,7 @@ class SaveFuelRecord
             'full_tank' => $input['full_tank'],
             'method' => $method,
             'card_last_four' => $lastFour,
+            'coupon_code' => $coupon === '' ? null : $coupon,
             'supplier_id' => $supplier->id,
         ])->save();
 

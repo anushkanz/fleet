@@ -1219,6 +1219,7 @@ const server = http.createServer(async (req, res) => {
         full_tank: Boolean(body.full_tank),
         method: String(body.method ?? 'cash'),
         card_last_four: body.method === 'card' ? String(body.card_last_four ?? '') : null,
+        coupon_code: body.method === 'coupon' ? String(body.coupon_code ?? '') : null,
         cancelled: false,
         cancellation_reason: null,
       };

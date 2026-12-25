@@ -33,6 +33,7 @@ export function FuelList({ fills, empty }: { fills: FuelFill[]; empty: string })
               <td className="border border-line p-2 align-top">
                 {fuelMethodLabel(fill.method)}
                 {fill.card_last_four ? ` · ${fill.card_last_four}` : ''}
+                {fill.coupon_code ? ` · ${fill.coupon_code}` : ''}
               </td>
               <td className="border border-line p-2 align-top">{fill.full_tank ? 'Yes' : 'No'}</td>
               <td className="border border-line p-2 align-top">

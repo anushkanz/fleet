@@ -162,7 +162,7 @@ export function PaperBook({
             ? {
                 ...entry,
                 problem:
-                  'Fill fuel mileage, method and full tank. A card payment needs the last four digits.',
+                  'Fill fuel mileage, method and full tank. A card payment needs the last four digits. A coupon payment needs the coupon number or code.',
               }
             : entry,
         ),
@@ -230,6 +230,7 @@ export function PaperBook({
         full_tank: line.full_tank === 'yes',
         method: line.method,
         card_last_four: line.card_last_four,
+        coupon_code: line.coupon_code,
         supplier: line.supplier,
         supplier_name: line.supplier_name,
         reason,
@@ -353,6 +354,7 @@ export function PaperBook({
                     'Method',
                     'Full tank',
                     'Card last four',
+                    'Coupon',
                     'Supplier',
                     'New supplier',
                     'Mismatch',
@@ -494,6 +496,7 @@ export function PaperBook({
                             method: event.target.value,
                             card_last_four:
                               event.target.value === 'card' ? line.card_last_four : '',
+                            coupon_code: event.target.value === 'coupon' ? line.coupon_code : '',
                           })
                         }
                         className="min-h-11 min-w-28 rounded-control border border-line bg-surface px-2"
@@ -528,6 +531,14 @@ export function PaperBook({
                           updateLine(index, { card_last_four: event.target.value })
                         }
                         className="min-h-11 w-20 rounded-control border border-line bg-surface px-2"
+                      />
+                    </td>
+                    <td className="border border-line p-2 align-top">
+                      <input
+                        aria-label={`Coupon line ${index + 1}`}
+                        value={line.coupon_code}
+                        onChange={(event) => updateLine(index, { coupon_code: event.target.value })}
+                        className="min-h-11 w-28 rounded-control border border-line bg-surface px-2"
                       />
                     </td>
                     <td className="border border-line p-2 align-top">

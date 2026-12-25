@@ -2975,6 +2975,12 @@
                                                             "null"
                                                         ]
                                                     },
+                                                    "coupon_code": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "supplier": {
                                                         "type": [
                                                             "object",
@@ -3080,6 +3086,7 @@
                                                     "full_tank",
                                                     "method",
                                                     "card_last_four",
+                                                    "coupon_code",
                                                     "supplier",
                                                     "km_per_litre",
                                                     "warnings",
@@ -3165,6 +3172,12 @@
                                                     ]
                                                 },
                                                 "card_last_four": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "coupon_code": {
                                                     "type": [
                                                         "string",
                                                         "null"
@@ -3275,6 +3288,7 @@
                                                 "full_tank",
                                                 "method",
                                                 "card_last_four",
+                                                "coupon_code",
                                                 "supplier",
                                                 "km_per_litre",
                                                 "warnings",
@@ -3380,6 +3394,12 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "coupon_code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "supplier": {
                                                     "type": [
                                                         "object",
@@ -3485,6 +3505,7 @@
                                                 "full_tank",
                                                 "method",
                                                 "card_last_four",
+                                                "coupon_code",
                                                 "supplier",
                                                 "km_per_litre",
                                                 "warnings",
@@ -3591,6 +3612,12 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "coupon_code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "supplier": {
                                                     "type": [
                                                         "object",
@@ -3696,6 +3723,7 @@
                                                 "full_tank",
                                                 "method",
                                                 "card_last_four",
+                                                "coupon_code",
                                                 "supplier",
                                                 "km_per_litre",
                                                 "warnings",
@@ -3823,6 +3851,12 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "coupon_code": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "supplier": {
                                                     "type": [
                                                         "object",
@@ -3928,6 +3962,7 @@
                                                 "full_tank",
                                                 "method",
                                                 "card_last_four",
+                                                "coupon_code",
                                                 "supplier",
                                                 "km_per_litre",
                                                 "warnings",
