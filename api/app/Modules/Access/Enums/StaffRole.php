@@ -45,6 +45,7 @@ enum StaffRole: string
                 StaffPermission::ExpensesManage,
                 StaffPermission::ExpensesReview,
                 StaffPermission::MonthsClose,
+                StaffPermission::ReportsView,
             ],
             self::Clerk => [
                 StaffPermission::TripsEnter,

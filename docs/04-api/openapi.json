@@ -9528,6 +9528,1586 @@
                 }
             }
         },
+        "/reports/fleet": {
+            "get": {
+                "operationId": "report.fleet",
+                "tags": [
+                    "Report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "report": {
+                                            "type": "object",
+                                            "properties": {
+                                                "period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "previous_period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "filters": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "vehicle": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "group": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "driver": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "vehicle",
+                                                        "group",
+                                                        "driver"
+                                                    ]
+                                                },
+                                                "previous": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "trip_count": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "kilometres": {
+                                                            "type": "integer"
+                                                        },
+                                                        "fuel_litres_hundredths": {
+                                                            "type": "integer"
+                                                        },
+                                                        "fuel_litres": {
+                                                            "type": "string"
+                                                        },
+                                                        "fuel_fill_cost_cents": {
+                                                            "type": "integer"
+                                                        },
+                                                        "fuel_expense_cents": {
+                                                            "type": "integer"
+                                                        },
+                                                        "fuel_price_per_litre_cents": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "expense_with_invoice_cents": {
+                                                            "type": "integer"
+                                                        },
+                                                        "expense_without_invoice_cents": {
+                                                            "type": "integer"
+                                                        },
+                                                        "expense_invoice_difference_cents": {
+                                                            "type": "integer"
+                                                        },
+                                                        "expense_total_cents": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "trip_count",
+                                                        "kilometres",
+                                                        "fuel_litres_hundredths",
+                                                        "fuel_litres",
+                                                        "fuel_fill_cost_cents",
+                                                        "fuel_expense_cents",
+                                                        "fuel_price_per_litre_cents",
+                                                        "expense_with_invoice_cents",
+                                                        "expense_without_invoice_cents",
+                                                        "expense_invoice_difference_cents",
+                                                        "expense_total_cents"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "period",
+                                                "previous_period",
+                                                "filters",
+                                                "previous"
+                                            ],
+                                            "additionalProperties": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "report"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/reports/vehicles": {
+            "get": {
+                "operationId": "report.vehicles",
+                "tags": [
+                    "Report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "report": {
+                                            "type": "object",
+                                            "properties": {
+                                                "period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "previous_period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "filters": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "vehicle": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "group": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "driver": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "vehicle",
+                                                        "group",
+                                                        "driver"
+                                                    ]
+                                                },
+                                                "vehicles": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "registration_number": {
+                                                                "type": "string"
+                                                            },
+                                                            "group": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "name"
+                                                                ]
+                                                            },
+                                                            "current": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "trip_count": {
+                                                                        "type": "integer",
+                                                                        "minimum": 0
+                                                                    },
+                                                                    "kilometres": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fuel_litres_hundredths": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fuel_litres": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "fuel_fill_cost_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fuel_expense_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fuel_price_per_litre_cents": {
+                                                                        "type": [
+                                                                            "integer",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "expense_with_invoice_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "expense_without_invoice_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "expense_invoice_difference_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "expense_total_cents": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "trip_count",
+                                                                    "kilometres",
+                                                                    "fuel_litres_hundredths",
+                                                                    "fuel_litres",
+                                                                    "fuel_fill_cost_cents",
+                                                                    "fuel_expense_cents",
+                                                                    "fuel_price_per_litre_cents",
+                                                                    "expense_with_invoice_cents",
+                                                                    "expense_without_invoice_cents",
+                                                                    "expense_invoice_difference_cents",
+                                                                    "expense_total_cents"
+                                                                ]
+                                                            },
+                                                            "previous": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "trip_count": {
+                                                                        "type": "integer",
+                                                                        "minimum": 0
+                                                                    },
+                                                                    "kilometres": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fuel_litres_hundredths": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fuel_litres": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "fuel_fill_cost_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fuel_expense_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fuel_price_per_litre_cents": {
+                                                                        "type": [
+                                                                            "integer",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "expense_with_invoice_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "expense_without_invoice_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "expense_invoice_difference_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "expense_total_cents": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "trip_count",
+                                                                    "kilometres",
+                                                                    "fuel_litres_hundredths",
+                                                                    "fuel_litres",
+                                                                    "fuel_fill_cost_cents",
+                                                                    "fuel_expense_cents",
+                                                                    "fuel_price_per_litre_cents",
+                                                                    "expense_with_invoice_cents",
+                                                                    "expense_without_invoice_cents",
+                                                                    "expense_invoice_difference_cents",
+                                                                    "expense_total_cents"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "registration_number",
+                                                            "group",
+                                                            "current",
+                                                            "previous"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "period",
+                                                "previous_period",
+                                                "filters",
+                                                "vehicles"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "report"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/reports/vehicles/{vehicle}": {
+            "get": {
+                "operationId": "report.vehicle",
+                "tags": [
+                    "Report"
+                ],
+                "parameters": [
+                    {
+                        "name": "vehicle",
+                        "in": "path",
+                        "required": true,
+                        "description": "The vehicle ulid",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "report": {
+                                            "type": "object",
+                                            "properties": {
+                                                "vehicle": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "registration_number": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "registration_number"
+                                                    ]
+                                                },
+                                                "period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "previous_period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "filters": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "vehicle": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "group": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "driver": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "vehicle",
+                                                        "group",
+                                                        "driver"
+                                                    ]
+                                                },
+                                                "previous": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "trip_count": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "kilometres": {
+                                                            "type": "integer"
+                                                        },
+                                                        "fuel_litres_hundredths": {
+                                                            "type": "integer"
+                                                        },
+                                                        "fuel_litres": {
+                                                            "type": "string"
+                                                        },
+                                                        "fuel_fill_cost_cents": {
+                                                            "type": "integer"
+                                                        },
+                                                        "fuel_expense_cents": {
+                                                            "type": "integer"
+                                                        },
+                                                        "fuel_price_per_litre_cents": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "expense_with_invoice_cents": {
+                                                            "type": "integer"
+                                                        },
+                                                        "expense_without_invoice_cents": {
+                                                            "type": "integer"
+                                                        },
+                                                        "expense_invoice_difference_cents": {
+                                                            "type": "integer"
+                                                        },
+                                                        "expense_total_cents": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "trip_count",
+                                                        "kilometres",
+                                                        "fuel_litres_hundredths",
+                                                        "fuel_litres",
+                                                        "fuel_fill_cost_cents",
+                                                        "fuel_expense_cents",
+                                                        "fuel_price_per_litre_cents",
+                                                        "expense_with_invoice_cents",
+                                                        "expense_without_invoice_cents",
+                                                        "expense_invoice_difference_cents",
+                                                        "expense_total_cents"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "vehicle",
+                                                "period",
+                                                "previous_period",
+                                                "filters",
+                                                "previous"
+                                            ],
+                                            "additionalProperties": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "report"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/reports/groups": {
+            "get": {
+                "operationId": "report.groups",
+                "tags": [
+                    "Report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "report": {
+                                            "type": "object",
+                                            "properties": {
+                                                "period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "previous_period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "filters": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "vehicle": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "group": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "driver": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "vehicle",
+                                                        "group",
+                                                        "driver"
+                                                    ]
+                                                },
+                                                "groups": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "current": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "trip_count": {
+                                                                        "type": "integer",
+                                                                        "minimum": 0
+                                                                    },
+                                                                    "kilometres": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fuel_litres_hundredths": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fuel_litres": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "fuel_fill_cost_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fuel_expense_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fuel_price_per_litre_cents": {
+                                                                        "type": [
+                                                                            "integer",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "expense_with_invoice_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "expense_without_invoice_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "expense_invoice_difference_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "expense_total_cents": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "trip_count",
+                                                                    "kilometres",
+                                                                    "fuel_litres_hundredths",
+                                                                    "fuel_litres",
+                                                                    "fuel_fill_cost_cents",
+                                                                    "fuel_expense_cents",
+                                                                    "fuel_price_per_litre_cents",
+                                                                    "expense_with_invoice_cents",
+                                                                    "expense_without_invoice_cents",
+                                                                    "expense_invoice_difference_cents",
+                                                                    "expense_total_cents"
+                                                                ]
+                                                            },
+                                                            "previous": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "trip_count": {
+                                                                        "type": "integer",
+                                                                        "minimum": 0
+                                                                    },
+                                                                    "kilometres": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fuel_litres_hundredths": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fuel_litres": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "fuel_fill_cost_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fuel_expense_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fuel_price_per_litre_cents": {
+                                                                        "type": [
+                                                                            "integer",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "expense_with_invoice_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "expense_without_invoice_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "expense_invoice_difference_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "expense_total_cents": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "trip_count",
+                                                                    "kilometres",
+                                                                    "fuel_litres_hundredths",
+                                                                    "fuel_litres",
+                                                                    "fuel_fill_cost_cents",
+                                                                    "fuel_expense_cents",
+                                                                    "fuel_price_per_litre_cents",
+                                                                    "expense_with_invoice_cents",
+                                                                    "expense_without_invoice_cents",
+                                                                    "expense_invoice_difference_cents",
+                                                                    "expense_total_cents"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "current",
+                                                            "previous"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "period",
+                                                "previous_period",
+                                                "filters",
+                                                "groups"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "report"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/reports/drivers": {
+            "get": {
+                "operationId": "report.drivers",
+                "tags": [
+                    "Report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "report": {
+                                            "type": "object",
+                                            "properties": {
+                                                "period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "previous_period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "filters": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "vehicle": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "group": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "driver": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "vehicle",
+                                                        "group",
+                                                        "driver"
+                                                    ]
+                                                },
+                                                "drivers": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "current": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "trip_count": {
+                                                                        "type": "integer",
+                                                                        "minimum": 0
+                                                                    },
+                                                                    "kilometres": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "trip_count",
+                                                                    "kilometres"
+                                                                ]
+                                                            },
+                                                            "previous": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "trip_count": {
+                                                                        "type": "integer",
+                                                                        "minimum": 0
+                                                                    },
+                                                                    "kilometres": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "trip_count",
+                                                                    "kilometres"
+                                                                ]
+                                                            },
+                                                            "entries": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "trips": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "id": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "date": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "vehicle": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "driver": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "kilometres": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "cancelled": {
+                                                                                    "type": "boolean"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "id",
+                                                                                "date",
+                                                                                "vehicle",
+                                                                                "driver",
+                                                                                "kilometres",
+                                                                                "cancelled"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "trips"
+                                                                ]
+                                                            },
+                                                            "separate": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "cancelled_trips": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "id": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "date": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "vehicle": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "driver": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "kilometres": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "cancelled": {
+                                                                                    "type": "boolean"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "id",
+                                                                                "date",
+                                                                                "vehicle",
+                                                                                "driver",
+                                                                                "kilometres",
+                                                                                "cancelled"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "cancelled_trips"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "current",
+                                                            "previous",
+                                                            "entries",
+                                                            "separate"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "period",
+                                                "previous_period",
+                                                "filters",
+                                                "drivers"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "report"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/reports/expenses": {
+            "get": {
+                "operationId": "report.expenses",
+                "tags": [
+                    "Report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "report": {
+                                            "type": "object",
+                                            "properties": {
+                                                "period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "previous_period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "filters": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "vehicle": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "group": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "driver": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "vehicle",
+                                                        "group",
+                                                        "driver"
+                                                    ]
+                                                },
+                                                "current": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "expense_with_invoice_cents": {
+                                                            "type": "integer"
+                                                        },
+                                                        "expense_without_invoice_cents": {
+                                                            "type": "integer"
+                                                        },
+                                                        "expense_invoice_difference_cents": {
+                                                            "type": "integer"
+                                                        },
+                                                        "expense_total_cents": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "expense_with_invoice_cents",
+                                                        "expense_without_invoice_cents",
+                                                        "expense_invoice_difference_cents",
+                                                        "expense_total_cents"
+                                                    ]
+                                                },
+                                                "previous": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "expense_with_invoice_cents": {
+                                                            "type": "integer"
+                                                        },
+                                                        "expense_without_invoice_cents": {
+                                                            "type": "integer"
+                                                        },
+                                                        "expense_invoice_difference_cents": {
+                                                            "type": "integer"
+                                                        },
+                                                        "expense_total_cents": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "expense_with_invoice_cents",
+                                                        "expense_without_invoice_cents",
+                                                        "expense_invoice_difference_cents",
+                                                        "expense_total_cents"
+                                                    ]
+                                                },
+                                                "categories": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "additionalProperties": {}
+                                                    }
+                                                },
+                                                "previous_categories": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "additionalProperties": {}
+                                                    }
+                                                },
+                                                "entries": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "expenses": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "date": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "vehicle": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "category": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "amount_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "invoice": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "invoice_missing": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "reviewed": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "cancelled": {
+                                                                        "type": "boolean"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "date",
+                                                                    "vehicle",
+                                                                    "category",
+                                                                    "amount_cents",
+                                                                    "invoice",
+                                                                    "invoice_missing",
+                                                                    "reviewed",
+                                                                    "cancelled"
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "expenses"
+                                                    ]
+                                                },
+                                                "missing_invoices": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "date": {
+                                                                "type": "string"
+                                                            },
+                                                            "vehicle": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "category": {
+                                                                "type": "string"
+                                                            },
+                                                            "amount_cents": {
+                                                                "type": "integer"
+                                                            },
+                                                            "invoice": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "invoice_missing": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "reviewed": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "cancelled": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "date",
+                                                            "vehicle",
+                                                            "category",
+                                                            "amount_cents",
+                                                            "invoice",
+                                                            "invoice_missing",
+                                                            "reviewed",
+                                                            "cancelled"
+                                                        ]
+                                                    }
+                                                },
+                                                "separate": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "cancelled_trips": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "date": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "vehicle": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "driver": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "kilometres": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "cancelled": {
+                                                                        "type": "boolean"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "date",
+                                                                    "vehicle",
+                                                                    "driver",
+                                                                    "kilometres",
+                                                                    "cancelled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "cancelled_fuel": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "date": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "vehicle": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "litres": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "fill_cost_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "price_per_litre_cents": {
+                                                                        "type": [
+                                                                            "integer",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "expense_id": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "expense_amount_cents": {
+                                                                        "type": [
+                                                                            "integer",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "cancelled": {
+                                                                        "type": "boolean"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "date",
+                                                                    "vehicle",
+                                                                    "litres",
+                                                                    "fill_cost_cents",
+                                                                    "price_per_litre_cents",
+                                                                    "expense_id",
+                                                                    "expense_amount_cents",
+                                                                    "cancelled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "cancelled_expenses": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "date": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "vehicle": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "category": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "amount_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "invoice": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "invoice_missing": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "reviewed": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "cancelled": {
+                                                                        "type": "boolean"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "date",
+                                                                    "vehicle",
+                                                                    "category",
+                                                                    "amount_cents",
+                                                                    "invoice",
+                                                                    "invoice_missing",
+                                                                    "reviewed",
+                                                                    "cancelled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "unreviewed_expenses": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "date": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "vehicle": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "category": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "amount_cents": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "invoice": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "invoice_missing": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "reviewed": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "cancelled": {
+                                                                        "type": "boolean"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "date",
+                                                                    "vehicle",
+                                                                    "category",
+                                                                    "amount_cents",
+                                                                    "invoice",
+                                                                    "invoice_missing",
+                                                                    "reviewed",
+                                                                    "cancelled"
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "cancelled_trips",
+                                                        "cancelled_fuel",
+                                                        "cancelled_expenses",
+                                                        "unreviewed_expenses"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "period",
+                                                "previous_period",
+                                                "filters",
+                                                "current",
+                                                "previous",
+                                                "categories",
+                                                "previous_categories",
+                                                "entries",
+                                                "missing_invoices",
+                                                "separate"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "report"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/set-password": {
             "post": {
                 "operationId": "access.setPassword",

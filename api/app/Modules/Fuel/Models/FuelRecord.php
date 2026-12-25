@@ -2,11 +2,13 @@
 
 namespace App\Modules\Fuel\Models;
 
+use App\Modules\Expenses\Models\Expense;
 use App\Modules\Fuel\Enums\FuelMethod;
 use App\Modules\Lists\Models\ListItem;
 use App\Modules\Vehicles\Models\Vehicle;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -25,6 +27,7 @@ use Illuminate\Support\Str;
  * @property string|null $cancellation_reason
  * @property-read Vehicle $vehicle
  * @property-read ListItem|null $supplier
+ * @property-read Expense|null $expense
  */
 class FuelRecord extends Model
 {
@@ -86,5 +89,11 @@ class FuelRecord extends Model
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(ListItem::class, 'supplier_id');
+    }
+
+    /** @return HasOne<Expense, $this> */
+    public function expense(): HasOne
+    {
+        return $this->hasOne(Expense::class, 'fuel_record_id');
     }
 }
