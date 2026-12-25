@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
 import { canOpen } from '@/lib/menu';
@@ -15,6 +16,7 @@ export default async function ReportsPage({
 }: {
   searchParams: Promise<ReportSearch>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/reports')) notFound();
@@ -34,10 +36,11 @@ export default async function ReportsPage({
 
   return (
     <main className="grid min-w-0 gap-6">
-      <ScreenHeading title="Reports" screen="/reports" />
+      <ScreenHeading title={t('Reports')} screen="/reports" />
       <p className="text-muted">
-        Fleet summary for a period in Asia/Colombo, compared with the previous period of the same
-        length. Open a total to see the entries and invoices behind it.
+        {t(
+          'Fleet summary for a period in Asia/Colombo, compared with the previous period of the same length. Open a total to see the entries and invoices behind it.',
+        )}
       </p>
       <ReportNav current="/reports" period={period} filters={filters} />
       <ReportFilters

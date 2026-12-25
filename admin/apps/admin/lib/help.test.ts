@@ -27,6 +27,12 @@ it('loads every help article from docs/help', () => {
   expect(articleForScreen('/reports')?.id).toBe('reports');
   expect(articleForScreen('/reports/vehicles/{id}')?.id).toBe('reports');
   expect(articleForScreen('/')?.id).toBe('home');
+  expect(articleForScreen('/translations')?.id).toBe('translations');
+});
+
+it('loads Sinhala and Tamil help articles', () => {
+  expect(articleForScreen('/', 'si')?.title).toBe('මුල් පිටුව');
+  expect(articleForScreen('/translations', 'ta')?.title).toBe('மொழிபெயர்ப்புகள்');
 });
 
 it('searches titles, summaries and bodies', () => {

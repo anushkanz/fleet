@@ -1,19 +1,22 @@
 'use client';
 
+import { useT } from '@/app/i18n-provider';
+
 import { Button, Field, Notice } from '@fleet/ui';
 import { useActionState } from 'react';
 import { closeMonthAction } from '@/app/actions/months';
 
 export function CloseMonthForm({ year, month }: { year: number; month: number }) {
+  const t = useT();
   const [error, formAction, pending] = useActionState(closeMonthAction, null);
 
   return (
     <form action={formAction} className="grid max-w-md gap-3">
-      <h2 className="text-lg font-medium">Close a month</h2>
+      <h2 className="text-lg font-medium">{t('Close a month')}</h2>
       {error && <Notice look="danger">{error}</Notice>}
-      <Field label="Year" name="year" type="number" required defaultValue={String(year)} />
+      <Field label={t('Year')} name="year" type="number" required defaultValue={String(year)} />
       <label htmlFor="month" className="font-medium">
-        Month
+        {t('Month')}
       </label>
       <select
         id="month"
@@ -36,13 +39,13 @@ export function CloseMonthForm({ year, month }: { year: number; month: number })
           'November',
           'December',
         ].map((label, index) => (
-          <option key={label} value={index + 1}>
-            {label}
+          <option key={t(label)} value={index + 1}>
+            {t(label)}
           </option>
         ))}
       </select>
       <Button type="submit" busy={pending}>
-        Close month
+        {t('Close month')}
       </Button>
     </form>
   );

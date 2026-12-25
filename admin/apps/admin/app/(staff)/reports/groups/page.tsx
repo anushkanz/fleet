@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
@@ -24,6 +25,7 @@ export default async function GroupReportsPage({
 }: {
   searchParams: Promise<ReportSearch>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/reports')) notFound();
@@ -43,10 +45,11 @@ export default async function GroupReportsPage({
 
   return (
     <main className="grid min-w-0 gap-6">
-      <ScreenHeading title="Group reports" screen="/reports/groups" />
+      <ScreenHeading title={t('Group reports')} screen="/reports/groups" />
       <p className="text-muted">
-        The same figures for each vehicle group. Open a total to see the fleet entries and invoices
-        for that group.
+        {t(
+          'The same figures for each vehicle group. Open a total to see the fleet entries and invoices for that group.',
+        )}
       </p>
       <ReportNav current="/reports/groups" period={period} filters={filters} />
       <ReportFilters
@@ -62,7 +65,7 @@ export default async function GroupReportsPage({
       ) : (
         <>
           <ReportChart
-            title="This period compared with the previous period"
+            title={t('This period compared with the previous period')}
             rows={loaded.report.groups.map((group) => ({
               label: group.name,
               current: chartValue(group.current, 'expense_total_cents'),
@@ -72,16 +75,16 @@ export default async function GroupReportsPage({
             }))}
           />
           {loaded.report.groups.length === 0 ? (
-            <p className="text-muted">No groups.</p>
+            <p className="text-muted">{t('No groups.')}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[40rem] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-line">
-                    <th className="py-2 pr-3 font-medium">Group</th>
+                    <th className="py-2 pr-3 font-medium">{t('Group')}</th>
                     {summaryFigureRows.map((row) => (
                       <th key={row.key} className="py-2 pr-3 font-medium">
-                        {row.label}
+                        {t(row.label)}
                       </th>
                     ))}
                   </tr>
@@ -96,11 +99,11 @@ export default async function GroupReportsPage({
                             href={`/reports?${reportQuery(period, { ...filters, group: group.id, open: row.open })}`}
                             className="text-accent underline"
                           >
-                            {row.label}: {formatFigure(row.kind, group.current[row.key])}
+                            {t(row.label)}: {formatFigure(row.kind, group.current[row.key])}
                           </Link>
                           <span className="text-muted">
                             {' '}
-                            · previous {formatFigure(row.kind, group.previous[row.key])}
+                            · {t('previous')} {formatFigure(row.kind, group.previous[row.key])}
                           </span>
                         </td>
                       ))}

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { HelpButton } from './help-button';
 
-export function ScreenHeading({
+export async function ScreenHeading({
   title,
   screen,
   action,

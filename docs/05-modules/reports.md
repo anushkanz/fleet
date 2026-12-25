@@ -39,7 +39,7 @@ Report figures, screens and exports for a senior manager and a transport manager
 - Every export is queued. The API answers `202`.
 - The file includes the report figures and the entries and invoices behind each total.
 - When charts are included, the Excel file has a Charts sheet and the PDF draws the same comparisons.
-- When the file is ready, the person can download it and receives an email with a link to Reports.
+- When the file is ready, the person can download it and receives an email with a link to Reports. The email uses that person's language.
 - Each person lists and downloads only their own exports.
 - `fleet:purge-report-exports` runs daily. After 30 days the file is removed and the export is marked expired.
 - Starting an export is written in the change history.

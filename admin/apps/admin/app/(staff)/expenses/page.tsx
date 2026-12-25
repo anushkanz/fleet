@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
@@ -18,6 +19,7 @@ export default async function ExpensesPage({
 }: {
   searchParams: Promise<{ done?: string; same_person?: string }>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/expenses')) notFound();
@@ -35,16 +37,17 @@ export default async function ExpensesPage({
 
   return (
     <main className="grid min-w-0 gap-6">
-      <ScreenHeading title="Expenses" screen="/expenses" />
+      <ScreenHeading title={t('Expenses')} screen="/expenses" />
       <p className="text-muted">
-        Enter an expense. If there is no invoice yet, it is saved as Invoice missing. Add the
-        invoice when you have it.
+        {t(
+          'Enter an expense. If there is no invoice yet, it is saved as Invoice missing. Add the invoice when you have it.',
+        )}
       </p>
-      {done === 'expense' && <Notice look="success">Expense saved.</Notice>}
-      {done === 'invoice' && <Notice look="success">Invoice saved.</Notice>}
+      {done === 'expense' && <Notice look="success">{t('Expense saved.')}</Notice>}
+      {done === 'invoice' && <Notice look="success">{t('Invoice saved.')}</Notice>}
       {categories.length === 0 || suppliers.length === 0 ? (
         <Notice look="warning">
-          An administrator needs to add expense categories and suppliers first.
+          {t('An administrator needs to add expense categories and suppliers first.')}
         </Notice>
       ) : (
         <ExpenseForm
@@ -55,24 +58,26 @@ export default async function ExpensesPage({
         />
       )}
       <section className="grid gap-3">
-        <h2 className="text-lg font-medium">Missing invoices</h2>
+        <h2 className="text-lg font-medium">{t('Missing invoices')}</h2>
         <MissingInvoiceForm expenses={missingInvoices(expenses)} today={colomboToday()} />
       </section>
       <section className="grid gap-3">
-        <h2 className="text-lg font-medium">Saved expenses</h2>
+        <h2 className="text-lg font-medium">{t('Saved expenses')}</h2>
         <p>
           {samePerson ? (
             <Link href="/expenses" className="text-accent underline">
-              Show all expenses
+              {t('Show all expenses')}
             </Link>
           ) : (
             <Link href="/expenses?same_person=1" className="text-accent underline">
-              Entered and reviewed by the same person
+              {t('Entered and reviewed by the same person')}
             </Link>
           )}
         </p>
         {expenses.length === 0 ? (
-          <p className="text-muted">{samePerson ? 'No matching expenses.' : 'No expenses yet.'}</p>
+          <p className="text-muted">
+            {samePerson ? t('No matching expenses.') : t('No expenses yet.')}
+          </p>
         ) : (
           <ul className="grid gap-2">
             {expenses.map((expense) => (
@@ -81,10 +86,10 @@ export default async function ExpensesPage({
                   {expense.date} · {expense.vehicle.registration_number} · {expense.description} ·{' '}
                   {formatCostLkr(expense.amount)}
                 </Link>
-                {expense.invoice_missing ? ' · Invoice missing' : ''}
-                {expense.needs_review ? ' · Needs review' : ''}
-                {expense.needs_second_review ? ' · Needs second review' : ''}
-                {expense.cancelled ? ' · Cancelled' : ''}
+                {expense.invoice_missing ? ` · ${t('Invoice missing')}` : ''}
+                {expense.needs_review ? ` · ${t('Needs review')}` : ''}
+                {expense.needs_second_review ? ` · ${t('Needs second review')}` : ''}
+                {expense.cancelled ? ` · ${t('Cancelled')}` : ''}
               </li>
             ))}
           </ul>

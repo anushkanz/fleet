@@ -1,9 +1,11 @@
+import { getTranslator } from '@/lib/i18n';
 import { notFound, redirect } from 'next/navigation';
 import { canOpen, menuFor } from '@/lib/menu';
 import { readUser } from '@/lib/session';
 import { ScreenHeading } from '../../screen-heading';
 
 export default async function SectionPage({ params }: { params: Promise<{ section: string }> }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
 
@@ -15,8 +17,8 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
 
   return (
     <main className="grid gap-2">
-      <ScreenHeading title={item?.label ?? section} screen={href} />
-      <p className="text-muted">This screen is being built.</p>
+      <ScreenHeading title={t(item?.label ?? section)} screen={href} />
+      <p className="text-muted">{t('This screen is being built.')}</p>
     </main>
   );
 }

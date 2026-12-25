@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/app/i18n-provider';
+
 import { Button, Field, FileUpload, Notice } from '@fleet/ui';
 import { useActionState } from 'react';
 import { createGarageBillAction } from '@/app/actions/repairs';
@@ -18,15 +20,16 @@ export function GarageBillForm({
   suppliers: ListItem[];
   today: string;
 }) {
+  const t = useT();
   const save = createGarageBillAction.bind(null, repairId, vehicleId);
   const [error, formAction, pending] = useActionState(save, null);
 
   return (
     <form action={formAction} className="grid max-w-xl gap-3">
-      <h2 className="text-lg font-medium">Garage bill</h2>
+      <h2 className="text-lg font-medium">{t('Garage bill')}</h2>
       {error && <Notice look="danger">{error}</Notice>}
       <label htmlFor="bill-supplier" className="font-medium">
-        Supplier
+        {t('Supplier')}
       </label>
       <select
         id="bill-supplier"
@@ -35,7 +38,7 @@ export function GarageBillForm({
         className="min-h-11 w-full max-w-full rounded-control border border-line bg-surface px-3"
         defaultValue=""
       >
-        <option value="">Choose a supplier</option>
+        <option value="">{t('Choose a supplier')}</option>
         {suppliers
           .filter((entry) => entry.active)
           .map((entry) => (
@@ -44,10 +47,10 @@ export function GarageBillForm({
             </option>
           ))}
       </select>
-      <Field label="Invoice number" name="number" required />
-      <Field label="Invoice date" name="date" type="date" defaultValue={today} required />
+      <Field label={t('Invoice number')} name="number" required />
+      <Field label={t('Invoice date')} name="date" type="date" defaultValue={today} required />
       <label htmlFor="bill-category" className="font-medium">
-        Category
+        {t('Category')}
       </label>
       <select
         id="bill-category"
@@ -56,7 +59,7 @@ export function GarageBillForm({
         className="min-h-11 w-full max-w-full rounded-control border border-line bg-surface px-3"
         defaultValue=""
       >
-        <option value="">Choose a category</option>
+        <option value="">{t('Choose a category')}</option>
         {categories
           .filter((entry) => entry.active)
           .map((entry) => (
@@ -65,16 +68,16 @@ export function GarageBillForm({
             </option>
           ))}
       </select>
-      <Field label="Description" name="description" required />
-      <Field label="Amount LKR" name="amount" required />
-      <FileUpload label="Invoice file" name="file" accept="application/pdf,image/*" required />
+      <Field label={t('Description')} name="description" required />
+      <Field label={t('Amount LKR')} name="amount" required />
+      <FileUpload label={t('Invoice file')} name="file" accept="application/pdf,image/*" required />
       <Field
-        label="Reason"
+        label={t('Reason')}
         name="reason"
-        hint="Needed when the month is closed. Kept in the change history."
+        hint={t('Needed when the month is closed. Kept in the change history.')}
       />
       <Button type="submit" busy={pending}>
-        Save garage bill
+        {t('Save garage bill')}
       </Button>
     </form>
   );

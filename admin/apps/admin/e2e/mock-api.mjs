@@ -443,6 +443,24 @@ let settings = {
 };
 
 let pendingTwoStepEmail = 'admin@example.test';
+const languages = {
+  'clerk@example.test': 'en',
+  'admin@example.test': 'en',
+  'senior@example.test': 'en',
+  'manager@example.test': 'en',
+};
+let translationOverrides = [];
+const emailReview = {
+  'email.password.action': {
+    en: 'Set password',
+    si: 'මුරපදය සකසන්න',
+    ta: 'கடவுச்சொல்லை அமை',
+  },
+};
+
+function accountForToken(token) {
+  return Object.values(accounts).find((user) => tokenFor(user) === token);
+}
 let invoices = [];
 let expenses = [];
 let repairs = [];
@@ -491,6 +509,7 @@ const server = http.createServer(async (req, res) => {
         id: user.email === 'manager@example.test' ? 3 : 1,
         name: user.name,
         email: user.email,
+        language: languages[user.email] ?? 'en',
         roles: user.roles,
       },
     });
@@ -509,7 +528,13 @@ const server = http.createServer(async (req, res) => {
       status: 'authenticated',
       token: tokenFor(user),
       token_type: 'Bearer',
-      user: { id: 2, name: user.name, email: user.email, roles: user.roles },
+      user: {
+        id: 2,
+        name: user.name,
+        email: user.email,
+        language: languages[user.email] ?? 'en',
+        roles: user.roles,
+      },
     });
   }
 
@@ -532,6 +557,66 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'POST' && path === '/sign-out') {
     return json(res, 200, { message: 'Signed out.' });
+  }
+
+  if (path === '/language' || path === '/translations' || path === '/translations/review') {
+    if (!token) {
+      return json(res, 401, { message: 'Unauthenticated.', code: 'unauthenticated', errors: {} });
+    }
+  }
+
+  if (req.method === 'PUT' && path === '/language') {
+    const user = accountForToken(token);
+    const language = String(body.language ?? '');
+    if (!user || !['en', 'si', 'ta'].includes(language)) {
+      return json(res, 422, {
+        message: 'The given data was invalid.',
+        code: 'validation_failed',
+        errors: { language: ['The selected language is invalid.'] },
+      });
+    }
+    languages[user.email] = language;
+    return json(res, 200, {
+      user: {
+        id: 1,
+        name: user.name,
+        email: user.email,
+        language,
+        roles: user.roles,
+      },
+    });
+  }
+
+  if (req.method === 'GET' && path === '/translations') {
+    const user = accountForToken(token);
+    return json(res, 200, {
+      language: user ? (languages[user.email] ?? 'en') : 'en',
+      strings: {},
+      overrides: translationOverrides,
+    });
+  }
+
+  if (req.method === 'GET' && path === '/translations/review') {
+    return json(res, 200, { strings: emailReview });
+  }
+
+  if (req.method === 'PUT' && path === '/translations') {
+    const locale = String(body.locale ?? '');
+    const key = String(body.key ?? '');
+    const value = String(body.value ?? '');
+    if (!['si', 'ta'].includes(locale) || key === '' || value === '') {
+      return json(res, 422, {
+        message: 'The given data was invalid.',
+        code: 'validation_failed',
+        errors: { locale: ['The selected locale is invalid.'] },
+      });
+    }
+    translationOverrides = translationOverrides.filter(
+      (row) => !(row.locale === locale && row.key === key),
+    );
+    const override = { id: '01JTRANS000000000000000000', locale, key, value };
+    translationOverrides.push(override);
+    return json(res, 200, { override });
   }
 
   if (path === '/users' || path.startsWith('/users/')) {

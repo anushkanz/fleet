@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
 import { canOpen } from '@/lib/menu';
@@ -15,6 +16,7 @@ export default async function FuelUseReportsPage({
 }: {
   searchParams: Promise<ReportSearch>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/reports')) notFound();
@@ -34,10 +36,11 @@ export default async function FuelUseReportsPage({
 
   return (
     <main className="grid min-w-0 gap-6">
-      <ScreenHeading title="Fuel use report" screen="/reports/fuel" />
+      <ScreenHeading title={t('Fuel use report')} screen="/reports/fuel" />
       <p className="text-muted">
-        Unusual fuel use is any drop in km per litre against that vehicle&apos;s earlier full-tank
-        fills. A driver filter does not apply, because a fill is not tied to a driver.
+        {t(
+          "Unusual fuel use is any drop in km per litre against that vehicle's earlier full-tank fills. A driver filter does not apply, because a fill is not tied to a driver.",
+        )}
       </p>
       <ReportNav current="/reports/fuel" period={period} filters={filters} />
       <ReportFilters
@@ -53,10 +56,10 @@ export default async function FuelUseReportsPage({
       ) : (
         <>
           <ReportChart
-            title="This period compared with the previous period"
+            title={t('This period compared with the previous period')}
             rows={[
               {
-                label: 'Unusual fills',
+                label: t('Unusual fills'),
                 current: loaded.report.current.unusual_count,
                 previous: loaded.report.previous.unusual_count,
                 currentLabel: String(loaded.report.current.unusual_count),
@@ -65,9 +68,9 @@ export default async function FuelUseReportsPage({
             ]}
           />
           <section className="grid gap-3">
-            <h2 className="text-lg font-medium">Unusual fills</h2>
+            <h2 className="text-lg font-medium">{t('Unusual fills')}</h2>
             {loaded.report.fills.length === 0 ? (
-              <p className="text-muted">No unusual fuel use.</p>
+              <p className="text-muted">{t('No unusual fuel use.')}</p>
             ) : (
               <ul className="grid gap-2">
                 {loaded.report.fills.map((fill) => (
@@ -80,9 +83,9 @@ export default async function FuelUseReportsPage({
             )}
           </section>
           <section className="grid gap-3">
-            <h2 className="text-lg font-medium">Cancelled fills</h2>
+            <h2 className="text-lg font-medium">{t('Cancelled fills')}</h2>
             {loaded.report.separate.cancelled_fills.length === 0 ? (
-              <p className="text-muted">No cancelled fills.</p>
+              <p className="text-muted">{t('No cancelled fills.')}</p>
             ) : (
               <ul className="grid gap-2">
                 {loaded.report.separate.cancelled_fills.map((fill) => (

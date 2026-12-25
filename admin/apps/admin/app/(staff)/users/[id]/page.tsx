@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import { ApiError } from '@fleet/api-client';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -19,6 +20,7 @@ export default async function EditUserPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ done?: string }>;
 }) {
+  const t = await getTranslator();
   const actor = await readUser();
   if (!actor) redirect('/sign-in');
   if (!canOpen(actor.role, '/users')) notFound();
@@ -40,12 +42,12 @@ export default async function EditUserPage({
       <main className="grid gap-4">
         <ScreenHeading title={user.name} screen="/users/{id}" />
         <p>
-          {user.email} · {roleLabel(user.role)}
+          {user.email} · {t(roleLabel(user.role))}
         </p>
-        <Notice look="warning">Only a super admin can manage this account.</Notice>
+        <Notice look="warning">{t('Only a super admin can manage this account.')}</Notice>
         <p>
           <Link href="/users" className="text-accent underline">
-            Back to users
+            {t('Back to users')}
           </Link>
         </p>
       </main>
@@ -55,25 +57,25 @@ export default async function EditUserPage({
   return (
     <main className="grid gap-8">
       <div>
-        <ScreenHeading title="Edit user" screen="/users/{id}" />
+        <ScreenHeading title={t('Edit user')} screen="/users/{id}" />
         <p className="text-muted">
-          {user.deactivated ? 'This account is deactivated.' : 'This account is active.'}
-          {user.invitation_pending ? ' Invitation pending.' : ''}
+          {user.deactivated ? t('This account is deactivated.') : t('This account is active.')}
+          {user.invitation_pending ? ` ${t('Invitation pending.')}` : ''}
         </p>
       </div>
-      {done === 'invited' && <Notice look="success">Invitation sent again.</Notice>}
+      {done === 'invited' && <Notice look="success">{t('Invitation sent again.')}</Notice>}
       <EditUserForm user={user} roles={assignableRoles(actor.role)} />
       {user.invitation_pending && !user.deactivated && (
         <form action={resendInvitationAction.bind(null, user.id)}>
           <button type="submit" className="text-accent underline">
-            Resend invitation
+            {t('Resend invitation')}
           </button>
         </form>
       )}
       {user.deactivated ? (
         <form action={reactivateUserAction.bind(null, user.id)}>
           <button type="submit" className="text-accent underline">
-            Reactivate
+            {t('Reactivate')}
           </button>
         </form>
       ) : (
@@ -81,7 +83,7 @@ export default async function EditUserPage({
       )}
       <p>
         <Link href="/users" className="text-accent underline">
-          Back to users
+          {t('Back to users')}
         </Link>
       </p>
     </main>

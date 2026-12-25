@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/app/i18n-provider';
+
 import { Button, Field, Notice } from '@fleet/ui';
 import { useActionState } from 'react';
 import { createJobAction, updateJobAction } from '@/app/actions/jobs';
@@ -20,6 +22,7 @@ export function JobForm({
   vehicles: VehicleChoice[];
   drivers: Driver[];
 }) {
+  const t = useT();
   const action = job ? updateJobAction.bind(null, job.id) : createJobAction;
   const [state, formAction, pending] = useActionState(action, null);
 
@@ -27,37 +30,37 @@ export function JobForm({
     <form action={formAction} className="grid max-w-md min-w-0 gap-4">
       {state && (
         <Notice look={state.warnings.length > 0 ? 'warning' : 'danger'}>
-          <p>{state.message}</p>
+          <p>{t(state.message)}</p>
           {state.warnings.length > 0 && (
             <ul className="mt-2 list-disc pl-5">
               {state.warnings.map((warning) => (
-                <li key={warning}>{warning}</li>
+                <li key={warning}>{t(warning)}</li>
               ))}
             </ul>
           )}
         </Notice>
       )}
-      <Field label="Purpose" name="purpose" required defaultValue={job?.purpose} />
-      <Field label="Destination" name="destination" required defaultValue={job?.destination} />
+      <Field label={t('Purpose')} name="purpose" required defaultValue={job?.purpose} />
+      <Field label={t('Destination')} name="destination" required defaultValue={job?.destination} />
       <Field
-        label="Planned start"
+        label={t('Planned start')}
         name="planned_start"
         type="datetime-local"
         required
         defaultValue={job ? toColomboInput(job.planned_start) : undefined}
-        hint="Asia/Colombo"
+        hint={t('Asia/Colombo')}
       />
       <Field
-        label="Planned end"
+        label={t('Planned end')}
         name="planned_end"
         type="datetime-local"
         required
         defaultValue={job ? toColomboInput(job.planned_end) : undefined}
-        hint="Asia/Colombo"
+        hint={t('Asia/Colombo')}
       />
       <div className="grid gap-1">
         <label htmlFor="vehicle" className="font-medium">
-          Vehicle
+          {t('Vehicle')}
         </label>
         <select
           id="vehicle"
@@ -68,7 +71,10 @@ export function JobForm({
         >
           {vehicles.map((vehicle) => (
             <option key={vehicle.id} value={vehicle.id}>
-              {optionLabel(vehicle.registration_number, vehicle.notes)}
+              {optionLabel(
+                vehicle.registration_number,
+                vehicle.notes.map((note) => t(note)),
+              )}
             </option>
           ))}
         </select>
@@ -79,14 +85,14 @@ export function JobForm({
             .filter((vehicle) => vehicle.notes.some((note) => note.startsWith('This ')))
             .map((vehicle) => (
               <li key={vehicle.id}>
-                {vehicle.registration_number}: {vehicle.notes.join(' ')}
+                {vehicle.registration_number}: {vehicle.notes.map((note) => t(note)).join(' ')}
               </li>
             ))}
         </ul>
       )}
       <div className="grid gap-1">
         <label htmlFor="driver" className="font-medium">
-          Driver
+          {t('Driver')}
         </label>
         <select
           id="driver"
@@ -97,7 +103,10 @@ export function JobForm({
         >
           {drivers.map((driver) => (
             <option key={driver.id} value={driver.id}>
-              {optionLabel(driver.name, driverNotes(driver))}
+              {optionLabel(
+                driver.name,
+                driverNotes(driver).map((note) => t(note)),
+              )}
             </option>
           ))}
         </select>
@@ -105,11 +114,11 @@ export function JobForm({
       {state && state.warnings.length > 0 && (
         <label className="flex items-start gap-2">
           <input type="checkbox" name="confirm_warnings" className="mt-1" />
-          <span>I have read these warnings and still want to assign.</span>
+          <span>{t('I have read these warnings and still want to assign.')}</span>
         </label>
       )}
       <Button type="submit" busy={pending}>
-        {job ? 'Save changes' : 'Assign job'}
+        {job ? t('Save changes') : t('Assign job')}
       </Button>
     </form>
   );

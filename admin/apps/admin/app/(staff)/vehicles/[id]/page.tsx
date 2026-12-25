@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import { ApiError } from '@fleet/api-client';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -33,6 +34,7 @@ export default async function VehiclePage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ done?: string; tab?: string }>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/vehicles')) notFound();
@@ -65,29 +67,29 @@ export default async function VehiclePage({
       <div>
         <ScreenHeading title={vehicle.registration_number} screen="/vehicles/{id}" />
         <p className="text-muted">
-          {statusLabel(vehicle.status)}
-          {vehicle.cancelled ? ' · Cancelled' : ''}
+          {t(statusLabel(vehicle.status))}
+          {vehicle.cancelled ? ` · ${t('Cancelled')}` : ''}
         </p>
       </div>
-      {done && doneMessages[done] && <Notice look="success">{doneMessages[done]}</Notice>}
-      <nav aria-label="Vehicle" className="flex flex-wrap gap-2">
+      {done && doneMessages[done] && <Notice look="success">{t(doneMessages[done])}</Notice>}
+      <nav aria-label={t('Vehicle')} className="flex flex-wrap gap-2">
         <Link
           href={`/vehicles/${vehicle.id}`}
           className={`rounded-control px-3 py-2 ${selected === 'details' ? 'bg-accent text-accent-ink' : 'hover:bg-surface'}`}
         >
-          Details
+          {t('Details')}
         </Link>
         <Link
           href={`/vehicles/${vehicle.id}?tab=documents`}
           className={`rounded-control px-3 py-2 ${selected === 'documents' ? 'bg-accent text-accent-ink' : 'hover:bg-surface'}`}
         >
-          Documents
+          {t('Documents')}
         </Link>
       </nav>
       {selected === 'documents' ? (
         <section className="grid gap-6">
           {currentDocuments.length === 0 ? (
-            <p className="text-muted">No documents yet.</p>
+            <p className="text-muted">{t('No documents yet.')}</p>
           ) : (
             <ul className="grid gap-4">
               {currentDocuments.map((document) => (
@@ -95,15 +97,15 @@ export default async function VehiclePage({
                   key={document.id}
                   className="grid gap-3 rounded-control border border-line bg-surface p-4"
                 >
-                  <p className="font-medium">{documentTypeLabel(document.type)}</p>
+                  <p className="font-medium">{t(documentTypeLabel(document.type))}</p>
                   <p className="text-sm">
-                    {document.number} · {document.starts_on} to {document.expires_on}
+                    {document.number} · {document.starts_on} {t('to')} {document.expires_on}
                   </p>
                   {document.expiry_status === 'ok' ? (
-                    <p>{expiryLabel(document.expiry_status)}</p>
+                    <p>{t(expiryLabel(document.expiry_status))}</p>
                   ) : (
                     <Notice look={document.expiry_status === 'expired' ? 'danger' : 'warning'}>
-                      {expiryLabel(document.expiry_status)}
+                      {t(expiryLabel(document.expiry_status))}
                     </Notice>
                   )}
                   <OpenFileButton fileId={document.file.id} />
@@ -116,12 +118,12 @@ export default async function VehiclePage({
           )}
           {previousDocuments.length > 0 && (
             <div className="grid gap-2">
-              <h2 className="text-lg font-medium">Previous documents</h2>
+              <h2 className="text-lg font-medium">{t('Previous documents')}</h2>
               <ul className="grid gap-2">
                 {previousDocuments.map((document) => (
                   <li key={document.id} className="text-sm">
-                    {documentTypeLabel(document.type)} · {document.number} · {document.starts_on} to{' '}
-                    {document.expires_on}
+                    {t(documentTypeLabel(document.type))} · {document.number} · {document.starts_on}{' '}
+                    to {document.expires_on}
                   </li>
                 ))}
               </ul>
@@ -138,37 +140,39 @@ export default async function VehiclePage({
         <section className="grid gap-6">
           <dl className="grid gap-2 text-sm">
             <div>
-              <dt className="text-muted">Type</dt>
+              <dt className="text-muted">{t('Type')}</dt>
               <dd>{vehicle.vehicle_type.name}</dd>
             </div>
             <div>
-              <dt className="text-muted">Group</dt>
+              <dt className="text-muted">{t('Group')}</dt>
               <dd>{vehicle.vehicle_group.name}</dd>
             </div>
             <div>
-              <dt className="text-muted">Fuel type</dt>
+              <dt className="text-muted">{t('Fuel type')}</dt>
               <dd>{vehicle.fuel_type.name}</dd>
             </div>
             <div>
-              <dt className="text-muted">Ownership</dt>
+              <dt className="text-muted">{t('Ownership')}</dt>
               <dd>{vehicle.ownership}</dd>
             </div>
             <div>
-              <dt className="text-muted">Tank size</dt>
-              <dd>{vehicle.tank_size} litres</dd>
+              <dt className="text-muted">{t('Tank size')}</dt>
+              <dd>
+                {vehicle.tank_size} {t('litres')}
+              </dd>
             </div>
             <div>
-              <dt className="text-muted">Current mileage</dt>
+              <dt className="text-muted">{t('Current mileage')}</dt>
               <dd>{vehicle.current_mileage} km</dd>
             </div>
           </dl>
           <section className="grid gap-3">
-            <h2 className="text-lg font-medium">Fuel fills</h2>
-            <FuelList fills={fills} empty="No fuel fills for this vehicle." />
+            <h2 className="text-lg font-medium">{t('Fuel fills')}</h2>
+            <FuelList fills={fills} empty={'No fuel fills for this vehicle.'} />
           </section>
           {vehicle.cancelled ? (
             <Notice look="warning">
-              This vehicle is cancelled
+              {t('This vehicle is cancelled')}
               {vehicle.cancellation_reason ? `: ${vehicle.cancellation_reason}` : '.'}
             </Notice>
           ) : (
@@ -186,7 +190,7 @@ export default async function VehiclePage({
       )}
       <p>
         <Link href="/vehicles" className="text-accent underline">
-          Back to vehicles
+          {t('Back to vehicles')}
         </Link>
       </p>
     </main>

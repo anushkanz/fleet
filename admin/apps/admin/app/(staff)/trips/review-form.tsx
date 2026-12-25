@@ -1,10 +1,13 @@
 'use client';
 
+import { useT } from '@/app/i18n-provider';
+
 import { Button, Notice } from '@fleet/ui';
 import { useState } from 'react';
 import { reviewTripAction } from '@/app/actions/trips';
 
 export function ReviewTripForm({ id }: { id: string }) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -20,7 +23,7 @@ export function ReviewTripForm({ id }: { id: string }) {
     >
       {error && <Notice look="danger">{error}</Notice>}
       <Button type="submit" busy={pending}>
-        Review
+        {t('Review')}
       </Button>
     </form>
   );

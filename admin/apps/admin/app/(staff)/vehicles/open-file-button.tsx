@@ -1,10 +1,13 @@
 'use client';
 
+import { useT } from '@/app/i18n-provider';
+
 import { Button } from '@fleet/ui';
 import { useState } from 'react';
 import { fileLinkAction } from '@/app/actions/files';
 
 export function OpenFileButton({ fileId }: { fileId: string }) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
 
   return (
@@ -21,7 +24,7 @@ export function OpenFileButton({ fileId }: { fileId: string }) {
           window.open(link.url, '_blank', 'noopener,noreferrer');
         }}
       >
-        Open file
+        {t('Open file')}
       </Button>
       {error && <p className="text-sm text-danger">{error}</p>}
     </div>

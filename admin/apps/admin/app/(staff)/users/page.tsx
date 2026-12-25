@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
@@ -20,6 +21,7 @@ export default async function UsersPage({
 }: {
   searchParams: Promise<{ done?: string }>;
 }) {
+  const t = await getTranslator();
   const actor = await readUser();
   if (!actor) redirect('/sign-in');
   if (!canOpen(actor.role, '/users')) notFound();
@@ -31,36 +33,38 @@ export default async function UsersPage({
   return (
     <main className="grid gap-6">
       <ScreenHeading
-        title="Users"
+        title={t('Users')}
         screen="/users"
         action={
           <Link
             href="/users/new"
             className="inline-flex min-h-11 items-center rounded-control bg-accent px-4 font-medium text-accent-ink"
           >
-            Create user
+            {t('Create user')}
           </Link>
         }
       />
-      {done && doneMessages[done] && <Notice look="success">{doneMessages[done]}</Notice>}
+      {done && doneMessages[done] && <Notice look="success">{t(doneMessages[done])}</Notice>}
       <ul className="grid gap-3">
         {users.map((user) => (
           <li key={user.id} className="rounded-control border border-line bg-surface p-4">
             <p className="font-medium">{user.name}</p>
             <p className="text-sm text-muted">{user.email}</p>
             <p className="text-sm">
-              {roleLabel(user.role)}
-              {user.deactivated ? ' · Deactivated' : ''}
-              {user.invitation_pending ? ' · Invitation pending' : ''}
+              {t(roleLabel(user.role))}
+              {user.deactivated ? ` · ${t('Deactivated')}` : ''}
+              {user.invitation_pending ? ` · ${t('Invitation pending')}` : ''}
             </p>
             {canManageTarget(actor.role, user.role) ? (
               <p className="mt-2">
                 <Link href={`/users/${user.id}`} className="text-accent underline">
-                  Edit
+                  {t('Edit')}
                 </Link>
               </p>
             ) : (
-              <p className="mt-2 text-sm text-muted">Only a super admin can manage this account.</p>
+              <p className="mt-2 text-sm text-muted">
+                {t('Only a super admin can manage this account.')}
+              </p>
             )}
           </li>
         ))}

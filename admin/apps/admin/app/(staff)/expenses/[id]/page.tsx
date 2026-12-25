@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import { ApiError } from '@fleet/api-client';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -22,6 +23,7 @@ export default async function ExpensePage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ done?: string }>;
 }) {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/expenses')) notFound();
@@ -43,48 +45,48 @@ export default async function ExpensePage({
         title={`${expense.date} · ${expense.vehicle.registration_number}`}
         screen="/expenses/{id}"
       />
-      {done && doneMessages[done] && <Notice look="success">{doneMessages[done]}</Notice>}
-      {expense.needs_review && <Notice look="warning">This expense needs review.</Notice>}
+      {done && doneMessages[done] && <Notice look="success">{t(doneMessages[done])}</Notice>}
+      {expense.needs_review && <Notice look="warning">{t('This expense needs review.')}</Notice>}
       {expense.needs_second_review && (
-        <Notice look="warning">This expense needs a second review.</Notice>
+        <Notice look="warning">{t('This expense needs a second review.')}</Notice>
       )}
       <div className="grid gap-6 md:grid-cols-2">
         <dl className="grid gap-2 text-sm">
           <div>
-            <dt className="text-muted">Description</dt>
+            <dt className="text-muted">{t('Description')}</dt>
             <dd>{expense.description}</dd>
           </div>
           <div>
-            <dt className="text-muted">Category</dt>
+            <dt className="text-muted">{t('Category')}</dt>
             <dd>{expense.category.name}</dd>
           </div>
           <div>
-            <dt className="text-muted">Supplier</dt>
+            <dt className="text-muted">{t('Supplier')}</dt>
             <dd>{expense.supplier.name}</dd>
           </div>
           <div>
-            <dt className="text-muted">Amount</dt>
+            <dt className="text-muted">{t('Amount')}</dt>
             <dd>{formatCostLkr(expense.amount)}</dd>
           </div>
           <div>
-            <dt className="text-muted">Entered by</dt>
-            <dd>{expense.entered_by?.name ?? 'Unknown'}</dd>
+            <dt className="text-muted">{t('Entered by')}</dt>
+            <dd>{expense.entered_by?.name ?? t('Unknown')}</dd>
           </div>
           <div>
-            <dt className="text-muted">Reviewed by</dt>
-            <dd>{expense.reviewed_by?.name ?? 'Not yet'}</dd>
+            <dt className="text-muted">{t('Reviewed by')}</dt>
+            <dd>{expense.reviewed_by?.name ?? t('Not yet')}</dd>
           </div>
           {expense.second_reviewed_by && (
             <div>
-              <dt className="text-muted">Second review</dt>
+              <dt className="text-muted">{t('Second review')}</dt>
               <dd>{expense.second_reviewed_by.name}</dd>
             </div>
           )}
         </dl>
         <section className="grid gap-2 text-sm">
-          <h2 className="text-lg font-medium">Invoice</h2>
+          <h2 className="text-lg font-medium">{t('Invoice')}</h2>
           {expense.invoice_missing || !expense.invoice ? (
-            <p>Invoice missing.</p>
+            <p>{t('Invoice missing.')}</p>
           ) : (
             <>
               <p>{expense.invoice.number}</p>
@@ -94,7 +96,7 @@ export default async function ExpensePage({
                   <OpenFileButton fileId={expense.invoice.file.id} />
                 </>
               ) : (
-                <p>The invoice file is not on this expense.</p>
+                <p>{t('The invoice file is not on this expense.')}</p>
               )}
             </>
           )}
@@ -102,7 +104,7 @@ export default async function ExpensePage({
       </div>
       {expense.cancelled ? (
         <Notice look="warning">
-          This expense is cancelled
+          {t('This expense is cancelled')}
           {expense.cancellation_reason ? `: ${expense.cancellation_reason}` : '.'}
         </Notice>
       ) : (
@@ -113,7 +115,7 @@ export default async function ExpensePage({
       )}
       <p>
         <Link href="/expenses" className="text-accent underline">
-          Back to expenses
+          {t('Back to expenses')}
         </Link>
       </p>
     </main>

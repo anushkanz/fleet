@@ -2,6 +2,8 @@
 
 namespace App\Modules\Reminders\Notifications;
 
+use App\Models\User;
+use App\Modules\Translations\Support\StaffTranslator;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -24,30 +26,32 @@ class DailyEmailNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
+        $user = $notifiable instanceof User ? $notifiable : null;
+        $translator = app(StaffTranslator::class);
         $mail = (new MailMessage)
-            ->subject('Fleet daily reminders')
-            ->line('Missing invoices');
+            ->subject($translator->line($user, 'email.daily.subject'))
+            ->line($translator->line($user, 'email.daily.missing'));
 
         if ($this->digest['missing_invoices'] === []) {
-            $mail->line('None.');
+            $mail->line($translator->line($user, 'email.daily.none'));
         }
 
         foreach ($this->digest['missing_invoices'] as $invoice) {
-            $mail->line($invoice['date'].' · '.$invoice['vehicle'].' · '.$invoice['description'].' · '.$invoice['amount_cents'].' cents');
+            $mail->line($invoice['date'].' · '.$invoice['vehicle'].' · '.$invoice['description'].' · '.$translator->line($user, 'email.daily.cents', ['amount' => $invoice['amount_cents']]));
         }
 
-        $mail->line('Documents and licences at 30, 14 and 7 days');
+        $mail->line($translator->line($user, 'email.daily.documents'));
 
         if ($this->digest['documents'] === [] && $this->digest['licences'] === []) {
-            $mail->line('None.');
+            $mail->line($translator->line($user, 'email.daily.none'));
         }
 
         foreach ($this->digest['documents'] as $document) {
-            $mail->line($document['vehicle'].' · '.$document['type'].' · '.$document['expires_on'].' · '.$document['days'].' days');
+            $mail->line($document['vehicle'].' · '.$document['type'].' · '.$document['expires_on'].' · '.$translator->line($user, 'email.daily.days', ['days' => $document['days']]));
         }
 
         foreach ($this->digest['licences'] as $licence) {
-            $mail->line($licence['driver'].' · licence · '.$licence['expires_on'].' · '.$licence['days'].' days');
+            $mail->line($licence['driver'].' · '.$translator->line($user, 'email.daily.licence').' · '.$licence['expires_on'].' · '.$translator->line($user, 'email.daily.days', ['days' => $licence['days']]));
         }
 
         return $mail;

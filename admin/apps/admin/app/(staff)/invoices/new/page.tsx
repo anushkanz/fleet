@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Notice } from '@fleet/ui';
@@ -11,6 +12,7 @@ import { ScreenHeading } from '../../../screen-heading';
 import { InvoiceForm } from '../invoice-form';
 
 export default async function NewInvoicePage() {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/invoices')) notFound();
@@ -25,10 +27,10 @@ export default async function NewInvoicePage() {
 
   return (
     <main className="grid min-w-0 gap-6">
-      <ScreenHeading title="Enter invoice" screen="/invoices/new" />
+      <ScreenHeading title={t('Enter invoice')} screen="/invoices/new" />
       {categories.length === 0 || suppliers.length === 0 ? (
         <Notice look="warning">
-          An administrator needs to add expense categories and suppliers first.
+          {t('An administrator needs to add expense categories and suppliers first.')}
         </Notice>
       ) : (
         <InvoiceForm
@@ -40,7 +42,7 @@ export default async function NewInvoicePage() {
       )}
       <p>
         <Link href="/invoices" className="text-accent underline">
-          Back to invoices
+          {t('Back to invoices')}
         </Link>
       </p>
     </main>

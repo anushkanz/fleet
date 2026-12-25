@@ -1,15 +1,17 @@
+import { getTranslator } from '@/lib/i18n';
 import { Button } from '@fleet/ui';
 import type { Vehicle } from '@/lib/vehicles';
 
-export function PrintForm({ vehicles, today }: { vehicles: Vehicle[]; today: string }) {
+export async function PrintForm({ vehicles, today }: { vehicles: Vehicle[]; today: string }) {
+  const t = await getTranslator();
   return (
     <form method="get" action="/trips/print" className="grid max-w-md gap-2">
-      <h2 className="text-lg font-medium">Print paper book</h2>
+      <h2 className="text-lg font-medium">{t('Print paper book')}</h2>
       <p className="text-sm text-muted">
-        Choose one vehicle and a date range. The PDF lists the trips, then the fuel fills.
+        {t('Choose one vehicle and a date range. The PDF lists the trips, then the fuel fills.')}
       </p>
       <label htmlFor="print-vehicle" className="font-medium">
-        Print vehicle
+        {t('Print vehicle')}
       </label>
       <select
         id="print-vehicle"
@@ -18,7 +20,7 @@ export function PrintForm({ vehicles, today }: { vehicles: Vehicle[]; today: str
         className="min-h-11 w-full max-w-full rounded-control border border-line bg-surface px-3"
         defaultValue=""
       >
-        <option value="">Choose a vehicle</option>
+        <option value="">{t('Choose a vehicle')}</option>
         {vehicles
           .filter((entry) => !entry.cancelled)
           .map((entry) => (
@@ -28,7 +30,7 @@ export function PrintForm({ vehicles, today }: { vehicles: Vehicle[]; today: str
           ))}
       </select>
       <label htmlFor="print-from" className="font-medium">
-        From
+        {t('From')}
       </label>
       <input
         id="print-from"
@@ -39,7 +41,7 @@ export function PrintForm({ vehicles, today }: { vehicles: Vehicle[]; today: str
         className="min-h-11 rounded-control border border-line bg-surface px-3"
       />
       <label htmlFor="print-to" className="font-medium">
-        To
+        {t('To')}
       </label>
       <input
         id="print-to"
@@ -49,7 +51,7 @@ export function PrintForm({ vehicles, today }: { vehicles: Vehicle[]; today: str
         defaultValue={today}
         className="min-h-11 rounded-control border border-line bg-surface px-3"
       />
-      <Button type="submit">Print PDF</Button>
+      <Button type="submit">{t('Print PDF')}</Button>
     </form>
   );
 }

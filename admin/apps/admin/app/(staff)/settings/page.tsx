@@ -1,3 +1,4 @@
+import { getTranslator } from '@/lib/i18n';
 import { notFound, redirect } from 'next/navigation';
 import { staffApi } from '@/lib/api';
 import { canOpen } from '@/lib/menu';
@@ -7,6 +8,7 @@ import { SettingsForm } from './form';
 import { ScreenHeading } from '../../screen-heading';
 
 export default async function SettingsPage() {
+  const t = await getTranslator();
   const user = await readUser();
   if (!user) redirect('/sign-in');
   if (!canOpen(user.role, '/settings')) notFound();
@@ -16,7 +18,7 @@ export default async function SettingsPage() {
 
   return (
     <main className="grid gap-6">
-      <ScreenHeading title="Settings" screen="/settings" />
+      <ScreenHeading title={t('Settings')} screen="/settings" />
       <SettingsForm settings={settings} />
     </main>
   );

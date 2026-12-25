@@ -7567,6 +7567,101 @@
                 }
             }
         },
+        "/language": {
+            "put": {
+                "operationId": "language.update",
+                "tags": [
+                    "Language"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "language": {
+                                        "$ref": "#/components/schemas/StaffLanguage"
+                                    }
+                                },
+                                "required": [
+                                    "language"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "user": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "email": {
+                                                    "type": "string"
+                                                },
+                                                "language": {
+                                                    "type": "string"
+                                                },
+                                                "roles": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "relations": {
+                                                                "type": "array",
+                                                                "prefixItems": [
+                                                                    {
+                                                                        "type": "string",
+                                                                        "const": "roles"
+                                                                    }
+                                                                ],
+                                                                "minItems": 1,
+                                                                "maxItems": 1
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "relations"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "email",
+                                                "language",
+                                                "roles"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "user"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/lists/{list}": {
             "get": {
                 "operationId": "listItem.index",
@@ -12996,6 +13091,9 @@
                                                         "email": {
                                                             "type": "string"
                                                         },
+                                                        "language": {
+                                                            "type": "string"
+                                                        },
                                                         "roles": {
                                                             "type": "array",
                                                             "items": {
@@ -13023,6 +13121,7 @@
                                                         "id",
                                                         "name",
                                                         "email",
+                                                        "language",
                                                         "roles"
                                                     ]
                                                 }
@@ -13125,6 +13224,212 @@
                                     },
                                     "required": [
                                         "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/translations": {
+            "get": {
+                "operationId": "translation.index",
+                "tags": [
+                    "Translation"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "language": {
+                                            "type": "string",
+                                            "enum": [
+                                                "en",
+                                                "si",
+                                                "ta"
+                                            ]
+                                        },
+                                        "strings": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "prefixItems": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "string"
+                                                }
+                                            ],
+                                            "minItems": 2
+                                        },
+                                        "overrides": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "locale": {
+                                                        "type": "string"
+                                                    },
+                                                    "key": {
+                                                        "type": "string"
+                                                    },
+                                                    "value": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "locale",
+                                                    "key",
+                                                    "value"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "language",
+                                        "strings",
+                                        "overrides"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "translation.update",
+                "tags": [
+                    "Translation"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "locale": {
+                                        "type": "string",
+                                        "enum": [
+                                            "si",
+                                            "ta"
+                                        ]
+                                    },
+                                    "key": {
+                                        "type": "string",
+                                        "maxLength": 2000
+                                    },
+                                    "value": {
+                                        "type": "string",
+                                        "maxLength": 2000
+                                    }
+                                },
+                                "required": [
+                                    "locale",
+                                    "key",
+                                    "value"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "override": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "locale": {
+                                                    "type": "string"
+                                                },
+                                                "key": {
+                                                    "type": "string"
+                                                },
+                                                "value": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "locale",
+                                                "key",
+                                                "value"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "override"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/translations/review": {
+            "get": {
+                "operationId": "translation.review",
+                "tags": [
+                    "Translation"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "strings": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "object",
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "strings"
                                     ]
                                 }
                             }
@@ -14618,6 +14923,9 @@
                                                 "email": {
                                                     "type": "string"
                                                 },
+                                                "language": {
+                                                    "type": "string"
+                                                },
                                                 "roles": {
                                                     "type": "array",
                                                     "items": {
@@ -14645,6 +14953,7 @@
                                                 "id",
                                                 "name",
                                                 "email",
+                                                "language",
                                                 "roles"
                                             ]
                                         }
@@ -14743,6 +15052,9 @@
                                                 "email": {
                                                     "type": "string"
                                                 },
+                                                "language": {
+                                                    "type": "string"
+                                                },
                                                 "roles": {
                                                     "type": "array",
                                                     "items": {
@@ -14770,6 +15082,7 @@
                                                 "id",
                                                 "name",
                                                 "email",
+                                                "language",
                                                 "roles"
                                             ]
                                         }
@@ -17258,6 +17571,15 @@
                     "garages"
                 ],
                 "title": "ListName"
+            },
+            "StaffLanguage": {
+                "type": "string",
+                "enum": [
+                    "en",
+                    "si",
+                    "ta"
+                ],
+                "title": "StaffLanguage"
             },
             "StaffRole": {
                 "type": "string",
