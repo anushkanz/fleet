@@ -16,6 +16,9 @@ use App\Modules\Lists\Models\ListItem;
 use App\Modules\Months\Models\ClosedMonth;
 use App\Modules\Repairs\Models\Repair;
 use App\Modules\Reports\Models\ReportExport;
+use App\Modules\Services\Models\ServicePlan;
+use App\Modules\Services\Models\ServiceRecord;
+use App\Modules\Services\Models\ServiceTypePlan;
 use App\Modules\Trips\Enums\TripUse;
 use App\Modules\Trips\Models\Trip;
 use App\Modules\Vehicles\Enums\VehicleDocumentType;
@@ -142,6 +145,33 @@ function permissionRecords(): array
         'parts' => 'Pads',
     ]);
 
+    $typePlan = ServiceTypePlan::query()->create([
+        'vehicle_type_id' => $type->id,
+        'name' => 'Oil service',
+        'interval_km' => 5000,
+        'interval_months' => 6,
+    ]);
+
+    $servicePlan = ServicePlan::query()->create([
+        'vehicle_id' => $vehicle->id,
+        'service_type_plan_id' => $typePlan->id,
+        'name' => 'Oil service',
+        'interval_km' => 5000,
+        'interval_months' => 6,
+        'started_on' => '2026-12-01',
+        'started_mileage' => 12000,
+        'last_serviced_on' => '2026-12-01',
+        'last_serviced_mileage' => 12000,
+    ]);
+
+    $serviceRecord = ServiceRecord::query()->create([
+        'vehicle_id' => $vehicle->id,
+        'service_plan_id' => $servicePlan->id,
+        'serviced_on' => '2026-12-01',
+        'mileage' => 12000,
+        'work_done' => 'Oil change',
+    ]);
+
     $import = SpreadsheetImport::query()->create([
         'kind' => ImportKind::Vehicles,
         'imported_by' => $owner->id,
@@ -177,6 +207,9 @@ function permissionRecords(): array
         'invoice' => (string) $invoice->ulid,
         'expense' => (string) $expense->ulid,
         'repair' => (string) $repair->ulid,
+        'service_type_plan' => (string) $typePlan->ulid,
+        'service_plan' => (string) $servicePlan->ulid,
+        'service_record' => (string) $serviceRecord->ulid,
         'import' => (string) $import->ulid,
         'month' => (string) $month->ulid,
         'export' => (string) $export->ulid,
@@ -281,7 +314,7 @@ function permissionMatrix(array $ids): array
         permissionCase('PATCH api/v1/expenses/{expense}', 'PATCH', '/api/v1/expenses/'.$ids['expense'], $entry),
         permissionCase('POST api/v1/expenses/{expense}/cancel', 'POST', '/api/v1/expenses/'.$ids['expense'].'/cancel', $entry),
         permissionCase('POST api/v1/expenses/{expense}/review', 'POST', '/api/v1/expenses/'.$ids['expense'].'/review', $manager),
-        permissionCase('GET api/v1/reminders', 'GET', '/api/v1/reminders', $manager),
+        permissionCase('GET api/v1/reminders', 'GET', '/api/v1/reminders', $entry),
         permissionCase('GET api/v1/months', 'GET', '/api/v1/months', $monthsRead),
         permissionCase('POST api/v1/months/close', 'POST', '/api/v1/months/close', $manager),
         permissionCase('POST api/v1/months/{month}/reopen', 'POST', '/api/v1/months/'.$ids['month'].'/reopen', $manager),
@@ -306,6 +339,21 @@ function permissionMatrix(array $ids): array
         permissionCase('PATCH api/v1/repairs/{repair}', 'PATCH', '/api/v1/repairs/'.$ids['repair'], $entry),
         permissionCase('POST api/v1/repairs/{repair}/close', 'POST', '/api/v1/repairs/'.$ids['repair'].'/close', $entry),
         permissionCase('POST api/v1/repairs/{repair}/cancel', 'POST', '/api/v1/repairs/'.$ids['repair'].'/cancel', $entry),
+        permissionCase('GET api/v1/service-type-plans', 'GET', '/api/v1/service-type-plans', $entry),
+        permissionCase('POST api/v1/service-type-plans', 'POST', '/api/v1/service-type-plans', $entry),
+        permissionCase('GET api/v1/service-type-plans/{serviceTypePlan}', 'GET', '/api/v1/service-type-plans/'.$ids['service_type_plan'], $entry),
+        permissionCase('PATCH api/v1/service-type-plans/{serviceTypePlan}', 'PATCH', '/api/v1/service-type-plans/'.$ids['service_type_plan'], $entry),
+        permissionCase('POST api/v1/service-type-plans/{serviceTypePlan}/cancel', 'POST', '/api/v1/service-type-plans/'.$ids['service_type_plan'].'/cancel', $entry),
+        permissionCase('GET api/v1/service-plans', 'GET', '/api/v1/service-plans', $entry),
+        permissionCase('POST api/v1/service-plans', 'POST', '/api/v1/service-plans', $entry),
+        permissionCase('GET api/v1/service-plans/{servicePlan}', 'GET', '/api/v1/service-plans/'.$ids['service_plan'], $entry),
+        permissionCase('PATCH api/v1/service-plans/{servicePlan}', 'PATCH', '/api/v1/service-plans/'.$ids['service_plan'], $entry),
+        permissionCase('POST api/v1/service-plans/{servicePlan}/cancel', 'POST', '/api/v1/service-plans/'.$ids['service_plan'].'/cancel', $entry),
+        permissionCase('GET api/v1/service-records', 'GET', '/api/v1/service-records', $entry),
+        permissionCase('POST api/v1/service-records', 'POST', '/api/v1/service-records', $entry),
+        permissionCase('GET api/v1/service-records/{serviceRecord}', 'GET', '/api/v1/service-records/'.$ids['service_record'], $entry),
+        permissionCase('PATCH api/v1/service-records/{serviceRecord}', 'PATCH', '/api/v1/service-records/'.$ids['service_record'], $entry),
+        permissionCase('POST api/v1/service-records/{serviceRecord}/cancel', 'POST', '/api/v1/service-records/'.$ids['service_record'].'/cancel', $entry),
         permissionCase('GET api/v1/fuel', 'GET', '/api/v1/fuel', $entry),
         permissionCase('POST api/v1/fuel', 'POST', '/api/v1/fuel', $entry),
         permissionCase('GET api/v1/fuel/{fuel}', 'GET', '/api/v1/fuel/'.$ids['fuel'], $entry),
@@ -320,7 +368,13 @@ function permissionMatrix(array $ids): array
 
     foreach (ListName::cases() as $list) {
         $read = match ($list) {
-            ListName::VehicleTypes, ListName::VehicleGroups, ListName::FuelTypes => [
+            ListName::VehicleTypes => [
+                StaffRole::SuperAdmin,
+                StaffRole::Administrator,
+                StaffRole::TransportManager,
+                StaffRole::Clerk,
+            ],
+            ListName::VehicleGroups, ListName::FuelTypes => [
                 StaffRole::SuperAdmin,
                 StaffRole::Administrator,
                 StaffRole::TransportManager,

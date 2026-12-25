@@ -5,6 +5,7 @@ import { staffApi } from '@/lib/api';
 import { documentTypeLabel } from '@/lib/documents';
 import { missingInvoices, type Expense } from '@/lib/expenses';
 import { formatCostLkr } from '@/lib/fuel';
+import { serviceStatusLabel } from '@/lib/services';
 import { todaysJobs, vehiclesUnderRepair, type Reminders } from '@/lib/home';
 import { colomboToday, formatColombo, type Job } from '@/lib/jobs';
 import { canOpen } from '@/lib/menu';
@@ -30,10 +31,9 @@ export default async function HomePage() {
   const vehicles = canReadFleet
     ? (await api<{ vehicles: Vehicle[] }>('GET', '/vehicles')).vehicles
     : [];
-  const reminders =
-    user.role === 'transport_manager'
-      ? (await api<{ reminders: Reminders }>('GET', '/reminders')).reminders
-      : { documents: [], licences: [] };
+  const reminders = canReadFleet
+    ? (await api<{ reminders: Reminders }>('GET', '/reminders')).reminders
+    : { documents: [], licences: [], services: [] };
 
   const todayJobs = todaysJobs(jobs, today);
   const missing = missingInvoices(expenses);
@@ -72,8 +72,12 @@ export default async function HomePage() {
           {user.role === 'transport_manager' ? (
             <section className="grid gap-3">
               <h2 className="text-lg font-medium">{t('Reminders')}</h2>
-              {reminders.documents.length === 0 && reminders.licences.length === 0 ? (
-                <p className="text-muted">{t('No documents or licences at 30, 14 or 7 days.')}</p>
+              {reminders.documents.length === 0 &&
+              reminders.licences.length === 0 &&
+              reminders.services.length === 0 ? (
+                <p className="text-muted">
+                  {t('No documents, licences or services need attention.')}
+                </p>
               ) : (
                 <ul className="grid gap-2">
                   {reminders.documents.map((document) => (
@@ -88,10 +92,32 @@ export default async function HomePage() {
                       {t('days')}
                     </li>
                   ))}
+                  {reminders.services.map((service) => (
+                    <li key={`${service.vehicle}-${service.plan}-${service.due_on}`}>
+                      {service.vehicle} · {service.plan} · {service.due_on} · {service.due_mileage}{' '}
+                      {t('km')} · {t(serviceStatusLabel(service.status))}
+                    </li>
+                  ))}
                 </ul>
               )}
             </section>
-          ) : null}
+          ) : (
+            <section className="grid gap-3">
+              <h2 className="text-lg font-medium">{t('Services')}</h2>
+              {reminders.services.length === 0 ? (
+                <p className="text-muted">{t('No services need attention.')}</p>
+              ) : (
+                <ul className="grid gap-2">
+                  {reminders.services.map((service) => (
+                    <li key={`${service.vehicle}-${service.plan}-${service.due_on}`}>
+                      {service.vehicle} · {service.plan} · {service.due_on} · {service.due_mileage}{' '}
+                      {t('km')} · {t(serviceStatusLabel(service.status))}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
           <section className="grid gap-3">
             <h2 className="text-lg font-medium">{t('Missing invoices')}</h2>
             {missing.length === 0 ? (

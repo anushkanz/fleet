@@ -40,6 +40,8 @@
 | Fuel | `/fuel` | List fuel fills for a vehicle, with km per litre |
 | Repairs | `/repairs` | Open a repair and list saved repairs |
 | Repair | `/repairs/{id}` | Close or cancel a repair and add a garage bill |
+| Services | `/services` | Set default and vehicle service plans and record a service |
+| Service record | `/services/{id}` | Open or cancel a service record |
 | Expenses | `/expenses` | Enter an expense and attach a missing invoice |
 | Expense | `/expenses/{id}` | Open an expense, see the invoice beside it, and let a transport manager review it |
 | Invoices | `/invoices` | List invoices |
@@ -67,12 +69,13 @@
 - Trips is offered to a transport manager and a clerk. The screen chooses a vehicle, fills the last end mileage, saves each good line on its own, and keeps the page photo as evidence. Unsaved lines stay in the browser for that user until saved or sign-out. A dropped save is sent again once. A transport manager reviews a saved trip on its page.
 - Fuel is offered to a transport manager and a clerk. The screen lists fills for a chosen vehicle, with km per litre. A coupon fill shows the coupon number or code.
 - Repairs is offered to a transport manager and a clerk. Opening a repair marks the vehicle under repair. The repair page adds a garage bill, closes the repair, or cancels it.
+- Services is offered to a transport manager and a clerk. The screen sets a default plan by vehicle type, a plan on a vehicle, and records a completed service. After the grace period a vehicle cannot be booked.
 - Expenses is offered to a transport manager and a clerk. The screen enters an expense and attaches a missing invoice. The expense page shows the invoice beside the entry. A transport manager reviews each expense there. Both the Expenses and Invoices lists can filter records entered and reviewed by the same person.
 - Invoices is offered to a clerk and a senior manager. A clerk enters an invoice with split lines and a file. A senior manager can open invoices.
 - Months is offered to a transport manager and a senior manager. A transport manager closes and reopens a month. Both roles see later changes.
 - Reports is offered to a transport manager and a senior manager. Each report has a graph and a table. A total opens the entries behind it. Both roles can export Excel or PDF, with or without charts. The export runs in the background. The file can be downloaded on Reports and an email is sent. A senior manager can view reports and cannot change records. Fuel use, renewals due and vehicle use are on the same Reports screens.
 - There is no Drivers screen. Drivers stay API-only and are chosen on the job and trip screens.
-- Home shows today's jobs, missing invoices and vehicles under repair for a transport manager and a clerk. A transport manager also sees document and licence reminders at 30, 14 and 7 days. A senior manager starts on Reports.
+- Home shows today's jobs, missing invoices and vehicles under repair for a transport manager and a clerk. A transport manager also sees document and licence reminders at 30, 14 and 7 days, and services in warning, due or overdue. A clerk sees those services. A senior manager starts on Reports.
 - After sign-in, each user can choose English, Sinhala or Tamil. The default is English. Signed-out screens stay English. Translations is offered to every role. A change to Sinhala or Tamil text is kept and never deleted.
 - The layout works on a phone and a desktop.
 - File upload uses the shared field in `@fleet/ui`. Later screens attach files through the staff server.

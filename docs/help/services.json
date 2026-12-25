@@ -1,0 +1,7 @@
+{
+  "id": "services",
+  "title": "Services",
+  "summary": "Set service plans, record a completed service, and see due services.",
+  "screens": ["/services", "/services/{id}"],
+  "body": "Open Services. A transport manager and a clerk can use this screen.\n\nSave a default plan by vehicle type: choose the type, enter the plan name, interval in whole km and interval in months, then Save default plan. The plan is applied to vehicles of that type. A new vehicle of that type also receives the default.\n\nSave a plan on a vehicle: choose the vehicle, enter the plan name, interval km, interval months, last service date and last service mileage, then Save vehicle plan. A vehicle can have more than one plan.\n\nRecord a completed service: choose the service plan, enter the service date, service mileage in whole km and work done, then Save service record. The next due date and mileage count from that record.\n\nA service is due when the mileage or the date comes first. A warning starts 7 days or 1000 km ahead, whichever comes first. The grace period is 7 days or 1000 km, whichever comes first. After the grace period the vehicle cannot be booked.\n\nDue, warning and overdue services appear on Home, the reminders list and the daily email.\n\nCancel a plan or a service record with a reason. Cancelled records are kept and never deleted."
+}

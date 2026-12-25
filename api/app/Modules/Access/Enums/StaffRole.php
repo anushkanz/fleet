@@ -41,6 +41,7 @@ enum StaffRole: string
                 StaffPermission::TripsManage,
                 StaffPermission::FuelManage,
                 StaffPermission::RepairsManage,
+                StaffPermission::ServicesManage,
                 StaffPermission::DocumentsManage,
                 StaffPermission::ExpensesManage,
                 StaffPermission::ExpensesReview,
@@ -54,6 +55,7 @@ enum StaffRole: string
                 StaffPermission::ExpensesEnter,
                 StaffPermission::InvoicesEnter,
                 StaffPermission::RepairsEnter,
+                StaffPermission::ServicesEnter,
             ],
             self::SeniorManager => [
                 StaffPermission::ReportsView,

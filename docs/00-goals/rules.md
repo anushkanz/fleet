@@ -43,7 +43,7 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 
 ## Assignment
 
-- A vehicle that is under repair, already booked, or has expired insurance or revenue licence cannot be assigned.
+- A vehicle that is under repair, already booked, past the service grace period, or has expired insurance or revenue licence cannot be assigned.
 - A vehicle with no current insurance or revenue licence can be assigned. The transport manager sees a warning and must confirm. The same person confirms. There is no second approver.
 - A disposed vehicle, a cancelled vehicle, or a cancelled driver can be assigned. The transport manager sees a warning and must confirm.
 - A driver licence that is expired cannot be assigned. A driver who is already booked cannot be assigned. A driver marked on leave or not working cannot be assigned.
@@ -52,6 +52,17 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - If one job ends at the same time another starts, that is not a double-booking.
 - Planned start and end are dates with times. Times are stored in UTC. Business time is Asia/Colombo.
 - One office, one project. The transport manager assigns directly. Warning confirmation is not a second approval step.
+
+## Services
+
+- A service plan is set on each vehicle, and a default can be set by vehicle type. A vehicle can have more than one plan.
+- A completed service is a new service record.
+- A transport manager and a clerk can set a plan and record a service.
+- A service is due when mileage or date comes first.
+- A warning starts 7 days or 1000 km ahead, whichever comes first.
+- The grace period is 7 days or 1000 km, whichever comes first. After the grace period the vehicle cannot be booked.
+- Due, warning and overdue services appear on the daily email, Home and the reminders list.
+- Service plans and service records are cancelled with a reason, never deleted.
 
 ## Repairs
 

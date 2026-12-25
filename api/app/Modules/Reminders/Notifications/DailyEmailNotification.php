@@ -13,7 +13,8 @@ class DailyEmailNotification extends Notification
      * @param  array{
      *     missing_invoices: list<array{date: string, vehicle: string, description: string, amount_cents: int}>,
      *     documents: list<array{vehicle: string, type: string, expires_on: string, days: int}>,
-     *     licences: list<array{driver: string, expires_on: string, days: int}>
+     *     licences: list<array{driver: string, expires_on: string, days: int}>,
+     *     services: list<array{vehicle: string, plan: string, due_on: string, due_mileage: int, status: string}>
      * }  $digest
      */
     public function __construct(public array $digest) {}
@@ -52,6 +53,16 @@ class DailyEmailNotification extends Notification
 
         foreach ($this->digest['licences'] as $licence) {
             $mail->line($licence['driver'].' · '.$translator->line($user, 'email.daily.licence').' · '.$licence['expires_on'].' · '.$translator->line($user, 'email.daily.days', ['days' => $licence['days']]));
+        }
+
+        $mail->line($translator->line($user, 'email.daily.services'));
+
+        if ($this->digest['services'] === []) {
+            $mail->line($translator->line($user, 'email.daily.none'));
+        }
+
+        foreach ($this->digest['services'] as $service) {
+            $mail->line($service['vehicle'].' · '.$service['plan'].' · '.$service['due_on'].' · '.$service['due_mileage'].' km · '.$translator->line($user, 'email.daily.service.'.$service['status']));
         }
 
         return $mail;

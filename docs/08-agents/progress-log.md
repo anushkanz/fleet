@@ -56,3 +56,4 @@ One line per merged issue.
 | 2026-12-25 | #49 | A vehicle leaving the fleet is cancelled with a reason. Hire and donor details wait |
 | 2026-12-25 | #50 | Fuel use, renewals due and vehicle use reports, with Excel and PDF export |
 | 2026-12-25 | #51 | Sinhala and Tamil screens, help and emails. Language chosen per user |
+| 2026-12-25 | #44 | Service plans by mileage and date, with warning, grace period and booking block |
