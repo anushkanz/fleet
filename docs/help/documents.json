@@ -1,7 +1,7 @@
 {
   "id": "documents",
   "title": "Documents",
-  "summary": "Vehicle and driver documents.",
+  "summary": "Vehicle documents live on the vehicle page.",
   "screens": ["/documents"],
-  "body": "This screen is being built. The transport manager will use it for documents."
+  "body": "This screen is being built. Only a transport manager can open it.\n\nVehicle documents are on the vehicle page, Documents tab. Open Vehicles, open the vehicle, then open Documents. Each document is registration, insurance, revenue licence or emission test, with a number, start date, expiry date and file. Renewing keeps the old document as history.\n\nA transport manager can also import documents from a spreadsheet after the files are uploaded. Open Import for that."
 }

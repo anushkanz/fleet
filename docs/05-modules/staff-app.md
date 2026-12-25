@@ -73,3 +73,4 @@
 - File upload uses the shared field in `@fleet/ui`. Later screens attach files through the staff server.
 - Help articles are JSON in `docs/help`, checked against `docs/help/schema.json`. CI fails when an article is invalid or a screen has no article.
 - The Help page searches articles. A signed-out visitor sees sign-in, password and help articles. A signed-in person also sees articles for screens their role may open.
+- Staff daily work is in [user-guide.md](../07-operations/user-guide.md). The go-live checklist is in [go-live.md](../07-operations/go-live.md).

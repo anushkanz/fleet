@@ -13,3 +13,4 @@ Staff help is a set of JSON articles in `docs/help`.
 - Each screen has a ? button that opens its article.
 - A signed-out visitor can read articles for sign-in, two-step, forgot password, set password and help.
 - A signed-in person also sees articles for screens their role may open.
+- Every staff screen has an article. The staff user guide is in [user-guide.md](../07-operations/user-guide.md). The go-live checklist and 10-vehicle pilot are in [go-live.md](../07-operations/go-live.md).
