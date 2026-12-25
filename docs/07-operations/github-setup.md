@@ -56,6 +56,7 @@ These are not needed to start the loop:
 - Deploy secrets and `DEPLOY_ENABLED` (the owner, after issue #15)
 - OpenAPI in `docs/04-api` (issue #7)
 - A Cloudflare R2 bucket and an email sending account (before the first deploy)
+- A separate R2 account for encrypted backups (before the first deploy)
 
 ## After this page
 

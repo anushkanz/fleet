@@ -9,6 +9,7 @@
 | [04-api](04-api/README.md) | OpenAPI document, generated from the code |
 | [05-modules/access](05-modules/access.md) | Roles, permissions, the super admin command and sign-in |
 | [05-modules/files](05-modules/files.md) | Private file storage |
+| [05-modules/backups](05-modules/backups.md) | Encrypted daily backups and restore |
 | [05-modules/history](05-modules/history.md) | Change history |
 | [05-modules/lists](05-modules/lists.md) | Lists and settings |
 | [05-modules/vehicles](05-modules/vehicles.md) | Vehicle records |
