@@ -16,6 +16,48 @@ use Illuminate\Support\Collection;
 class ReportFigures
 {
     /**
+     * @return array{vehicles: list<array{id: string|null, registration_number: string, group: array{id: string|null, name: string}}>, groups: list<array{id: string|null, name: string}>, drivers: list<array{id: string|null, name: string}>}
+     */
+    public function lookups(): array
+    {
+        return [
+            'vehicles' => Vehicle::query()
+                ->with('vehicleGroup')
+                ->orderBy('registration_number')
+                ->get()
+                ->map(fn (Vehicle $vehicle): array => [
+                    'id' => $vehicle->ulid,
+                    'registration_number' => $vehicle->registration_number,
+                    'group' => [
+                        'id' => $vehicle->vehicleGroup->ulid,
+                        'name' => $vehicle->vehicleGroup->name,
+                    ],
+                ])
+                ->values()
+                ->all(),
+            'groups' => ListItem::query()
+                ->where('list', ListName::VehicleGroups)
+                ->orderBy('name')
+                ->get()
+                ->map(fn (ListItem $group): array => [
+                    'id' => $group->ulid,
+                    'name' => $group->name,
+                ])
+                ->values()
+                ->all(),
+            'drivers' => Driver::query()
+                ->orderBy('name')
+                ->get()
+                ->map(fn (Driver $driver): array => [
+                    'id' => $driver->ulid,
+                    'name' => $driver->name,
+                ])
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function fleet(ReportFilters $filters): array
