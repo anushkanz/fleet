@@ -61,7 +61,7 @@
 | Fuel use report | `/reports/fuel` | Unusual fuel use |
 | Renewals due | `/reports/renewals` | Current documents due in 30, 14 or 7 days |
 | Vehicle use report | `/reports/use` | Used, idle and under-repair days |
-| Translations | `/translations` | Review and change Sinhala and Tamil text |
+| Translations | `/translations` | Review and change Sinhala and Tamil text. Search and page through every key |
 | Help | `/help` | Search the help articles. Each screen has a ? button |
 
 - The session token is kept in an httpOnly cookie. It never reaches browser storage.
@@ -82,7 +82,7 @@
 - Reports is offered to a transport manager and a senior manager. Each report has a graph and a table. A total opens the entries behind it. Both roles can export Excel or PDF, with or without charts. The export runs in the background. The file can be downloaded on Reports and an email is sent. A senior manager can view reports and cannot change records. Fuel use, renewals due and vehicle use are on the same Reports screens.
 - There is no Drivers screen. Drivers stay API-only and are chosen on the job and trip screens.
 - Home shows today's jobs, missing invoices and vehicles under repair for a transport manager and a clerk. A transport manager also sees document and licence reminders at 30, 14 and 7 days, services in warning, due or overdue, and tyres and batteries near or at the end of life. A clerk sees those services and parts. A senior manager starts on Reports.
-- After sign-in, each user can choose English, Sinhala or Tamil. The default is English. Signed-out screens stay English. Translations is offered to every role. A change to Sinhala or Tamil text is kept and never deleted.
+- After sign-in, each user can choose English, Sinhala or Tamil. The default is English. Signed-out screens stay English. Translations is offered to every role. The screen searches and pages through every key. A change to Sinhala or Tamil text is kept and never deleted.
 - The layout works on a phone and a desktop.
 - File upload uses the shared field in `@fleet/ui`. Later screens attach files through the staff server.
 - Help articles are JSON in `docs/help`, checked against `docs/help/schema.json`. CI fails when an article is invalid or a screen has no article.
