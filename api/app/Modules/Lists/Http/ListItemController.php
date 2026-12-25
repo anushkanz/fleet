@@ -87,11 +87,20 @@ class ListItemController
             return true;
         }
 
+        if (
+            (
+                $user?->can(StaffPermission::ExpensesManage->value)
+                || $user?->can(StaffPermission::ExpensesEnter->value)
+                || $user?->can(StaffPermission::InvoicesEnter->value)
+            ) && in_array($list, [ListName::ExpenseCategories, ListName::Suppliers], true)
+        ) {
+            return true;
+        }
+
         return (
-            $user?->can(StaffPermission::ExpensesManage->value)
-            || $user?->can(StaffPermission::ExpensesEnter->value)
-            || $user?->can(StaffPermission::InvoicesEnter->value)
-        ) && in_array($list, [ListName::ExpenseCategories, ListName::Suppliers], true);
+            $user?->can(StaffPermission::RepairsManage->value)
+            || $user?->can(StaffPermission::RepairsEnter->value)
+        ) && $list === ListName::Garages;
     }
 
     private function assertList(ListName $list, ListItem $item): void

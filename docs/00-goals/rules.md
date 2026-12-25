@@ -9,7 +9,7 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 | Super admin | Everything an administrator can, and manage administrators | Change trips or expenses |
 | Administrator | Users, permissions, lists, settings | Change trips or expenses |
 | Transport manager | Vehicles, drivers, jobs, trips, fuel, repairs, documents, expenses; review expenses; close months | Change the history |
-| Clerk | Enter trips, fuel, expenses and invoices; correct them until reviewed | Assign jobs, change vehicles, review expenses |
+| Clerk | Enter trips, fuel, expenses, invoices and repairs; correct them until reviewed | Assign jobs, change vehicles, review expenses |
 | Senior manager | View and export reports, open invoices, see the history | Change records |
 
 - Drivers are profiles only. They have no login. There are no driver screens.
@@ -49,6 +49,18 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - Planned start and end are dates with times. Times are stored in UTC. Business time is Asia/Colombo.
 - One office, one project. The transport manager assigns directly. Warning confirmation is not a second approval step.
 
+## Repairs
+
+- A repair has a start date, and an end date when it is closed.
+- A repair records the vehicle, garage, work done and parts.
+- Opening a repair sets the vehicle under repair. Closing it sets the vehicle available.
+- A vehicle may have only one open repair, so closing that repair can set the vehicle available.
+- A garage bill is an invoice on the existing invoice screens, linked to the repair.
+- A transport manager and a clerk can enter a repair or a garage bill.
+- A clerk and a transport manager can read garages.
+- Repairs are cancelled with a reason, never deleted. Cancelling an open repair sets the vehicle available.
+- Repair dates are calendar dates in Asia/Colombo.
+
 ## Fuel
 
 - A clerk and a transport manager can list, create and correct fuel records. A clerk can correct a fuel record until it is reviewed.
@@ -73,6 +85,7 @@ Agreed with the owner. If a task needs a rule that is not here, label the issue 
 - An expense entered on its own has a date, vehicle, expense category, description, amount and supplier. The invoice may be missing.
 - Invoice and expense dates are calendar dates in Asia/Colombo.
 - A clerk and a transport manager can read expense categories and suppliers.
+- A clerk and a transport manager can read garages.
 - Invoices and expenses are cancelled with a reason, never deleted.
 - A clerk can correct an invoice or expense until it is reviewed.
 - Review is on each expense. An expense that is still Invoice missing can be reviewed. The reviewer sees the invoice beside the entry.

@@ -1,7 +1,7 @@
 {
   "id": "repairs",
   "title": "Repairs",
-  "summary": "Repair records for the transport manager.",
-  "screens": ["/repairs"],
-  "body": "This screen is being built. The transport manager will use it for repairs."
+  "summary": "Open a repair, add a garage bill, and close the repair.",
+  "screens": ["/repairs", "/repairs/{id}"],
+  "body": "Open Repairs. A transport manager and a clerk can use this screen.\n\nChoose the vehicle and garage, enter the start date, work done and parts, then Open repair. The vehicle is under repair and cannot be assigned.\n\nOpen the repair from the list. Add a garage bill: supplier, invoice number and date, category, description, amount in LKR and the invoice file, then Save garage bill. The bill is an invoice linked to the repair.\n\nWhen the work is done, enter the end date and Close repair. The vehicle is available again. Cancel repair needs a reason. A cancelled repair is kept and never deleted."
 }

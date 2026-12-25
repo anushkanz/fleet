@@ -532,6 +532,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/repairs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["repair.index"];
+        put?: never;
+        post: operations["repair.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/repairs/{repair}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["repair.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["repair.update"];
+        trace?: never;
+    };
+    "/repairs/{repair}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["repair.close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/repairs/{repair}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["repair.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/set-password": {
         parameters: {
             query?: never;
@@ -2761,6 +2825,9 @@ export interface operations {
                                 id: string | null;
                                 original_name: string;
                             };
+                            repair: {
+                                id: string | null;
+                            } | null;
                             lines: {
                                 id: string | null;
                                 vehicle: {
@@ -2835,6 +2902,9 @@ export interface operations {
                                 id: string | null;
                                 original_name: string;
                             };
+                            repair: {
+                                id: string | null;
+                            } | null;
                             lines: {
                                 id: string | null;
                                 vehicle: {
@@ -2915,6 +2985,9 @@ export interface operations {
                                 id: string | null;
                                 original_name: string;
                             };
+                            repair: {
+                                id: string | null;
+                            } | null;
                             lines: {
                                 id: string | null;
                                 vehicle: {
@@ -2993,6 +3066,9 @@ export interface operations {
                                 id: string | null;
                                 original_name: string;
                             };
+                            repair: {
+                                id: string | null;
+                            } | null;
                             lines: {
                                 id: string | null;
                                 vehicle: {
@@ -3080,6 +3156,9 @@ export interface operations {
                                 id: string | null;
                                 original_name: string;
                             };
+                            repair: {
+                                id: string | null;
+                            } | null;
                             lines: {
                                 id: string | null;
                                 vehicle: {
@@ -3677,6 +3756,409 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "repair.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        repairs: {
+                            id: string | null;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                                /** @enum {string} */
+                                status: "available" | "in_use" | "under_repair" | "disposed";
+                            };
+                            garage: {
+                                id: string | null;
+                                name: string;
+                            };
+                            started_on: string;
+                            ended_on: string | null;
+                            work_done: string;
+                            parts: string;
+                            open: boolean;
+                            closed: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            invoices: {
+                                id: string | null;
+                                number: string;
+                                cancelled: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "repair.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        repair: {
+                            id: string | null;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                                /** @enum {string} */
+                                status: "available" | "in_use" | "under_repair" | "disposed";
+                            };
+                            garage: {
+                                id: string | null;
+                                name: string;
+                            };
+                            started_on: string;
+                            ended_on: string | null;
+                            work_done: string;
+                            parts: string;
+                            open: boolean;
+                            closed: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            invoices: {
+                                id: string | null;
+                                number: string;
+                                cancelled: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "repair.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The repair ulid */
+                repair: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        repair: {
+                            id: string | null;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                                /** @enum {string} */
+                                status: "available" | "in_use" | "under_repair" | "disposed";
+                            };
+                            garage: {
+                                id: string | null;
+                                name: string;
+                            };
+                            started_on: string;
+                            ended_on: string | null;
+                            work_done: string;
+                            parts: string;
+                            open: boolean;
+                            closed: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            invoices: {
+                                id: string | null;
+                                number: string;
+                                cancelled: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "repair.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The repair ulid */
+                repair: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        repair: {
+                            id: string | null;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                                /** @enum {string} */
+                                status: "available" | "in_use" | "under_repair" | "disposed";
+                            };
+                            garage: {
+                                id: string | null;
+                                name: string;
+                            };
+                            started_on: string;
+                            ended_on: string | null;
+                            work_done: string;
+                            parts: string;
+                            open: boolean;
+                            closed: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            invoices: {
+                                id: string | null;
+                                number: string;
+                                cancelled: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "repair.close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The repair ulid */
+                repair: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    ended_on: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        repair: {
+                            id: string | null;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                                /** @enum {string} */
+                                status: "available" | "in_use" | "under_repair" | "disposed";
+                            };
+                            garage: {
+                                id: string | null;
+                                name: string;
+                            };
+                            started_on: string;
+                            ended_on: string | null;
+                            work_done: string;
+                            parts: string;
+                            open: boolean;
+                            closed: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            invoices: {
+                                id: string | null;
+                                number: string;
+                                cancelled: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "repair.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The repair ulid */
+                repair: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        repair: {
+                            id: string | null;
+                            vehicle: {
+                                id: string | null;
+                                registration_number: string;
+                                /** @enum {string} */
+                                status: "available" | "in_use" | "under_repair" | "disposed";
+                            };
+                            garage: {
+                                id: string | null;
+                                name: string;
+                            };
+                            started_on: string;
+                            ended_on: string | null;
+                            work_done: string;
+                            parts: string;
+                            open: boolean;
+                            closed: boolean;
+                            cancelled: boolean;
+                            cancellation_reason: string | null;
+                            invoices: {
+                                id: string | null;
+                                number: string;
+                                cancelled: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "access.setPassword": {

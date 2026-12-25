@@ -4,6 +4,7 @@ namespace App\Modules\Expenses\Models;
 
 use App\Modules\Files\Models\StoredFile;
 use App\Modules\Lists\Models\ListItem;
+use App\Modules\Repairs\Models\Repair;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -17,11 +18,13 @@ use Illuminate\Support\Str;
  * @property Carbon $invoice_date
  * @property int $total_cents
  * @property int $file_id
+ * @property int|null $repair_id
  * @property Carbon|null $reviewed_at
  * @property Carbon|null $cancelled_at
  * @property string|null $cancellation_reason
  * @property-read ListItem $supplier
  * @property-read StoredFile $file
+ * @property-read Repair|null $repair
  */
 class Invoice extends Model
 {
@@ -32,6 +35,7 @@ class Invoice extends Model
         'invoice_date',
         'total_cents',
         'file_id',
+        'repair_id',
         'reviewed_at',
         'cancelled_at',
         'cancellation_reason',
@@ -100,5 +104,11 @@ class Invoice extends Model
     public function expenses(): HasMany
     {
         return $this->hasMany(Expense::class);
+    }
+
+    /** @return BelongsTo<Repair, $this> */
+    public function repair(): BelongsTo
+    {
+        return $this->belongsTo(Repair::class);
     }
 }

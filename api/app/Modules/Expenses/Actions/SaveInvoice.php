@@ -9,6 +9,7 @@ use App\Modules\Expenses\Support\ExpenseAccess;
 use App\Modules\Expenses\Support\ExpenseLookups;
 use App\Modules\History\Actions\RecordHistory;
 use App\Modules\Lists\Enums\ListName;
+use App\Modules\Repairs\Models\Repair;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
@@ -22,16 +23,18 @@ class SaveInvoice
     ) {}
 
     /**
-     * @param  array{supplier: string, number: string, date: string, total: int, file: string, lines?: list<array{vehicle: string, category: string, description: string, amount: int}>, expenses?: list<string>}  $input
+     * @param  array{supplier: string, number: string, date: string, total: int, file: string, lines?: list<array{vehicle: string, category: string, description: string, amount: int}>, expenses?: list<string>, repair?: string|null}  $input
      * @return array{0: Invoice, 1: list<string>}
      */
     public function create(array $input, User $user): array
     {
         return DB::transaction(function () use ($input, $user): array {
             $invoice = $this->write(new Invoice, $input);
+            $this->attachRepair($invoice, $input);
             $this->syncLines($invoice, $input, $user);
             $this->assertAddsUp($invoice);
-            $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
+            $invoice->load(['supplier', 'file', 'repair', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
+            $this->assertRepairVehicles($invoice);
             $this->history->handle('invoice', (string) $invoice->ulid, 'created', null, $this->snapshot($invoice));
 
             return [$invoice, $this->warnings($invoice)];
@@ -46,14 +49,15 @@ class SaveInvoice
     {
         return DB::transaction(function () use ($invoice, $input, $user): array {
             $invoice = Invoice::query()->whereKey($invoice->id)->lockForUpdate()->firstOrFail();
-            $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
+            $invoice->load(['supplier', 'file', 'repair', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
             $this->assertEditable($invoice, $user);
 
             $old = $this->snapshot($invoice);
             $invoice = $this->write($invoice, $input);
             $this->syncLines($invoice, $input, $user);
             $this->assertAddsUp($invoice);
-            $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
+            $this->assertRepairVehicles($invoice);
+            $invoice->load(['supplier', 'file', 'repair', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
             $this->history->handle('invoice', (string) $invoice->ulid, 'updated', $old, $this->snapshot($invoice));
 
             return [$invoice, $this->warnings($invoice)];
@@ -64,7 +68,7 @@ class SaveInvoice
     {
         return DB::transaction(function () use ($invoice, $reason, $user): Invoice {
             $invoice = Invoice::query()->whereKey($invoice->id)->lockForUpdate()->firstOrFail();
-            $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
+            $invoice->load(['supplier', 'file', 'repair', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
             $this->assertEditable($invoice, $user);
 
             if ($invoice->isCancelled()) {
@@ -83,7 +87,7 @@ class SaveInvoice
                 }
             }
 
-            $invoice->load(['supplier', 'file', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
+            $invoice->load(['supplier', 'file', 'repair', 'expenses.vehicle', 'expenses.category', 'expenses.supplier', 'expenses.enteredBy', 'expenses.reviewedBy', 'expenses.secondReviewedBy']);
             $this->history->handle('invoice', (string) $invoice->ulid, 'cancelled', $old, $this->snapshot($invoice), $reason);
 
             return $invoice;
@@ -99,6 +103,7 @@ class SaveInvoice
             'date' => $invoice->invoice_date->toDateString(),
             'total' => $invoice->total_cents,
             'file' => $invoice->file->ulid,
+            'repair' => $invoice->repair?->ulid,
             'cancelled' => $invoice->isCancelled(),
             'lines' => $invoice->expenses
                 ->reject(fn (Expense $expense): bool => $expense->isCancelled())
@@ -233,6 +238,49 @@ class SaveInvoice
             }
 
             $expense->forceFill(['invoice_id' => $invoice->id])->save();
+        }
+    }
+
+    /**
+     * @param  array{repair?: string|null}  $input
+     */
+    private function attachRepair(Invoice $invoice, array $input): void
+    {
+        $ulid = trim((string) ($input['repair'] ?? ''));
+        if ($ulid === '') {
+            return;
+        }
+
+        $repair = Repair::query()->where('ulid', $ulid)->lockForUpdate()->first();
+        if (! $repair instanceof Repair) {
+            throw ValidationException::withMessages([
+                'repair' => ['Choose a repair that exists.'],
+            ]);
+        }
+        if (! $repair->isOpen()) {
+            throw new ConflictHttpException('This repair is not open.');
+        }
+
+        $invoice->forceFill(['repair_id' => $repair->id])->save();
+    }
+
+    private function assertRepairVehicles(Invoice $invoice): void
+    {
+        if ($invoice->repair_id === null) {
+            return;
+        }
+
+        $invoice->loadMissing(['repair', 'expenses.vehicle']);
+        $vehicleId = $invoice->repair?->vehicle_id;
+        foreach ($invoice->expenses as $expense) {
+            if ($expense->isCancelled()) {
+                continue;
+            }
+            if ($expense->vehicle_id !== $vehicleId) {
+                throw ValidationException::withMessages([
+                    'lines' => ['A garage bill uses the vehicle on the repair.'],
+                ]);
+            }
         }
     }
 
