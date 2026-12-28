@@ -145,7 +145,9 @@ test('a clerk sees today jobs, missing invoices and vehicles under repair', asyn
   await signIn(page, 'clerk@example.test');
   await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Fleet status' })).toBeVisible();
-  await expect(page.getByText('Available')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Fleet status' }).locator('..').getByText('Available'),
+  ).toBeVisible();
   await expect(page.getByRole('link', { name: /Available/ })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Vehicles', exact: true })).toBeVisible();
   await expect(
