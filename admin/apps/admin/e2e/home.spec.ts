@@ -112,6 +112,17 @@ test('a transport manager sees today jobs, reminders, missing invoices and vehic
   await expect(page.getByText('Repair opened.')).toBeVisible();
 
   await (await revealStaffNav(page)).getByRole('link', { name: 'Home' }).click();
+  await expect(page.getByRole('heading', { name: 'Fleet status' })).toBeVisible();
+  await expect(page.locator('a[href="/vehicles?status=under_repair"]')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Vehicles', exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole('heading', { name: 'Vehicles', exact: true })
+      .locator('..')
+      .getByRole('link', {
+        name: new RegExp(registration),
+      }),
+  ).toBeVisible();
   await expect(page.getByRole('heading', { name: "Today's jobs" })).toBeVisible();
   await expect(page.getByRole('link', { name: new RegExp(purpose) })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Reminders' })).toBeVisible();
@@ -126,9 +137,33 @@ test('a transport manager sees today jobs, reminders, missing invoices and vehic
   ).toBeVisible();
 });
 
-test('a clerk sees today jobs, missing invoices and vehicles under repair', async ({ page }) => {
+test('a clerk sees today jobs, missing invoices and vehicles under repair', async ({
+  page,
+}, testInfo) => {
+  const registration = `WP HOME ${testInfo.project.name}`;
+
   await signIn(page, 'clerk@example.test');
   await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Fleet status' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Fleet status' }).locator('..').getByText('Available'),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: /Available/ })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Vehicles', exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole('heading', { name: 'Vehicles', exact: true })
+      .locator('..')
+      .getByText(registration),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole('heading', { name: 'Vehicles', exact: true })
+      .locator('..')
+      .getByRole('link', {
+        name: new RegExp(registration),
+      }),
+  ).toHaveCount(0);
   await expect(page.getByRole('heading', { name: "Today's jobs" })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Missing invoices' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Vehicles under repair' })).toBeVisible();

@@ -16,7 +16,8 @@ test('a transport manager can list, search, filter, create and open a vehicle', 
 
   await signInManager(page);
   await (await revealStaffNav(page)).getByRole('link', { name: 'Vehicles' }).click();
-  await expect(page.getByRole('heading', { name: 'Vehicles' })).toBeVisible();
+  await expect(page).toHaveURL(/\/vehicles$/);
+  await expect(page.getByRole('heading', { name: 'Vehicles', exact: true })).toBeVisible();
 
   await page.getByRole('link', { name: 'Create vehicle' }).click();
   await page.getByLabel('Registration number').fill(registration);
@@ -86,5 +87,5 @@ test('a clerk cannot open the vehicles screen', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
   await page.goto('/vehicles');
-  await expect(page.getByRole('heading', { name: 'Vehicles' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Vehicles', exact: true })).toHaveCount(0);
 });
