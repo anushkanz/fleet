@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Home: a transport manager and a clerk see fleet status counts, a compact vehicle board, and clearer cards for today's jobs and missing invoices. A transport manager can open Vehicles filtered by a status.
 - Reports: each report screen can show its figures as bars, columns or a pie. The pie uses rows that share a unit. Fuel use keeps bars and columns. Excel and PDF keep the comparison bars.
 - Staff shell: the signed-in menu is grouped with icons, can collapse on a desktop or open as a phone overlay, and the account menu holds Account settings, language and Sign out.
 - Translations: the review screen searches and pages through every catalogue key, so a language change does not wait on the full list (#129).
